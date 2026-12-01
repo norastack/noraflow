@@ -31,10 +31,11 @@ test -d .invar && echo "INVAR_ENABLED=true" || echo "INVAR_ENABLED=false"
 ```
 
 - If `openspec` CLI is missing for an L2/L3 task, stop and tell the user to install `@fission-ai/openspec` (`npm install -g @fission-ai/openspec@latest`) or check `PATH`.
-- **Auto-Initialize `openspec/` (Zero-Friction Gate):**
+- **Auto-Initialize `openspec/` & Worktree Timing (Zero-Friction Gate):**
   - If `openspec/` already exists, proceed directly with the normal workflow.
-  - If `openspec/` does **not** exist yet and the task is `L2` or `L3` (or enters `noraflow-start`), **automatically initialize it in place (`openspec init --tools none --no-animation`)** on the working branch/worktree, confirm `openspec/` was created cleanly, and continue the normal flow without stopping. (For `L1 Fast` tasks that skip OpenSpec, do not force initialization.)
-- If `.invar/` exists, mark **`invar_enabled: true`** (all downstream skills activate Invar T0–T3 governance, preferring `invar_*` MCP tools and falling back to `invar` CLI). If `.invar/` does not exist, mark **`invar_enabled: false`** and skip Invar steps silently.
+  - When preparing an `L2` or `L3` change that will use an isolated Git Worktree (mandatory on `L3`, recommended on `L2`), **prefer creating the feature branch / Git Worktree BEFORE running `openspec init` or writing `openspec/changes/<change-id>/` artifacts** so `main` stays clean and drafts never get stranded.
+  - If `openspec/` does **not** exist yet and the task is `L2` or `L3` (or enters `noraflow-start`), **automatically initialize it in place (`openspec init --tools none --no-animation`)** on the target working branch/worktree, confirm `openspec/` was created cleanly, and continue the normal flow without stopping. (If `openspec/` or `openspec/changes/<change-id>/` was drafted in the main checkout first, `noraflow-build` Step 1 MUST migrate those drafts into the new Worktree and clean up the main checkout.) For `L1 Fast` tasks that skip OpenSpec, do not force initialization.
+- If `.invar/` exists, mark **`invar_enabled: true`** (all downstream skills activate Invar T0–T3 governance, preferring `invar_*` MCP tools and falling back to `invar` CLI). **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools (e.g., `invar_arch_map`, `invar_feature_map`, `invar_check`, `invar_verify`, `invar_arch_diff`, `invar_new`, `invar_blueprint_apply`, `invar_rules_explain`) in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (and in CLI fallback pass `-C <path>` or run inside the target directory). If `.invar/` does not exist, mark **`invar_enabled: false`** and skip Invar steps silently.
 
 ### Check for Resume First
 If `openspec list` shows an active change related to the user's request, inspect `openspec status --change <id>` and `openspec/changes/<id>/meta.yaml`, report its current stage, and route straight to the next incomplete stage:
@@ -72,9 +73,9 @@ If `openspec list` shows an active change related to the user's request, inspect
 ## Step 4: Announce Routing & Hand Off
 
 Output a brief, crisp routing summary (3–5 lines):
-- **Mode**: A / B / C
+- **Mode**: 0 / A / B / C
 - **Recommended Tier**: L1 / L2 / L3 (with 1-line rationale; note the user can override in one word)
 - **OpenSpec / Invar State**: active changes found (if any) + `invar_enabled: true/false`
-- **Next Skill**: `noraflow-start` / `noraflow-spec` / `noraflow-build` / `noraflow-debug` / `noraflow-verify` / `noraflow-ship`
+- **Next Skill**: `noraflow-prd` / `noraflow-start` / `noraflow-spec` / `noraflow-build` / `noraflow-debug` / `noraflow-verify` / `noraflow-ship`
 
 Wait for override only if the tier choice is genuinely ambiguous or borderline L2/L3; otherwise immediately proceed into the target skill (respecting that skill's own hard gates).

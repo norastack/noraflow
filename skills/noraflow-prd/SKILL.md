@@ -119,24 +119,31 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
      *(Write the concrete Agent/assignee name, e.g. `"nora-dev"`, `"agy-dev"`, `"Antigravity"`, `"Claude Code"`, `"Codex"`.)*
 4. **Load Full PRD Context & Hand Off to `noraflow`:**
    - If `PRD 详情文档` contains a Feishu Doc URL, fetch its full content with `lark-cli docs +fetch --doc "<url>" --as user`.
-   - Hand off into **`noraflow-start`** (L2/L3) or **`noraflow-build`** (L1), recording the Feishu linkage in `openspec/changes/<change-id>/meta.yaml`:
-     ```yaml
-     ticket:
-       system: "feishu"
-       id: "<table_id>:<record_id>"
-       url: "<prd_doc_url_or_base_url>"
+   - **Canonical Machine-Parseable Linkage Line (Required for BOTH L1 and L2/L3):**
+     ```text
+     Feishu-PRD: <project>:<table_id>:<record_id>
      ```
+     - **PR Description & Commit Trailer:** Whenever a task was claimed via `noraflow-prd` (both **L1 Fast** and **L2/L3**), you MUST write `Feishu-PRD: <project>:<table_id>:<record_id>` verbatim into the PR Description (`templates/pr-evidence.md.tmpl` / PR Evidence Pack), and optionally append it as a Git commit message trailer so `noraflow-ship` can deterministically sync Feishu Base even when L1 skips OpenSpec (`meta.yaml`).
+     - **L2 / L3 OpenSpec `meta.yaml`:** Also record the Feishu linkage in `openspec/changes/<change-id>/meta.yaml`:
+       ```yaml
+       ticket:
+         system: "feishu"
+         id: "<project>:<table_id>:<record_id>"
+         url: "<prd_doc_url_or_base_url>"
+       ```
+       *(Legacy `<table_id>:<record_id>` in `meta.yaml` remains supported via project lookup in `~/.config/noraflow/prd-registry.yaml`.)*
+   - Hand off into **`noraflow-start`** (L2/L3) or **`noraflow-build`** (L1).
 
 ---
 
-## Mode 3 · Sync Execution Status Back to Feishu Base (Called by `noraflow-ship` / Anytime)
+## Mode 3 · Sync Execution Status Back to Feishu Base (Called by `noraflow-spec` / `noraflow-build` / `noraflow-ship` / Anytime)
 
-Whenever a tracked `ticket.system == "feishu"` item transitions phase, load `<base_token>` from `~/.config/noraflow/prd-registry.yaml` and update its Base row cleanly via `lark-cli base +record-batch-update --as user`:
+Whenever a tracked item — identified via EITHER `openspec/changes/<change-id>/meta.yaml` (`ticket.system == "feishu"`) OR the PR body / commit trailer `Feishu-PRD: <project>:<table_id>:<record_id>` — transitions phase, load `<base_token>` from `~/.config/noraflow/prd-registry.yaml` and update its Base row cleanly via `lark-cli base +record-batch-update --as user`:
 
 | Lifecycle Event | Fields to Update |
 | :--- | :--- |
-| **Spec approved / Branch created** | `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"`, `进度备注: "分支 <branch> 开发中"` |
-| **PR opened (`noraflow-ship` Phase A)** | `执行进度: ["PR Review"]`, `PR / Issue 链接: "[PR #<num>](<pr_url>)"`, `OpenSpec Change ID: "<change-id>"`, `进度备注: "PR #<num> 待审 · <short evidence>"` |
+| **Spec approved (`noraflow-spec` Step 5) / Branch created (`noraflow-build` Step 1)** | `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"` *(omit on L1)*, `进度备注: "分支 <branch> 开发中"` |
+| **PR opened (`noraflow-ship` Phase A)** | `执行进度: ["PR Review"]`, `PR / Issue 链接: "[PR #<num>](<pr_url>)"`, `OpenSpec Change ID: "<change-id>"` *(omit on L1)*, `进度备注: "PR #<num> 待审 · <short evidence>"` |
 | **PR merged (`noraflow-ship` Phase B)** | `PRD 状态: ["已定稿"]`, `执行进度: ["Done"]`, `进度备注: "已合并 main (<short-sha>) · PR #<num>"` |
 | **Blocked** | `执行进度: ["Blocked"]`, `进度备注: "阻塞：<reason>"` |
 | **Abandoned (`noraflow-ship` Phase C)** | `PRD 状态: ["已废弃"]`, `执行进度: ["Todo"]`, `负责人: null`, `决策变更 / 放弃原因: "<reason>"` |

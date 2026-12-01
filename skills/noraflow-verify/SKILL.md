@@ -39,11 +39,12 @@ Identify base ref (typically `origin/main` or `main`) and inspect full diff (`gi
      openspec validate <change-id> --strict --no-interactive
      ```
 2. **Defense 2 — Invar T3 & CI Parity (when `.invar/` exists):**
-   - Run MCP `invar_verify(profile="task", baseRef="<base>")` (fallback CLI: `invar verify --profile task --base <base>`). Capture `status` and cryptographic `evidenceDigest`.
-   - If any file under `.invar/` changed (or on L3 architecture changes), also run MCP `invar_arch_diff(baseRef="<base>")` (fallback CLI: `invar arch diff <base>`) to generate the contract diff summary for human approval.
+   - **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (in CLI fallback, pass `-C <path>` or run inside the target directory).
+   - Run MCP `invar_verify(workdir="<target-repo-or-worktree-abs-path>", profile="task", baseRef="<base>")` (fallback CLI: `invar -C <path> verify --profile task --base <base>`). Capture `status` and cryptographic `evidenceDigest`.
+   - If any file under `.invar/` changed (or on L3 architecture changes), also run MCP `invar_arch_diff(workdir="<target-repo-or-worktree-abs-path>", baseRef="<base>")` (fallback CLI: `invar -C <path> arch diff <base>`) to generate the contract diff summary for human approval.
    - On **L3 High-Risk** (when `origin/main` exists), additionally run:
      ```bash
-     invar verify --profile ci --trusted-policy-ref origin/main
+     invar -C "<target-repo-or-worktree-abs-path>" verify --profile ci --trusted-policy-ref origin/main
      ```
 3. **Defense 3 — Manual Walkthrough Checklist (Required on L3, Recommended on L2 UI/Flows):**
    - Generate a concrete 3–6 bullet step-by-step walkthrough checklist tied directly to the Given/When/Then scenarios in Delta `specs/` so the human can click/verify without guessing.
@@ -81,6 +82,6 @@ When the user brings external PR comments to address:
 ## Step 4: Assemble PR Evidence Pack & Hand Off
 
 When 0 🔴 Critical findings remain (and any 🟡 Major items are resolved):
-1. Assemble the structured **PR Evidence Pack** using [review-and-evidence-pack.md](./references/review-and-evidence-pack.md) (Summary, Spec Acceptance Checklist, Command Outputs, Invar `evidenceDigest` + `arch_diff` if applicable, Screenshots/Walkthrough, Rollback Plan for L3).
+1. Assemble the structured **PR Evidence Pack** using [review-and-evidence-pack.md](./references/review-and-evidence-pack.md) (Summary, `Feishu-PRD: <project>:<table_id>:<record_id>` line if claimed via `noraflow-prd`, Spec Acceptance Checklist, Command Outputs, Invar `evidenceDigest` + `arch_diff` if applicable, Screenshots/Walkthrough, Rollback Plan for L3).
 2. On L2/L3, update `openspec/changes/<change-id>/meta.yaml`: set `stage: verified`, record `evidence_digest` (if Invar enabled), and increment `rework_rounds` if fixes were needed during review.
 3. Hand off to **`noraflow-ship`** to push the branch and prepare/create the PR.

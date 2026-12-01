@@ -16,6 +16,46 @@
 
 ---
 
+## 新机快速搭建（Fresh Machine Bootstrap）
+
+在一台全新机器上从零配齐 `noraflow`（Antigravity + Claude Code 双端）：
+
+```bash
+# 1. 安装基础 CLI：openspec、gh、可选 lark-cli（飞书 PRD 池）
+npm install -g @fission-ai/openspec@latest
+# 安装 GitHub CLI（gh）并登录：https://cli.github.com/
+gh auth login
+# （可选）安装 lark-cli 并登录用户态（供 noraflow-prd 读写飞书多维表格与云文档）
+lark-cli auth login
+
+# 2. 克隆并安装 Invar（默认编译并安装到 ~/.local/bin/invar，确保 ~/.local/bin 在 PATH 中）
+git clone git@github.com:norastack/invar.git ~/workspace/invar
+cd ~/workspace/invar && make install
+
+# 3. 克隆 noraflow，安装 8 个 Skills 软链 + 全局受保护分支规则 + 本仓 pre-push 钩子
+git clone git@github.com:norastack/noraflow.git ~/workspace/noraflow
+cd ~/workspace/noraflow
+./scripts/install-links.sh --with-rules
+cp templates/githooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
+
+# 4. 配置双端 Invar MCP（优先 MCP，未挂载时各 Skill 自动回退 invar CLI）
+#    - Antigravity: 在 ~/.gemini/config/mcp_config.json 的 mcpServers 中添加：
+#        "invar": { "command": "invar", "args": ["mcp"] }
+#    - Claude Code: 在 ~/.claude.json 配置全局 mcpServers，或在业务仓用 `invar ide init` 生成 .mcp.json
+#    （多工作区 / Worktree 会话调用全局 invar_* MCP 时，统一传 workdir="<目标仓或Worktree绝对路径>"）
+
+# 5. （可选，使用 noraflow-prd 时）准备本机飞书 PRD 注册表（不入 Git，权限 600）
+mkdir -p ~/.config/noraflow
+cp templates/prd-registry.example.yaml ~/.config/noraflow/prd-registry.yaml
+chmod 600 ~/.config/noraflow/prd-registry.yaml
+# 按模板填入个人/团队的飞书 Base / Table / Drive 文件夹 Token
+
+# 6. 运行环境体检确认全绿
+./scripts/doctor.sh
+```
+
+---
+
 ## 快速上手
 
 ### 1. 检查本机环境与冲突
@@ -28,28 +68,28 @@
 # 先预览将创建的软链，不做任何修改
 ./scripts/install-links.sh --dry-run
 
-# 确认无误后正式安装
-./scripts/install-links.sh
+# 确认无误后正式安装（加 --with-rules 同步软链 rules/*.md 到 ~/.gemini/config/rules/，绝不覆盖已有非软链文件）
+./scripts/install-links.sh --with-rules
 
 # 查看当前软链状态 / 卸载
 ./scripts/install-links.sh --status
-./scripts/install-links.sh --uninstall
+./scripts/install-links.sh --uninstall --with-rules
 ```
 
 > 提示：如果 `~/.claude/skills/` 仍挂有旧版 `superpowers` 技能软链，`doctor.sh` 会列出可能抢占触发词的同名/同类技能，建议确认切换后手动停用旧软链。
 
 ### 3. 在目标业务仓库接入 `noraflow`
 ```bash
-# 普通项目（OpenSpec + AGENTS.md 模板）
+# 普通项目（OpenSpec + AGENTS.md 模板 + 非破坏性安装 .git/hooks/pre-push）
 ./scripts/init-project.sh /path/to/your-repo
 
-# Go / K8s 等需要架构硬门禁的项目（额外初始化 .invar/ 与 IDE Hooks）
+# Go / K8s 等需要架构硬门禁的项目（额外初始化 .invar/、IDE Hooks，并安全挂载 .invar/hooks/pre-commit）
 ./scripts/init-project.sh /path/to/your-repo --with-invar --preset hexagonal-go
 ```
 
 ---
 
-## 日常 3 种使用模式
+## 日常 4 种使用模式（模式 0 / A / B / C）
 
 | 模式 | 何时用 | 怎么呼出 | 实际流转 |
 | :--- | :--- | :--- | :--- |
@@ -72,10 +112,12 @@
 
 ## 仓库目录导航
 
-- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)：完整状态机、门禁规则、升级护栏、Invar 集成与 V2 扩展协议
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)：完整状态机、门禁规则、Worktree 时序、升级护栏、Invar 集成与 V2 扩展协议
 - [docs/METRICS_AND_EVALS.md](./docs/METRICS_AND_EVALS.md)：交付周期 / 交接等待 / 返工率三项指标与 Agent Evals 试跑指南
 - `skills/`：8 个原生双端兼容 Skills（`noraflow-prd`、`noraflow`、`noraflow-start`、`noraflow-spec`、`noraflow-build`、`noraflow-debug`、`noraflow-verify`、`noraflow-ship`）
-- `templates/`：接入业务仓库与本机配置的标准模板（`AGENTS.md.tmpl`、`meta.yaml.tmpl`、`pr-evidence.md.tmpl`、`prd-registry.example.yaml`、V2 Deploy/Maintain 模板）
+- `rules/`：全局受保护分支与 PR 流程规则（`git-pr-workflow.md`，可通过 `./scripts/install-links.sh --with-rules` 安装至 `~/.gemini/config/rules/`）
+- `templates/`：接入业务仓库与本机配置的标准模板（`AGENTS.md.tmpl`、`meta.yaml.tmpl`、`pr-evidence.md.tmpl`、`prd-registry.example.yaml`、`githooks/pre-push`、V2 Deploy/Maintain 模板）
 - `scripts/`：`doctor.sh`、`install-links.sh`、`init-project.sh`
+- `.github/workflows/ci.yml`：Shell 语法、Skill YAML Frontmatter 与隐私/脱敏防泄漏 CI 检查
 
 > **本机隐私配置**：`noraflow-prd` 从 `~/.config/noraflow/prd-registry.yaml`（权限 `0600`，不入 Git）读取个人/团队飞书 Base 与云盘文件夹 Token；首次配置可参考 [`templates/prd-registry.example.yaml`](./templates/prd-registry.example.yaml)。
