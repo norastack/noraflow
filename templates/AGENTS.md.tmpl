@@ -1,0 +1,28 @@
+# Project Agent Instructions
+
+> Keep this file concise: project purpose, exact commands, workflow hooks, and non-inferable gotchas only.
+
+## Project Purpose
+- **Name:** `<PROJECT_NAME>`
+- **Summary:** <1-2 sentences describing what this repository does>
+
+## Standard Commands
+```bash
+# Build
+<BUILD_CMD>
+
+# Test (unit / integration)
+<TEST_CMD>
+
+# Lint / Typecheck
+<LINT_CMD>
+```
+
+## Engineering Workflow (`noraflow`)
+- **Business Specs (Source of Truth):** `openspec/specs/` and active changes under `openspec/changes/` (managed via `openspec` CLI).
+- **Architecture Governance:** Auto-detected via `.invar/` (see the managed `<!-- BEGIN invar -->` section below when enabled).
+- **Git Discipline:** Never commit or push directly to `main` / `develop`. Always work in a feature/fix branch or Git Worktree and deliver via PR with a fresh PR Evidence Pack (`noraflow-verify`).
+- **Risk Tiers:** `L1 Fast` (1 gate) | `L2 Standard` (2 gates) | `L3 High-Risk` (4 gates).
+
+## Non-Inferable Gotchas
+- <Add only repository-specific traps an agent cannot infer by reading the code>

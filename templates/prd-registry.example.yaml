@@ -1,0 +1,24 @@
+# Copy this template to ~/.config/noraflow/prd-registry.yaml (chmod 600)
+# and fill in your personal/team Feishu Base & Drive PRD folder tokens.
+# NEVER commit your populated prd-registry.yaml to Git.
+
+feishu:
+  base_name: "研发需求与 PRD 池 (noraflow)"
+  base_token: "<YOUR_FEISHU_BASE_TOKEN>"
+  base_url: "https://<your-tenant>.feishu.cn/base/<YOUR_FEISHU_BASE_TOKEN>"
+
+projects:
+  nora:
+    table_name: "nora 需求池"
+    table_id: "<YOUR_NORA_TABLE_ID>"
+    kanban_view_id: "<YOUR_NORA_KANBAN_VIEW_ID>"
+    prd_folder_name: "Nora PRD 文档"
+    prd_folder_token: "<YOUR_NORA_PRD_FOLDER_TOKEN>"
+    prd_folder_url: "https://<your-tenant>.feishu.cn/drive/folder/<YOUR_NORA_PRD_FOLDER_TOKEN>"
+  invar:
+    table_name: "invar 需求池"
+    table_id: "<YOUR_INVAR_TABLE_ID>"
+    kanban_view_id: "<YOUR_INVAR_KANBAN_VIEW_ID>"
+    prd_folder_name: "Invar PRD 文档"
+    prd_folder_token: "<YOUR_INVAR_PRD_FOLDER_TOKEN>"
+    prd_folder_url: "https://<your-tenant>.feishu.cn/drive/folder/<YOUR_INVAR_PRD_FOLDER_TOKEN>"

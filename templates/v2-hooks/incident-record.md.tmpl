@@ -1,0 +1,20 @@
+# Incident / Maintenance Record (V2 Maintain Hook)
+
+- **Incident ID:** `<INC-YYYYMMDD-001>`
+- **Detected At:** `<YYYY-MM-DD HH:MM TZ>`
+- **Affected Version:** `<commit SHA / tag>`
+- **Affected Users / Scope:** `<scope>`
+- **Signal / Alert Source:** `<metric, error log, or user report>`
+
+## Observed Evidence
+- **Logs / Stack Trace:** `<excerpt or log path>`
+- **Reproduction:** `<steps or command>`
+
+## Triage & Loop-Back Decision
+- [ ] **Production Fault → Hotfix Track:** Authorized fix via `noraflow-debug` + mandatory regression test + PR Evidence Pack.
+- [ ] **UX / Product Friction → Next Iteration:** Hand evidence back to `noraflow-start` to create next `openspec/changes/<id>/proposal.md`.
+
+## Follow-Up Links
+- Fix PR / Next Change ID: `<link>`
+- Regression Test Added: `<file:test_name>`
+- Architecture / Rule Lesson Captured In: `<openspec/specs/... | ~/.invar/... | AGENTS.md>`

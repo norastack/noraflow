@@ -1,0 +1,81 @@
+---
+name: noraflow-spec
+description: >-
+  Stage 2 of noraflow: T0 architecture discovery (Invar), OpenSpec Delta specs, design.md,
+  bite-sized tasks.md decomposition, strict OpenSpec validation, and pre-coding approval gates.
+  Use after proposal.md is ready in noraflow-start, or when refining specs and implementation plans
+  for an active OpenSpec change.
+  Triggers: noraflow-spec, 写规格, 写设计, 拆任务, 实施计划, spec design tasks.
+---
+
+# noraflow-spec — Architecture Grounding, Delta Specs & Atomic Tasks
+
+Translate an approved `proposal.md` into verifiable OpenSpec Delta specs, concise technical design, and a 2–5 minute atomic task plan — validated by `openspec validate --strict` and approved by the human **before any implementation begins**.
+
+## Iron Rules
+
+1. **NEVER write production code in this skill.** Only edit OpenSpec change artifacts (`specs/`, `design.md`, `tasks.md`, `meta.yaml`).
+2. **Invar T0 Before Designing (when `.invar/` exists):** Always read architecture boundaries, conventions, and PatternPacks *before* writing `design.md` or `tasks.md`.
+3. **Specs Define Behavior, Not Code:** Delta `specs/` capture observable behavior, edge cases, rule precedence, and testable Given/When/Then scenarios — never internal function names or step-by-step code plans.
+4. **Hard Validation Gate:** `openspec validate <change-id> --strict --no-interactive` MUST pass before presenting artifacts for human approval.
+5. **Hard Pre-Coding Approval Gate:** Never proceed to `noraflow-build` without explicit user sign-off.
+
+---
+
+## Step 1: Ground in Specs, Repo Rules & Invar T0
+
+1. Re-read `openspec/changes/<change-id>/proposal.md`, `meta.yaml`, and any existing `openspec/specs/<capability>/spec.md` being modified.
+2. Read the repository's `AGENTS.md` (or `CLAUDE.md`) to capture exact test/build/lint commands and local conventions.
+3. **Invar T0 Architectural Grounding (when `.invar/` exists):**
+   - Call MCP `invar_arch_map(path="<target-dir>")` (fallback CLI: `invar arch map <target-dir>`) to inspect ring boundaries, allowed external dependencies, bound `PatternPack`s, and auto-triggered `ConventionCards`.
+   - For any triggered convention card whose `whenToRead` matches the task, read its playbook via MCP `invar_convention(topic=..., playbook=...)` (fallback CLI: `invar convention <topic> --playbook <playbook>`).
+   - If creating a new component/adapter/service/CRD/controller, inspect the matching PatternPack via MCP `invar_pattern_explain(pack=...)` (fallback CLI: `invar pack explain <pack>`) to capture exact `variant`, `action`, `params`, `fillSlots`, and `protectedPlumbing`.
+
+---
+
+## Step 2: Author Delta Specs & `design.md`
+
+Consult [spec-and-tasks-guide.md](./references/spec-and-tasks-guide.md) (and run `openspec instructions specs --change <change-id>` / `openspec instructions design --change <change-id>` if unsure about schema details).
+
+1. **Delta Specs (`openspec/changes/<change-id>/specs/<capability-path>/spec.md`)** — write one capability file at a time:
+   - Use exact OpenSpec delta headers: `## ADDED Requirements`, `## MODIFIED Requirements`, `## REMOVED Requirements`.
+   - Use RFC 2119 keywords (`SHALL` / `MUST` / `SHOULD`) and testable `#### Scenario:` blocks (`- **WHEN** ...` / `- **THEN** ...`).
+   - Explicitly cover: happy path, validation/error cases, boundary thresholds, and rule conflict precedence.
+2. **Design (`openspec/changes/<change-id>/design.md`)**:
+   - **L2 Standard:** Keep concise (Context, Goals/Non-Goals, Key Decisions, Invar PatternPacks/Conventions applied if any).
+   - **L3 High-Risk:** Include architecture diagram/data flow, failure modes, compatibility/migration strategy, **explicit rollback plan**, and if `.invar/` contracts must change, document the planned contract delta.
+
+> **L3 Gate 2 (Design Sign-Off):** On **L3 High-Risk**, pause here after writing Delta `specs/` + `design.md` and ask the user to approve the spec & design before reading the full codebase to write the implementation plan (`tasks.md`).
+
+---
+
+## Step 3: Inspect Codebase & Author Atomic `tasks.md`
+
+1. Read the actual files to be modified so every path and symbol in `tasks.md` is verified against disk (never guess paths).
+2. Write `openspec/changes/<change-id>/tasks.md` as 2–5 minute atomic checkboxes grouped by logical section:
+   - Every task specifies: exact file path(s), whether to scaffold via `invar new` / `invar blueprint apply` (for Invar repos), whether **TDD RED-GREEN** applies (mandatory for core logic/algorithms/bug fixes; evidence-verified for UI/config), and the exact verification command.
+   - On **L3 High-Risk**, include explicit tasks for baseline test verification, rollback verification, and regression test coverage.
+
+---
+
+## Step 4: Run OpenSpec CLI Strict Validation
+
+```bash
+openspec status --change <change-id>
+openspec validate <change-id> --strict --no-interactive
+```
+
+Fix any structural or scenario validation error until `openspec status` reports `4/4 artifacts complete` and `openspec validate` passes cleanly.
+
+---
+
+## Step 5: Human Approval Gate (Pre-Coding Hard Stop)
+
+Present a crisp decision brief for user sign-off:
+- **Change ID & Risk Tier** (`L2` or `L3`) + `invar_enabled` status
+- **Key Behavior Contracts** (summary of Delta `specs/` + edge cases / precedence)
+- **Implementation & Verification Plan** (files touched, Invar PatternPacks used, TDD vs. evidence tasks, rollback note on L3)
+- **Validation Output**: `openspec validate <change-id> --strict` PASSED
+
+Ask explicitly: **“请确认以上规格与实施计划；批准后我再进入 `noraflow-build` 开工（也可以直接提修改点）。”**
+Once approved, update `meta.yaml` (`stage: spec_approved`, increment `handoff_gates_hit`) and hand off to **`noraflow-build`** (optionally noting that for large L3 tasks, the user may start a fresh session for `noraflow-build` using these saved files as clean handoff).

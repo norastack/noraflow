@@ -1,0 +1,33 @@
+## Summary
+- **Change ID / Risk Tier:** `<change-id>` | `L1` / `L2` / `L3`
+- **What & Why:**
+  - <Key change 1>
+  - <Key change 2>
+- **Spec Reference:** `openspec/changes/<change-id>/`
+
+## Acceptance Verification (Specs → Proof)
+- [ ] `<Requirement / Scenario 1>` — verified by `<test or check>`
+- [ ] `<Requirement / Scenario 2>` — verified by `<test or check>`
+
+## Automated Verification Evidence (Fresh Outputs)
+| Check | Command | Result |
+| :--- | :--- | :--- |
+| Build / Typecheck | `<cmd>` | PASS / FAIL |
+| Tests | `<cmd>` | PASS (`N passed, 0 failed`) |
+| OpenSpec Strict | `openspec validate <change-id> --strict --no-interactive` | PASS / N/A |
+| Invar Verify (T3) | `invar verify --profile task --base origin/main` | PASS (`evidenceDigest: <hash>`) / N/A |
+
+## Architecture Diff (if `.invar/` modified)
+- `No .invar/ contract changes.` (or paste `invar_arch_diff` summary)
+
+## Three-Stage Review Findings
+- 🔴 Critical: `0`
+- 🟡 Major: `0`
+- 🟢 Minor: `0`
+
+## Manual Walkthrough & Rollback (L3 Mandatory / L2 Optional)
+- **Walkthrough Steps:**
+  1. <Step 1>
+  2. <Step 2>
+- **Visual / Runtime Evidence:** <screenshot path, log snippet, or staging URL>
+- **Rollback Plan:** <exact revert or migration rollback steps>

@@ -1,0 +1,81 @@
+# noraflow
+
+> 个人 AI Native 研发工作流：**OpenSpec（业务规格真相）× Invar（架构不变量与确定性门禁）× 自研原生 Skills（人机协作流程）**
+
+本仓库是 `noraflow` 工作流的**单一事实源（Single Source of Truth）**，原生兼容 **Antigravity** 与 **Claude Code**，零第三方 `superpowers` 技能耦合。
+
+---
+
+## 三层正交架构
+
+| 层级 | 负责工具 | 职责边界 | 知识沉淀位置 |
+| :--- | :--- | :--- | :--- |
+| **业务规格层** | `openspec` CLI (`>=2.2.0`) | 定义 **做什么 & 为什么**：意图、交互/异常、Given/When/Then 验收、变更历史 | `openspec/specs/` + `openspec/changes/archive/` |
+| **架构门禁层** | `invar`（MCP 优先 / CLI 兜底） | 定义 **架构边界怎么守 & 骨架怎么同源生成**：T0–T3 分层拓扑、PatternPack 脚手架、封死 `//nolint`、密码学 `evidenceDigest`（检测到 `.invar/` 自动激活，无则优雅跳过） | `.invar/`（单仓契约）+ `~/.invar/`（跨项目架构记忆） |
+| **流程编排层** | `skills/noraflow*`（8 个原生 Skills） | 定义 **人机怎么协作交接**：上游飞书 PRD 池建档与认领锁（`noraflow-prd`）、模式路由、L1/L2/L3 风险门禁、苏格拉底澄清、微任务拆解、Worktree/TDD、根因调试、PR 证据包、分支交付 | 本仓库 `skills/`（软链分发至双端） |
+
+---
+
+## 快速上手
+
+### 1. 检查本机环境与冲突
+```bash
+./scripts/doctor.sh
+```
+
+### 2. 预览并安装双端软链（Antigravity + Claude Code）
+```bash
+# 先预览将创建的软链，不做任何修改
+./scripts/install-links.sh --dry-run
+
+# 确认无误后正式安装
+./scripts/install-links.sh
+
+# 查看当前软链状态 / 卸载
+./scripts/install-links.sh --status
+./scripts/install-links.sh --uninstall
+```
+
+> 提示：如果 `~/.claude/skills/` 仍挂有旧版 `superpowers` 技能软链，`doctor.sh` 会列出可能抢占触发词的同名/同类技能，建议确认切换后手动停用旧软链。
+
+### 3. 在目标业务仓库接入 `noraflow`
+```bash
+# 普通项目（OpenSpec + AGENTS.md 模板）
+./scripts/init-project.sh /path/to/your-repo
+
+# Go / K8s 等需要架构硬门禁的项目（额外初始化 .invar/ 与 IDE Hooks）
+./scripts/init-project.sh /path/to/your-repo --with-invar --preset hexagonal-go
+```
+
+---
+
+## 日常 3 种使用模式
+
+| 模式 | 何时用 | 怎么呼出 | 实际流转 |
+| :--- | :--- | :--- | :--- |
+| **模式 0：上游 PRD 池** | 落新 PRD、记需求、从飞书需求池认领未做条目 | 说“落一个 PRD：XXX”或“从需求池接一个做” | `noraflow-prd`（按需建飞书 PRD 文档 + 写入多维表格；接单时写入 `负责人` + `Doing` 锁）→ 无缝衔接模式 A |
+| **模式 A：新功能 / 迭代** | 需求开发、重构、改规则 | 直接说“用 `noraflow` 做 XXX” | `noraflow`（定级 L1/L2/L3）→ `noraflow-start` → `noraflow-spec` → **人工拍板** → `noraflow-build` → `noraflow-verify` → `noraflow-ship` |
+| **模式 B：Bug 修复** | 报错、异常、回归故障 | 直接说“用 `noraflow-debug` 查 XXX” | `noraflow-debug`（先定位根因 + 写失败回归测试）→ 单点走 L1 修复 / 涉规格升 L2 → `noraflow-verify` → `noraflow-ship` |
+| **模式 C：独立审查 / 验收** | 审分支 diff、生成 PR 证据包、处理 Review 反馈 | 直接说“用 `noraflow-verify` 审当前分支” | 三道防线验证 + 三段审查（OpenSpec 规格 / Invar 门禁 / 代码质量 🔴🟡🟢）+ 输出 PR 证据包 |
+
+---
+
+## 三档风险与人工门禁速查
+
+| 档位 | 适用场景 | 人工拍板次数 | Git 隔离与 Invar 深度 |
+| :--- | :--- | :--- | :--- |
+| **L1 Fast** | 文案/样式、明确单点 Bug、局部小改 | **1 次**（PR 合并） | 普通分支；含 `.invar/` 时跑 T2 `check(edit)` + T3 `verify(task)` |
+| **L2 Standard** | 常规新功能、多文件改动、接口调整（日常主力） | **2 次**（① 规格与任务一次拍板 ② PR 合并） | 推荐 Worktree；核心逻辑 TDD；完整 Invar T0→T3 |
+| **L3 High-Risk** | 架构/权限/数据迁移/删老兼容/改动 `.invar/` 或加依赖 | **4 次**（① 范围 ② 规格设计 ③ 计划与回滚 ④ 走查+合并） | 强制 Worktree + 基线测试 + 严格 TDD + `invar_arch_diff` + `verify --profile ci` |
+
+---
+
+## 仓库目录导航
+
+- [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)：完整状态机、门禁规则、升级护栏、Invar 集成与 V2 扩展协议
+- [docs/METRICS_AND_EVALS.md](./docs/METRICS_AND_EVALS.md)：交付周期 / 交接等待 / 返工率三项指标与 Agent Evals 试跑指南
+- `skills/`：8 个原生双端兼容 Skills（`noraflow-prd`、`noraflow`、`noraflow-start`、`noraflow-spec`、`noraflow-build`、`noraflow-debug`、`noraflow-verify`、`noraflow-ship`）
+- `templates/`：接入业务仓库与本机配置的标准模板（`AGENTS.md.tmpl`、`meta.yaml.tmpl`、`pr-evidence.md.tmpl`、`prd-registry.example.yaml`、V2 Deploy/Maintain 模板）
+- `scripts/`：`doctor.sh`、`install-links.sh`、`init-project.sh`
+
+> **本机隐私配置**：`noraflow-prd` 从 `~/.config/noraflow/prd-registry.yaml`（权限 `0600`，不入 Git）读取个人/团队飞书 Base 与云盘文件夹 Token；首次配置可参考 [`templates/prd-registry.example.yaml`](./templates/prd-registry.example.yaml)。

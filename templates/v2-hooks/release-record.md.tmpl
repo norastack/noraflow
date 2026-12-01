@@ -1,0 +1,17 @@
+# Release Record (V2 Deploy Hook)
+
+- **Version / Tag:** `<vX.Y.Z or commit SHA>`
+- **Change ID / PR:** `<change-id>` | `<PR URL>`
+- **Environment:** `staging` → `production`
+- **Release Time:** `<YYYY-MM-DD HH:MM TZ>`
+- **Status:** `pending_approval` | `deployed` | `rolled_back`
+
+## Two-Stage Human Approvals
+- [ ] **Approval 1 — PR Merge Approved By:** `<name>` at `<timestamp>`
+- [ ] **Staging Auto-Deploy Verified:** `<staging URL / smoke test output>`
+- [ ] **Approval 2 — Production Release Approved By:** `<name>` at `<timestamp>`
+
+## Rollback Plan (Verified Before Release)
+1. <Exact command or deployment rollback action>
+2. <Database / config revert step if applicable>
+3. <Health check confirming rollback succeeded>

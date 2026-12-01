@@ -1,0 +1,78 @@
+---
+name: noraflow-build
+description: >-
+  Stage 3 of noraflow: isolated branch/Worktree setup, baseline verification, sequential
+  single-agent execution of tasks.md, pragmatic tiered TDD, and Invar T1/T2 governance
+  (PatternPack scaffolding, pre-write guard, edit-time check). Use after pre-coding approval
+  in noraflow-spec, or directly for L1 Fast low-risk changes.
+  Triggers: noraflow-build, 开始开发, 执行任务, 按计划实现, worktree 开发, TDD 实现.
+---
+
+# noraflow-build — Isolated Execution, Tiered TDD & Invar T1/T2
+
+Execute an approved `tasks.md` (or a clear L1 Fast change) cleanly in an isolated branch/Worktree, keeping scope tight, tests truthful, and architecture invariant.
+
+## Iron Rules
+
+1. **No Unapproved L2/L3 Coding:** For L2/L3, verify `openspec/changes/<change-id>/meta.yaml` has `stage: spec_approved` (or user approval in this session) and `tasks.md` exists before editing source files.
+2. **Never Edit Directly on `main` / `develop`:** Always create a feature/fix branch or isolated Git Worktree first.
+3. **Single-Agent Sequential Execution:** Execute tasks sequentially with the default single agent. Never spawn custom or parallel subagents unless the user explicitly confirms.
+4. **Zero Scope Creep & Auto-Escalation:** Implement only what is in `tasks.md` (or the agreed L1 scope). If an L1 change expands to 3+ modules, touches DB/auth/public contracts, requires `.invar/` contract edits or new dependencies, or fails twice to fix cleanly — **STOP and recommend upgrading to L2/L3**.
+5. **No Escape Hatches:** When `.invar/` exists, NEVER add inline `//nolint`, `@ts-ignore`, `# type: ignore`, or unapproved waivers to silence checks.
+6. **Fresh Failure → Switch to `noraflow-debug`:** If a test or build fails unexpectedly and the cause is not immediately obvious, switch to **`noraflow-debug`** instead of guessing edits.
+
+---
+
+## Step 1: Prepare Isolation & Verify Baseline
+
+Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for exact commands.
+
+1. **Branch / Worktree Selection:**
+   - **L1 Fast:** Create a normal feature/fix branch (`fix/<slug>` or `feat/<slug>`).
+   - **L2 Standard:** **Recommend** an isolated Git Worktree (`git worktree add ../<repo>-<slug> -b feat/<slug>`) if the main working tree has other work or the change is multi-file; otherwise a clean feature branch.
+   - **L3 High-Risk:** **Mandatory** isolated Git Worktree from the latest base branch.
+2. **Record in `meta.yaml` (L2/L3):** Set `stage: implementing`, `branch`, and `worktree_path`.
+3. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes.
+
+---
+
+## Step 2: Execute Tasks Sequentially (`tasks.md` or L1 Scope)
+
+Work through tasks one at a time in order:
+
+### A. Invar T1 — Deterministic Scaffolding & Pre-Write Guard (when `.invar/` exists)
+- Whenever a task calls for creating a component, adapter, service resource, worker, CLI command, CRD, or controller covered by a `PatternPack`, **generate it via MCP `invar_new(...)` / `invar_blueprint_apply(...)`** (fallback CLI: `invar new ...` / `invar blueprint apply`) instead of hand-coding boilerplate.
+  - Edit ONLY `fillSlots`; keep `protectedPlumbing` untouched.
+- Before creating any new package or cross-layer file under governed directories (`cmd/`, `internal/`, `pkg/`, etc.), run:
+  ```bash
+  invar guard --pre-write <relative-file-path>
+  ```
+  Resolve any boundary violation before writing the file.
+
+### B. Pragmatic Tiered TDD Discipline
+- **`[TDD]` tasks (mandatory for core business logic, algorithms, parsers, permissions, and ALL bug fixes):**
+  1. **RED:** Write the minimal failing test first; run it and **observe it fail for the expected reason**.
+  2. **GREEN:** Write the minimal production code to make the test pass; re-run and observe it pass.
+  3. **REFACTOR:** Clean up duplication/clarity while keeping tests green.
+- **`[Evidence]` tasks (UI layout, copy, styling, wiring, config tweaks):**
+  - Implement cleanly and run a concrete build/typecheck/render/runtime verification step, capturing the output or screenshot for the PR evidence pack.
+
+### C. Invar T2 — Fast Edit-Time Check (when `.invar/` exists)
+- After each meaningful code edit (especially cross-package or domain edits), run MCP `invar_check(profile="edit", file="<path>")` (fallback CLI: `invar check --profile edit --file <path>`).
+- Fix hexagonal ring, core purity, error wrapping, `no-panic`, or semantic diagnostics immediately — never defer them or add `//nolint`.
+
+### D. Progress Sync & Mid-Flight Decision Changes
+- Keep `openspec/changes/<change-id>/` tracked in Git on the feature branch alongside code (never `.gitignore` it).
+- After verifying a task's command passes, mark `- [x]` in `openspec/changes/<change-id>/tasks.md`.
+- **When decisions change mid-implementation (L2/L3):**
+  - **Tactical / minor adjustments** (edge cases, field names, agreed implementation tweaks): update `openspec/changes/<change-id>/specs/`, `design.md` (record non-obvious trade-offs in `Key Decisions`), and `tasks.md` **in place** on the feature branch so final Spec matches final code before `noraflow-verify`. Do NOT leave stale original plans behind or edit `openspec/specs/` directly before archive.
+  - **Major pivot** (goal, scope, or architecture changes substantially): pause coding and return to **`noraflow-spec`** to re-align `proposal.md` + Delta `specs/` + `tasks.md` for user approval before continuing.
+- Every 4–5 steps (or upon hitting any blocker/direction change), send a brief 1–2 sentence progress update to the user.
+
+---
+
+## Step 3: Hand Off to Verification
+
+When all tasks in `tasks.md` are checked off (or L1 implementation + local test pass):
+1. Run `git status -sb` and (for L2/L3) `openspec status --change <change-id>` to confirm nothing was left half-done.
+2. Do NOT claim the change is ready to ship yet — hand off immediately to **`noraflow-verify`** to run full verification, three-stage review, and PR evidence pack generation.
