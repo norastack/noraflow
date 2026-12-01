@@ -27,9 +27,10 @@ Translate an approved `proposal.md` into verifiable OpenSpec Delta specs, concis
 1. Re-read `openspec/changes/<change-id>/proposal.md`, `meta.yaml`, and any existing `openspec/specs/<capability>/spec.md` being modified.
 2. Read the repository's `AGENTS.md` (or `CLAUDE.md`) to capture exact test/build/lint commands and local conventions.
 3. **Invar T0 Architectural Grounding (when `.invar/` exists):**
-   - Call MCP `invar_arch_map(path="<target-dir>")` (fallback CLI: `invar arch map <target-dir>`) to inspect ring boundaries, allowed external dependencies, bound `PatternPack`s, and auto-triggered `ConventionCards`.
-   - For any triggered convention card whose `whenToRead` matches the task, read its playbook via MCP `invar_convention(topic=..., playbook=...)` (fallback CLI: `invar convention <topic> --playbook <playbook>`).
-   - If creating a new component/adapter/service/CRD/controller, inspect the matching PatternPack via MCP `invar_pattern_explain(pack=...)` (fallback CLI: `invar pack explain <pack>`) to capture exact `variant`, `action`, `params`, `fillSlots`, and `protectedPlumbing`.
+   - **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (in CLI fallback, pass `-C <path>` or run inside the target directory).
+   - Call MCP `invar_arch_map(workdir="<target-repo-or-worktree-abs-path>", path="<target-dir>")` (fallback CLI: `invar -C <path> arch map <target-dir>`) to inspect ring boundaries, allowed external dependencies, bound `PatternPack`s, and auto-triggered `ConventionCards`.
+   - For any triggered convention card whose `whenToRead` matches the task, read its playbook via MCP `invar_convention(workdir="<target-repo-or-worktree-abs-path>", topic=..., playbook=...)` (fallback CLI: `invar -C <path> convention <topic> --playbook <playbook>`).
+   - If creating a new component/adapter/service/CRD/controller, inspect the matching PatternPack via MCP `invar_pattern_explain(workdir="<target-repo-or-worktree-abs-path>", pack=...)` (fallback CLI: `invar -C <path> pack explain <pack>`) to capture exact `variant`, `action`, `params`, `fillSlots`, and `protectedPlumbing`.
 
 ---
 
@@ -78,4 +79,7 @@ Present a crisp decision brief for user sign-off:
 - **Validation Output**: `openspec validate <change-id> --strict` PASSED
 
 Ask explicitly: **“请确认以上规格与实施计划；批准后我再进入 `noraflow-build` 开工（也可以直接提修改点）。”**
-Once approved, update `meta.yaml` (`stage: spec_approved`, increment `handoff_gates_hit`) and hand off to **`noraflow-build`** (optionally noting that for large L3 tasks, the user may start a fresh session for `noraflow-build` using these saved files as clean handoff).
+Once approved:
+1. Update `meta.yaml` (`stage: spec_approved`, increment `handoff_gates_hit`).
+2. **Feishu PRD Sync (when linked to Feishu via `meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`):** Explicitly invoke **`noraflow-prd` Mode 3** to update the Feishu Base record with `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"`, and (if the feature branch/Worktree already exists) `进度备注: "分支 <branch> 开发中"`.
+3. Hand off to **`noraflow-build`** (optionally noting that for large L3 tasks, the user may start a fresh session for `noraflow-build` using these saved files as clean handoff).

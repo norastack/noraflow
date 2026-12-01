@@ -40,7 +40,9 @@ Use this exact structure in the final review summary and PR body:
 ## Summary
 - **Change ID / Risk Tier:** `<change-id>` (or `L1 Fast`) | `L1` / `L2` / `L3`
 - **What & Why:** <2-3 concise bullets>
-- **Spec Reference:** `openspec/changes/<change-id>/` (if L2/L3)
+- **Spec Reference:** `openspec/changes/<change-id>/` (or `N/A` for L1)
+<!-- Include verbatim whenever claimed via noraflow-prd (both L1 and L2/L3); omit otherwise -->
+Feishu-PRD: <project>:<table_id>:<record_id>
 
 ## Acceptance Verification (Specs → Proof)
 - [x] `<Requirement / Scenario 1>` — verified by `<test name or check>`

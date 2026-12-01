@@ -26,7 +26,7 @@ Find the verified root cause before touching production code, lock it down with 
 1. Capture the **exact** error message, full stack trace, failing test output, or reproduction command — read the raw output, never summarize from memory.
 2. Check recent context (`git status -sb`, `git log -n 5 --oneline`) to see if a recent change introduced the regression.
 3. **Invar Rule Failure Check (when `.invar/` exists):**
-   - If the failure is an Invar diagnostic ID (e.g., `INV-ARCH-ORPHAN`, `INV-ARCH-PURE`, `INV-ARCH-HEX`, `GO-ERR-001`), immediately call MCP `invar_rules_explain(ruleId="<ID>")` (fallback CLI: `invar rules explain <ID>`) to read the authoritative rationale and compliant fix pattern. Never bypass with `//nolint`.
+   - If the failure is an Invar diagnostic ID (e.g., `INV-ARCH-ORPHAN`, `INV-ARCH-PURE`, `INV-ARCH-HEX`, `GO-ERR-001`), immediately call MCP `invar_rules_explain(workdir="<target-repo-or-worktree-abs-path>", ruleId="<ID>")` (fallback CLI: `invar -C <path> rules explain <ID>`, or run inside the target directory) to read the authoritative rationale and compliant fix pattern. Always pass `workdir="<target-repo-or-worktree-abs-path>"` on global `invar_*` MCP calls in multi-workspace or Worktree sessions. Never bypass with `//nolint`.
 4. Build the smallest reliable local reproduction command and run it to confirm the failure is reproducible.
 
 ---
@@ -53,5 +53,5 @@ Once the root cause is proven, classify before editing:
 1. Ensure you are on a clean `fix/<slug>` branch (or active change branch/Worktree).
 2. **RED:** Write the minimal automated test reproducing the exact bug; run it and observe it **fail** with the same root cause.
 3. **GREEN:** Apply the smallest clean fix at the root cause (not a band-aid at the caller). Re-run the regression test and observe it **pass**.
-4. **T2 Check (when `.invar/` exists):** Run MCP `invar_check(profile="edit", file="<path>")` (fallback CLI: `invar check --profile edit --file <path>`).
+4. **T2 Check (when `.invar/` exists):** Run MCP `invar_check(workdir="<target-repo-or-worktree-abs-path>", profile="edit", file="<path>")` (fallback CLI: `invar -C <path> check --profile edit --file <path>`).
 5. Hand off to **`noraflow-verify`** for full suite verification, review, and PR evidence pack generation.

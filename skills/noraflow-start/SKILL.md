@@ -23,8 +23,9 @@ Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal b
 
 ## Step 1: Discover Existing Context
 
-1. Ensure OpenSpec is initialized in the repository:
-   - If `openspec/` does **not** exist yet, automatically initialize it with `openspec init --tools none --no-animation` and continue seamlessly; if it already exists, proceed normally.
+1. **Worktree-First & OpenSpec Initialization:**
+   - When starting an **L2/L3** change that will use an isolated Git Worktree (**mandatory on L3**, **recommended on L2**), **prefer creating the feature branch / Git Worktree BEFORE running `openspec init` or authoring `openspec/changes/<change-id>/`** (`git worktree add ../<repo>-<change-id> -b feat/<change-id> origin/main`) so `openspec/` drafts live directly inside the Worktree and `main` remains clean. (If drafts are written in the main checkout first during early exploration, `noraflow-build` Step 1 will explicitly migrate them into the new Worktree and clean up the main checkout.)
+   - Ensure OpenSpec is initialized in the active working directory/worktree: if `openspec/` does **not** exist yet, automatically initialize it with `openspec init --tools none --no-animation` and continue seamlessly; if it already exists, proceed normally.
 2. List existing specs and active changes so the proposal stays aligned with current behavior:
    ```bash
    openspec list --specs
@@ -32,7 +33,7 @@ Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal b
    ```
 3. If the task touches legacy rules or compatibility (e.g., removing an old rule), check archived change history (`openspec list --archived` and relevant `openspec/changes/archive/*/proposal.md` or `design.md`) to understand *why* the old rule existed.
 4. **Invar Integration (only if `.invar/` exists):**
-   - Query the feature ownership map via MCP `invar_feature_map()` (fallback CLI: `invar feature list` / `invar feature affected`) to identify which existing features/domains are impacted.
+   - Query the feature ownership map via MCP `invar_feature_map(workdir="<target-repo-or-worktree-abs-path>")` (fallback CLI: `invar -C <path> feature list` / `invar -C <path> feature affected`, or run inside the target directory) to identify which existing features/domains are impacted. Always pass `workdir="<target-repo-or-worktree-abs-path>"` on global `invar_*` MCP calls in multi-workspace or Worktree sessions.
    - Note impacted features and whether `.invar/` contracts or new dependencies might change (if yes, confirm tier is **L3**).
 5. **PRD Draft Intake (when the user supplies a PRD / Feishu doc / local draft):**
    - Treat a PRD draft as **raw input**, never copy it verbatim into `openspec/specs/` or maintain both in parallel after coding starts.
@@ -73,7 +74,7 @@ Skip questions already answered by the codebase or existing `openspec/specs/`.
 Follow [proposal-guide.md](./references/proposal-guide.md) to write:
 1. `openspec/changes/<change-id>/proposal.md` — covering **Why**, **What Changes**, **Capabilities** (`New Capabilities` / `Modified Capabilities`, using exact paths from `openspec list --specs` for modified ones), **Non-Goals**, **Impact** (including Invar `FeatureMap` blast radius when applicable), and **Open Questions** (must be empty before approval).
 2. `openspec/changes/<change-id>/meta.yaml` — recording `change_id`, `risk_level` (`L2` or `L3`), `stage: proposed`, `invar_enabled`, `created_at`, and empty placeholders for `branch`, `pr_url`, `evidence_digest`, `ticket`, and `metrics`.
-3. **Git Tracking Rule:** Do **NOT** add `openspec/changes/` to `.gitignore`. Exploratory drafts may stay uncommitted while deciding whether to proceed; once implementation begins on a feature/fix branch, commit `openspec/changes/<change-id>/` alongside code on that branch (never directly on `main`).
+3. **Git Tracking Rule:** Do **NOT** add `openspec/changes/` to `.gitignore`. Prefer drafting directly inside the feature branch / Git Worktree so `main` stays untouched; if exploratory drafts were temporarily written on the main checkout, migrate them cleanly into the new Worktree in `noraflow-build` Step 1 and remove the leftover untracked drafts from `main`. Once implementation begins on the feature/fix branch, commit `openspec/changes/<change-id>/` alongside code on that branch (never directly on `main`).
 
 ---
 

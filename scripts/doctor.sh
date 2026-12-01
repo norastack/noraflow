@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-export PATH="${HOME}/.local/bin:${HOME}/.npm-global/bin:${PATH}"
+export PATH="${HOME}/.local/bin:${HOME}/.g/go/bin:${HOME}/.npm-global/bin:${PATH}"
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
@@ -36,7 +36,30 @@ check_cli "npm"      "required" "npm -v"
 check_cli "openspec" "required" "openspec --version"
 check_cli "invar"    "optional" "invar version"
 check_cli "gh"       "optional" "gh --version"
+check_cli "lark-cli" "optional" "lark-cli --version"
 check_cli "claude"   "optional" "claude --version"
+if command -v lark-cli >/dev/null 2>&1; then
+  lark_status_raw="$(lark-cli auth status 2>&1 | head -c 8192 || true)"
+  if command -v node >/dev/null 2>&1; then
+    lark_summary="$(printf '%s' "${lark_status_raw}" | node -e '
+      const fs = require("fs");
+      const raw = fs.readFileSync(0, "utf8").trim();
+      try {
+        const d = JSON.parse(raw);
+        const brand = d.brand || "unknown";
+        const u = (d.identities && d.identities.user && d.identities.user.status) || "unknown";
+        const b = (d.identities && d.identities.bot && d.identities.bot.status) || "unknown";
+        console.log(`brand=${brand}, user=${u}, bot=${b}`);
+      } catch {
+        const first = (raw.split(/\r?\n/)[0] || "unavailable").slice(0, 120);
+        console.log(first);
+      }
+    ' 2>/dev/null || echo "status check unavailable")"
+  else
+    lark_summary="$(printf '%s' "${lark_status_raw}" | head -n 1 | cut -c1-120)"
+  fi
+  printf "  [INFO]    lark-cli auth — %s\n" "${lark_summary}"
+fi
 echo ""
 
 echo "--- 2. Invar MCP Configuration (Dual Client) ---"
@@ -62,17 +85,42 @@ echo ""
 echo "--- 3. Local Feishu PRD Registry (~/.config/noraflow/prd-registry.yaml) ---"
 PRD_REG="${HOME}/.config/noraflow/prd-registry.yaml"
 if [[ -f "${PRD_REG}" ]]; then
-  echo "  [OK]   ${PRD_REG} exists"
+  prd_mode="$(stat -c '%a' "${PRD_REG}" 2>/dev/null || stat -f '%Lp' "${PRD_REG}" 2>/dev/null || echo "unknown")"
+  if [[ "${prd_mode}" == "600" ]]; then
+    echo "  [OK]   ${PRD_REG} exists (mode 600)"
+  else
+    echo "  [WARN] ${PRD_REG} exists with mode ${prd_mode} (expected 600 — run: chmod 600 ${PRD_REG})"
+  fi
 else
   echo "  [INFO] ${PRD_REG} not found (copy templates/prd-registry.example.yaml if using noraflow-prd)"
 fi
 echo ""
 
-echo "--- 4. noraflow Skill Symlink Status ---"
+echo "--- 4. Protected-Branch Guardrails (Global Rule & Repo pre-push Hook) ---"
+GLOBAL_GIT_RULE="${HOME}/.gemini/config/rules/git-pr-workflow.md"
+if [[ -L "${GLOBAL_GIT_RULE}" ]]; then
+  echo "  [OK]   Global rule linked: ${GLOBAL_GIT_RULE} -> $(readlink "${GLOBAL_GIT_RULE}")"
+elif [[ -f "${GLOBAL_GIT_RULE}" ]]; then
+  echo "  [OK]   Global rule present: ${GLOBAL_GIT_RULE} (local file)"
+else
+  echo "  [WARN] Global rule missing: ${GLOBAL_GIT_RULE} (install via: ./scripts/install-links.sh --with-rules)"
+fi
+
+REPO_PRE_PUSH="${REPO_ROOT}/.git/hooks/pre-push"
+if [[ -x "${REPO_PRE_PUSH}" ]]; then
+  echo "  [OK]   noraflow repo hook executable: ${REPO_PRE_PUSH}"
+elif [[ -e "${REPO_PRE_PUSH}" ]]; then
+  echo "  [WARN] noraflow repo hook not executable: ${REPO_PRE_PUSH} (run: chmod +x ${REPO_PRE_PUSH})"
+else
+  echo "  [WARN] noraflow repo hook missing: ${REPO_PRE_PUSH} (install via: cp ${REPO_ROOT}/templates/githooks/pre-push ${REPO_PRE_PUSH} && chmod +x ${REPO_PRE_PUSH})"
+fi
+echo ""
+
+echo "--- 5. noraflow Skill & Rule Symlink Status ---"
 "${SCRIPT_DIR}/install-links.sh" --status
 echo ""
 
-echo "--- 5. Legacy Superpowers Overlap Check ---"
+echo "--- 6. Legacy Superpowers Overlap Check ---"
 LEGACY_SUPERPOWERS=(
   brainstorming
   writing-plans

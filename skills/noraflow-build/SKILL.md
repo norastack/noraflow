@@ -27,12 +27,17 @@ Execute an approved `tasks.md` (or a clear L1 Fast change) cleanly in an isolate
 
 Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for exact commands.
 
-1. **Branch / Worktree Selection:**
+1. **Branch / Worktree Selection (Reuse if Already Created in `noraflow-start`):**
    - **L1 Fast:** Create a normal feature/fix branch (`fix/<slug>` or `feat/<slug>`).
-   - **L2 Standard:** **Recommend** an isolated Git Worktree (`git worktree add ../<repo>-<slug> -b feat/<slug>`) if the main working tree has other work or the change is multi-file; otherwise a clean feature branch.
+   - **L2 Standard:** **Recommend** an isolated Git Worktree (`git worktree add ../<repo>-<slug> -b feat/<slug> origin/main`) if the main working tree has other work or the change is multi-file; otherwise a clean feature branch. (Prefer creating the branch/Worktree BEFORE authoring `openspec/` artifacts; if already created in `noraflow-start`, work directly inside it.)
    - **L3 High-Risk:** **Mandatory** isolated Git Worktree from the latest base branch.
-2. **Record in `meta.yaml` (L2/L3):** Set `stage: implementing`, `branch`, and `worktree_path`.
-3. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes.
+2. **Migrate Stranded `openspec/` Drafts into New Worktree (L2/L3 Seam Guard):**
+   - If `openspec/` (from auto-init) or `openspec/changes/<change-id>/` already exists as untracked/modified files in the main checkout when creating a new Worktree, explicitly migrate them into the new Worktree (`cp -a` / `mv` — see [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md)), remove the leftover untracked drafts from the main checkout so the main working tree stays clean (`git status -sb` clean on `main`), and verify `openspec status --change <change-id>` succeeds **inside the new Worktree** before editing code.
+3. **Record State & Feishu PRD Intermediate Sync:**
+   - **L2/L3 `meta.yaml`:** Set `stage: implementing`, `branch`, and `worktree_path`.
+   - **L1 Fast Feishu Linkage:** Because L1 skips OpenSpec (no `meta.yaml`), if the task was claimed via `noraflow-prd`, carry forward the canonical linkage line `Feishu-PRD: <project>:<table_id>:<record_id>` (optionally append it as a commit message trailer and MUST pass it into the PR Description / Evidence Pack for `noraflow-ship`).
+   - **Feishu PRD Sync (`noraflow-prd` Mode 3):** If linked to Feishu (`meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`), explicitly invoke **`noraflow-prd` Mode 3** right after branch/Worktree creation to update `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"` (when L2/L3), and `进度备注: "分支 <branch> 开发中"`.
+4. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` inside the active branch/Worktree on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes.
 
 ---
 
@@ -41,11 +46,12 @@ Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for 
 Work through tasks one at a time in order:
 
 ### A. Invar T1 — Deterministic Scaffolding & Pre-Write Guard (when `.invar/` exists)
-- Whenever a task calls for creating a component, adapter, service resource, worker, CLI command, CRD, or controller covered by a `PatternPack`, **generate it via MCP `invar_new(...)` / `invar_blueprint_apply(...)`** (fallback CLI: `invar new ...` / `invar blueprint apply`) instead of hand-coding boilerplate.
+- **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (and in CLI fallback pass `-C <path>` or run inside the target directory).
+- Whenever a task calls for creating a component, adapter, service resource, worker, CLI command, CRD, or controller covered by a `PatternPack`, **generate it via MCP `invar_new(workdir="<target-repo-or-worktree-abs-path>", ...)` / `invar_blueprint_apply(workdir="<target-repo-or-worktree-abs-path>", ...)`** (fallback CLI: `invar -C <path> new ...` / `invar -C <path> blueprint apply`) instead of hand-coding boilerplate.
   - Edit ONLY `fillSlots`; keep `protectedPlumbing` untouched.
 - Before creating any new package or cross-layer file under governed directories (`cmd/`, `internal/`, `pkg/`, etc.), run:
   ```bash
-  invar guard --pre-write <relative-file-path>
+  invar -C "<target-repo-or-worktree-abs-path>" guard --pre-write <relative-file-path>
   ```
   Resolve any boundary violation before writing the file.
 
@@ -58,7 +64,7 @@ Work through tasks one at a time in order:
   - Implement cleanly and run a concrete build/typecheck/render/runtime verification step, capturing the output or screenshot for the PR evidence pack.
 
 ### C. Invar T2 — Fast Edit-Time Check (when `.invar/` exists)
-- After each meaningful code edit (especially cross-package or domain edits), run MCP `invar_check(profile="edit", file="<path>")` (fallback CLI: `invar check --profile edit --file <path>`).
+- After each meaningful code edit (especially cross-package or domain edits), run MCP `invar_check(workdir="<target-repo-or-worktree-abs-path>", profile="edit", file="<path>")` (fallback CLI: `invar -C <path> check --profile edit --file <path>`).
 - Fix hexagonal ring, core purity, error wrapping, `no-panic`, or semantic diagnostics immediately — never defer them or add `//nolint`.
 
 ### D. Progress Sync & Mid-Flight Decision Changes

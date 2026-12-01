@@ -8,13 +8,38 @@ git checkout -b feat/<change-id>   # or fix/<slug>
 ```
 
 ### Isolated Git Worktree (Recommended for L2, Mandatory for L3)
+
+> **Worktree-First Rule:** For L2/L3 changes that will use a Git Worktree, **prefer creating the Worktree BEFORE running `openspec init` or authoring `openspec/changes/<change-id>/`** so `main` stays clean and no drafts get stranded.
+
 ```bash
 # Create worktree outside the main repo to avoid untracked clutter
 REPO_NAME=$(basename "$(git rev-parse --show-toplevel)")
 BASE_REF=${BASE_REF:-origin/main}
+WT_DIR="../${REPO_NAME}-<change-id>"
 git fetch origin main --quiet || true
-git worktree add "../${REPO_NAME}-<change-id>" -b "feat/<change-id>" "${BASE_REF}"
+git worktree add "${WT_DIR}" -b "feat/<change-id>" "${BASE_REF}"
 ```
+
+### Migrating Stranded `openspec/` Drafts into a Newly Created Worktree
+
+If `openspec/` (from auto-init) or `openspec/changes/<change-id>/` already exists as untracked/modified drafts in the main checkout when you create `${WT_DIR}`, migrate them cleanly and leave `main` completely clean:
+
+```bash
+# 1. If openspec/ itself was auto-initialized on main (untracked in HEAD), copy the entire openspec/ tree
+if [[ ! -d "${WT_DIR}/openspec" && -d openspec ]]; then
+  cp -a openspec "${WT_DIR}/openspec"
+  rm -rf openspec
+# 2. Otherwise copy/move only the active untracked/modified change directory
+elif [[ -d "openspec/changes/<change-id>" && ! -d "${WT_DIR}/openspec/changes/<change-id>" ]]; then
+  mkdir -p "${WT_DIR}/openspec/changes"
+  mv "openspec/changes/<change-id>" "${WT_DIR}/openspec/changes/<change-id>"
+fi
+
+# 3. Confirm main checkout is clean and OpenSpec sees the change inside the Worktree
+git status -sb
+(cd "${WT_DIR}" && openspec status --change <change-id>)
+```
+
 - Verify the worktree has dependencies ready (e.g., `go mod download`, `npm ci`, etc.) and run the baseline test command inside the worktree before making edits.
 - Remember: `noraflow-ship` cleans up the worktree with `git worktree remove <path>` **only after** the PR is merged (or explicitly discarded).
 
@@ -33,16 +58,18 @@ git worktree add "../${REPO_NAME}-<change-id>" -b "feat/<change-id>" "${BASE_REF
 
 ## 3. Invar T1 / T2 Quick Command Reference
 
-Use MCP tools first; fall back to CLI when MCP is not mounted in the active client:
+Use MCP tools first; fall back to CLI when MCP is not mounted in the active client.
+
+> **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** so Invar inspects the intended repository/worktree rather than the MCP process's default directory. In CLI fallback, pass `-C "<target-repo-or-worktree-abs-path>"` (or run inside the target directory).
 
 | Purpose | MCP Tool | Equivalent CLI |
 | :--- | :--- | :--- |
-| Scaffold PatternPack | `invar_new(pack=..., variant=..., action=..., params=...)` | `invar new <pack> --variant <v> --action <a> -p k=v` |
-| Multi-service blueprint | `invar_blueprint_apply(config=".invar/blueprint.yaml")` | `invar blueprint apply` |
-| Pre-write package guard | *(CLI only)* | `invar guard --pre-write <relative-path>` |
-| Per-file edit check (T2) | `invar_check(profile="edit", file="<path>")` | `invar check --profile edit --file <path>` |
-| Full-graph fast check | `invar_check(profile="fast", scope="diff")` | `invar check --profile fast --scope diff` |
-| Explain a failing rule | `invar_rules_explain(ruleId="<ID>")` | `invar rules explain <ID>` |
+| Scaffold PatternPack | `invar_new(workdir="<abs-path>", pack=..., variant=..., action=..., params=...)` | `invar -C <abs-path> new <pack> --variant <v> --action <a> -p k=v` |
+| Multi-service blueprint | `invar_blueprint_apply(workdir="<abs-path>", config=".invar/blueprint.yaml")` | `invar -C <abs-path> blueprint apply` |
+| Pre-write package guard | *(CLI only)* | `invar -C <abs-path> guard --pre-write <relative-path>` |
+| Per-file edit check (T2) | `invar_check(workdir="<abs-path>", profile="edit", file="<path>")` | `invar -C <abs-path> check --profile edit --file <path>` |
+| Full-graph fast check | `invar_check(workdir="<abs-path>", profile="fast", scope="diff")` | `invar -C <abs-path> check --profile fast --scope diff` |
+| Explain a failing rule | `invar_rules_explain(workdir="<abs-path>", ruleId="<ID>")` | `invar -C <abs-path> rules explain <ID>` |
 
 ### Anti-Drift Escalation Checklist (Stop & Ask User Immediately)
 - [ ] Did an L1 fix touch 3+ unrelated modules/packages?

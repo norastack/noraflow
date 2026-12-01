@@ -4,24 +4,28 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 REPO_ROOT="$(cd "${SCRIPT_DIR}/.." && pwd)"
 SKILLS_SRC="${REPO_ROOT}/skills"
+RULES_SRC="${REPO_ROOT}/rules"
 
 ANTIGRAVITY_DIR="${HOME}/.gemini/config/skills"
+ANTIGRAVITY_RULES_DIR="${HOME}/.gemini/config/rules"
 CLAUDE_DIR="${HOME}/.claude/skills"
 
 MODE="install" # install | uninstall | status
 DRY_RUN=false
+WITH_RULES=false
 TARGET="all"   # all | antigravity | claude
 
 usage() {
   cat <<'EOF'
 Usage: install-links.sh [options]
 
-Symlink native noraflow skills from this source repository to Antigravity and/or Claude Code.
+Symlink native noraflow skills (and optionally global rules) from this source repository to Antigravity and/or Claude Code.
 
 Options:
   --dry-run                Preview actions without creating or removing symlinks
-  --status                 Show current symlink status across targets
+  --status                 Show current symlink status across targets (includes rules status)
   --uninstall              Remove noraflow symlinks pointing to this repository
+  --with-rules             Also link/unlink rules/*.md into ~/.gemini/config/rules/ (non-destructive)
   --target <all|antigravity|claude>
                            Target client(s) (default: all)
   -h, --help               Show this help message
@@ -40,6 +44,10 @@ while [[ $# -gt 0 ]]; do
       ;;
     --uninstall)
       MODE="uninstall"
+      shift
+      ;;
+    --with-rules)
+      WITH_RULES=true
       shift
       ;;
     --target)
@@ -175,6 +183,93 @@ for idx in "${!TARGET_NAMES[@]}"; do
     fi
   done
 done
+
+# Optional global rules linking (Antigravity: ~/.gemini/config/rules/)
+if [[ ( "${TARGET}" == "all" || "${TARGET}" == "antigravity" ) && ( "${WITH_RULES}" == true || "${MODE}" == "status" ) && -d "${RULES_SRC}" ]]; then
+  RULES=()
+  for rule_file in "${RULES_SRC}"/*.md; do
+    if [[ -f "${rule_file}" ]]; then
+      RULES+=("$(basename "${rule_file}")")
+    fi
+  done
+
+  if [[ ${#RULES[@]} -gt 0 ]]; then
+    echo "=== Target: antigravity-rules (${ANTIGRAVITY_RULES_DIR}) ==="
+
+    if [[ "${MODE}" == "install" && ! -d "${ANTIGRAVITY_RULES_DIR}" ]]; then
+      if [[ "${DRY_RUN}" == true ]]; then
+        echo "  [dry-run] mkdir -p ${ANTIGRAVITY_RULES_DIR}"
+      else
+        mkdir -p "${ANTIGRAVITY_RULES_DIR}"
+      fi
+    fi
+
+    for rule in "${RULES[@]}"; do
+      src="${RULES_SRC}/${rule}"
+      dst="${ANTIGRAVITY_RULES_DIR}/${rule}"
+
+      if [[ "${MODE}" == "status" ]]; then
+        if [[ -L "${dst}" ]]; then
+          cur="$(readlink "${dst}")"
+          if [[ "${cur}" == "${src}" ]]; then
+            echo "  [OK]       ${rule} -> ${cur}"
+          else
+            echo "  [OTHER]    ${rule} -> ${cur} (expected ${src})"
+          fi
+        elif [[ -e "${dst}" ]]; then
+          echo "  [CONFLICT] ${rule} exists as non-symlink (${dst})"
+        else
+          echo "  [MISSING]  ${rule} (enable with: ./scripts/install-links.sh --with-rules)"
+        fi
+        continue
+      fi
+
+      if [[ "${MODE}" == "uninstall" ]]; then
+        if [[ -L "${dst}" ]]; then
+          cur="$(readlink "${dst}")"
+          if [[ "${cur}" == "${src}" ]]; then
+            if [[ "${DRY_RUN}" == true ]]; then
+              echo "  [dry-run] rm ${dst}"
+            else
+              rm "${dst}"
+              echo "  [REMOVED]  ${dst}"
+            fi
+          else
+            echo "  [SKIP]     ${rule} points elsewhere (${cur})"
+          fi
+        else
+          echo "  [SKIP]     ${rule} (not linked to this repo)"
+        fi
+        continue
+      fi
+
+      # MODE == install (--with-rules)
+      if [[ -L "${dst}" ]]; then
+        cur="$(readlink "${dst}")"
+        if [[ "${cur}" == "${src}" ]]; then
+          echo "  [OK]       ${rule} already linked"
+        else
+          if [[ "${DRY_RUN}" == true ]]; then
+            echo "  [dry-run] update symlink ${dst} -> ${src} (was ${cur})"
+          else
+            ln -sfn "${src}" "${dst}"
+            echo "  [UPDATED]  ${dst} -> ${src}"
+          fi
+        fi
+      elif [[ -e "${dst}" ]]; then
+        echo "  [CONFLICT] ${dst} exists and is NOT a symlink; refusing to overwrite" >&2
+        CONFLICTS=$((CONFLICTS + 1))
+      else
+        if [[ "${DRY_RUN}" == true ]]; then
+          echo "  [dry-run] ln -s ${src} ${dst}"
+        else
+          ln -s "${src}" "${dst}"
+          echo "  [LINKED]   ${dst} -> ${src}"
+        fi
+      fi
+    done
+  fi
+fi
 
 if [[ ${CONFLICTS} -gt 0 ]]; then
   echo "Completed with ${CONFLICTS} conflict(s). Resolve manually and re-run." >&2
