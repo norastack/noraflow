@@ -96,7 +96,7 @@ else
 fi
 echo ""
 
-echo "--- 4. Protected-Branch Guardrails (Global Rule & Repo pre-push Hook) ---"
+echo "--- 4. Guardrails (Global Rules, Helper Bins, PreToolUse Hooks & Repo pre-push) ---"
 GLOBAL_GIT_RULE="${HOME}/.gemini/config/rules/git-pr-workflow.md"
 if [[ -L "${GLOBAL_GIT_RULE}" ]]; then
   echo "  [OK]   Global rule linked: ${GLOBAL_GIT_RULE} -> $(readlink "${GLOBAL_GIT_RULE}")"
@@ -105,6 +105,24 @@ elif [[ -f "${GLOBAL_GIT_RULE}" ]]; then
 else
   echo "  [WARN] Global rule missing: ${GLOBAL_GIT_RULE} (install via: ./scripts/install-links.sh --with-rules)"
 fi
+
+GLOBAL_GOTEST_RULE="${HOME}/.gemini/config/rules/go-test-resource-guard.md"
+if [[ -L "${GLOBAL_GOTEST_RULE}" ]]; then
+  echo "  [OK]   Global rule linked: ${GLOBAL_GOTEST_RULE} -> $(readlink "${GLOBAL_GOTEST_RULE}")"
+elif [[ -f "${GLOBAL_GOTEST_RULE}" ]]; then
+  echo "  [OK]   Global rule present: ${GLOBAL_GOTEST_RULE} (local file)"
+else
+  echo "  [WARN] Global rule missing: ${GLOBAL_GOTEST_RULE} (install via: ./scripts/install-links.sh --with-rules)"
+fi
+
+for helper in go-test-guarded noraflow-pretool-go-test; do
+  helper_path="${HOME}/.local/bin/${helper}"
+  if [[ -x "${helper_path}" ]]; then
+    echo "  [OK]   Helper executable: ${helper_path}"
+  else
+    echo "  [WARN] Helper missing/not executable: ${helper_path} (install via: ./scripts/install-links.sh)"
+  fi
+done
 
 REPO_PRE_PUSH="${REPO_ROOT}/.git/hooks/pre-push"
 if [[ -x "${REPO_PRE_PUSH}" ]]; then

@@ -54,6 +54,13 @@ git status -sb
 | UI layout, CSS, copy, static config, docs | **Evidence-First Verification** | Build/lint output + rendered visual/screenshot or runtime check |
 | Boilerplate covered by an Invar `PatternPack` | **Invar Scaffold + Slot TDD** | `invar new` output + TDD on business logic inside `fillSlots` |
 
+### Go Test Concurrency & Resource Guard (Multi-Session Hosts)
+- In Go repos, run iterative TDD tests **without `-race`** through `go-test-guarded` (or `~/.local/bin/go-test-guarded` in non-login shells):
+  ```bash
+  go-test-guarded ./internal/<pkg>/... -run TestTarget -v
+  ```
+- Reserve `-race` / full-suite runs for `noraflow-verify` (or explicit concurrency tests), always via `go-test-guarded -race ...`, `make test`, or `invar verify` so concurrent sessions share the host `flock` (`/tmp/noraflow-go-test-<uid>.lock`) and wait cleanly when memory/PSI/load is elevated.
+
 ---
 
 ## 3. Invar T1 / T2 Quick Command Reference

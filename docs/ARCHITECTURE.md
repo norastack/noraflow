@@ -10,6 +10,7 @@
 3. **默认单 Agent 优先**：遵循单 Agent 顺序执行，禁止未经用户确认私自派生自定义/并发子代理；上下文防污染靠**阶段间文档接力**（Spec 定稿后可开新会话直接读磁盘文件进入 Build）。
 4. **证据优先（Verification Before Completion）**：未亲眼看到本轮新鲜命令输出、截图或 `invar verify` 的 `evidenceDigest`，严禁宣称“已完成/已通过”。
 5. **受保护分支禁直推 & Worktree 先行**：所有改动在独立分支或 Worktree 完成，经 PR 合入，绝不直推 `main`/`develop`。准备将使用 Worktree 的 L2/L3 变更时，优先先建分支/Worktree 再写 `openspec/` 产物；若前期已在主工作区生成未跟踪的 `openspec/` 或 `openspec/changes/<id>/` 草稿，`noraflow-build` 建 Worktree 时必须显式迁移过去并清理主工作区残留，再在 Worktree 内执行 `openspec status --change <id>` 验证。
+6. **多 Session `go test` 资源门禁（防 `-race` 换页抖动）**：Go 项目开发期（`noraflow-build` / `noraflow-debug`）默认定向单测且不加 `-race`，`-race` 与全量测试收敛到 `noraflow-verify` / 并发专项验证；所有 `go test` 统一经由 `~/.local/bin/go-test-guarded`、仓库 `make test` 或内置同源锁的 `invar verify` 执行，共享 `/tmp/noraflow-go-test-<uid>.lock` 跨 Session `flock` 锁（`-race`/全量 `./...` 排他、非 `-race` 定向单测共享）并在内存/PSI/负载达标后按有界 `-p` 启动。Claude Code 与 Codex 侧可经 `./scripts/install-links.sh --with-hooks` 注册 `PreToolUse` 钩子自动拦截裸 `go test -race`。
 
 ---
 

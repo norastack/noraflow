@@ -31,6 +31,7 @@ Identify base ref (typically `origin/main` or `main`) and inspect full diff (`gi
 
 1. **Defense 1 — Local Automated Verification & Live E2E Acceptance:**
    - Run the exact project build, lint, and test commands from `AGENTS.md` (and every command listed in `tasks.md` for L2/L3).
+   - **Go Test Resource Gate:** Run Go test suites (especially `-race` or `./...`) via `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`), `make test`, or `invar verify` — never raw `go test -race ./...` — so concurrent sessions coordinate on the shared host lock and resource headroom check. If `[go-test-guard] waiting ...` or `host busy, deferring go test ...` is printed, wait patiently for the slot rather than aborting or spawning duplicate runs.
    - **Repo-Declared Live / Full-Stack E2E Runbook:** Check `AGENTS.md` for any repository-specific E2E / live acceptance runbook (e.g., `docs/e2e-runtime.md`, `docs/e2e-fullstack-acceptance.md`). For **L3 High-Risk** or cross-service / runtime **L2** changes, you MUST follow that runbook (respecting port/cluster isolation and lossless cleanup rules) and record concrete runtime proof (e.g., session/message IDs, real API/CLI outputs, cleanup status) in the PR evidence pack — never silently substitute unit tests for required live E2E.
    - For UI/web changes, verify rendered output or capture fresh screenshots/runtime logs.
    - For L2/L3 changes, run:

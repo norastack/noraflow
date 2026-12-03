@@ -62,7 +62,7 @@ Break implementation into **2–5 minute atomic steps** that an engineer (or fre
 - [ ] 1.1 [Invar] Scaffold adapter via `invar new hexagonal/adapter ...` and confirm `protectedPlumbing` untouched — verify: `invar check --profile edit --file <path>`
 
 ## 2. Core Logic (TDD RED-GREEN)
-- [ ] 2.1 [TDD] Add failing test for nickname length bounds in `internal/profile/validator_test.go`, implement minimal validator in `internal/profile/validator.go` — verify: `go test ./internal/profile/... -v`
+- [ ] 2.1 [TDD] Add failing test for nickname length bounds in `internal/profile/validator_test.go`, implement minimal validator in `internal/profile/validator.go` — verify: `go-test-guarded ./internal/profile/... -v`
 - [ ] 2.2 [TDD] Add failing test for precedence rule in `...`, implement handler in `...` — verify: `<exact test command>`
 
 ## 3. UI / Integration & Verification
