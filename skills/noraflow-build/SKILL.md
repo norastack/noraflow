@@ -37,7 +37,7 @@ Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for 
    - **L2/L3 `meta.yaml`:** Set `stage: implementing`, `branch`, and `worktree_path`.
    - **L1 Fast Feishu Linkage:** Because L1 skips OpenSpec (no `meta.yaml`), if the task was claimed via `noraflow-prd`, carry forward the canonical linkage line `Feishu-PRD: <project>:<table_id>:<record_id>` (optionally append it as a commit message trailer and MUST pass it into the PR Description / Evidence Pack for `noraflow-ship`).
    - **Feishu PRD Sync (`noraflow-prd` Mode 3):** If linked to Feishu (`meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`), explicitly invoke **`noraflow-prd` Mode 3** right after branch/Worktree creation to update `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"` (when L2/L3), and `进度备注: "分支 <branch> 开发中"`.
-4. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` inside the active branch/Worktree on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes.
+4. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` inside the active branch/Worktree on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes. For Go repos, invoke `go-test-guarded` (or `~/.local/bin/go-test-guarded`) / `make test` and keep baseline checks scoped to affected packages without `-race` unless verifying a race bug.
 
 ---
 
@@ -60,6 +60,9 @@ Work through tasks one at a time in order:
   1. **RED:** Write the minimal failing test first; run it and **observe it fail for the expected reason**.
   2. **GREEN:** Write the minimal production code to make the test pass; re-run and observe it pass.
   3. **REFACTOR:** Clean up duplication/clarity while keeping tests green.
+- **Go Test Resource Discipline (Multi-Session Protection):**
+  - During `noraflow-build` TDD loops, **omit `-race` by default** and target only the affected package(s) or `-run <TestName>` via `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`), e.g. `go-test-guarded ./internal/foo/... -run TestBar`.
+  - Defer `-race` / full-suite runs to `noraflow-verify` (or concurrency-specific tests via `go-test-guarded -race ...`). Never launch raw `go test -race ./...` in parallel across sessions; if `[go-test-guard] waiting ...` appears, wait for the host slot instead of aborting and retrying.
 - **`[Evidence]` tasks (UI layout, copy, styling, wiring, config tweaks):**
   - Implement cleanly and run a concrete build/typecheck/render/runtime verification step, capturing the output or screenshot for the PR evidence pack.
 

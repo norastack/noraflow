@@ -27,7 +27,7 @@ Find the verified root cause before touching production code, lock it down with 
 2. Check recent context (`git status -sb`, `git log -n 5 --oneline`) to see if a recent change introduced the regression.
 3. **Invar Rule Failure Check (when `.invar/` exists):**
    - If the failure is an Invar diagnostic ID (e.g., `INV-ARCH-ORPHAN`, `INV-ARCH-PURE`, `INV-ARCH-HEX`, `GO-ERR-001`), immediately call MCP `invar_rules_explain(workdir="<target-repo-or-worktree-abs-path>", ruleId="<ID>")` (fallback CLI: `invar -C <path> rules explain <ID>`, or run inside the target directory) to read the authoritative rationale and compliant fix pattern. Always pass `workdir="<target-repo-or-worktree-abs-path>"` on global `invar_*` MCP calls in multi-workspace or Worktree sessions. Never bypass with `//nolint`.
-4. Build the smallest reliable local reproduction command and run it to confirm the failure is reproducible.
+4. Build the smallest reliable local reproduction command and run it to confirm the failure is reproducible. For Go tests, use `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`) targeted at the failing package/test without `-race` unless reproducing a data race (in which case still use `go-test-guarded -race ...`, never raw `go test -race ./...`).
 
 ---
 

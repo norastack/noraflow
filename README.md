@@ -32,10 +32,10 @@ lark-cli auth login
 git clone git@github.com:norastack/invar.git ~/workspace/invar
 cd ~/workspace/invar && make install
 
-# 3. 克隆 noraflow，安装 8 个 Skills 软链 + 全局受保护分支规则 + 本仓 pre-push 钩子
+# 3. 克隆 noraflow，安装 8 个 Skills 软链 + ~/.local/bin 辅助脚本 + 全局规则 + PreToolUse 防抖动 Hook + 本仓 pre-push 钩子
 git clone git@github.com:norastack/noraflow.git ~/workspace/noraflow
 cd ~/workspace/noraflow
-./scripts/install-links.sh --with-rules
+./scripts/install-links.sh --with-rules --with-hooks
 cp templates/githooks/pre-push .git/hooks/pre-push && chmod +x .git/hooks/pre-push
 
 # 4. 配置双端 Invar MCP（优先 MCP，未挂载时各 Skill 自动回退 invar CLI）
@@ -68,12 +68,12 @@ chmod 600 ~/.config/noraflow/prd-registry.yaml
 # 先预览将创建的软链，不做任何修改
 ./scripts/install-links.sh --dry-run
 
-# 确认无误后正式安装（加 --with-rules 同步软链 rules/*.md 到 ~/.gemini/config/rules/，绝不覆盖已有非软链文件）
-./scripts/install-links.sh --with-rules
+# 确认无误后正式安装（加 --with-rules 同步软链 rules/*.md 到 ~/.gemini/config/rules/；加 --with-hooks 注册 Claude Code / Codex 的 go test -race 拦截 Hook）
+./scripts/install-links.sh --with-rules --with-hooks
 
 # 查看当前软链状态 / 卸载
 ./scripts/install-links.sh --status
-./scripts/install-links.sh --uninstall --with-rules
+./scripts/install-links.sh --uninstall --with-rules --with-hooks
 ```
 
 > 提示：如果 `~/.claude/skills/` 仍挂有旧版 `superpowers` 技能软链，`doctor.sh` 会列出可能抢占触发词的同名/同类技能，建议确认切换后手动停用旧软链。
@@ -115,9 +115,9 @@ chmod 600 ~/.config/noraflow/prd-registry.yaml
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)：完整状态机、门禁规则、Worktree 时序、升级护栏、Invar 集成与 V2 扩展协议
 - [docs/METRICS_AND_EVALS.md](./docs/METRICS_AND_EVALS.md)：交付周期 / 交接等待 / 返工率三项指标与 Agent Evals 试跑指南
 - `skills/`：8 个原生双端兼容 Skills（`noraflow-prd`、`noraflow`、`noraflow-start`、`noraflow-spec`、`noraflow-build`、`noraflow-debug`、`noraflow-verify`、`noraflow-ship`）
-- `rules/`：全局受保护分支与 PR 流程规则（`git-pr-workflow.md`，可通过 `./scripts/install-links.sh --with-rules` 安装至 `~/.gemini/config/rules/`）
+- `rules/`：全局规则（`git-pr-workflow.md`、`go-test-resource-guard.md`，可通过 `./scripts/install-links.sh --with-rules` 安装至 `~/.gemini/config/rules/`）
 - `templates/`：接入业务仓库与本机配置的标准模板（`AGENTS.md.tmpl`、`meta.yaml.tmpl`、`pr-evidence.md.tmpl`、`prd-registry.example.yaml`、`githooks/pre-push`、V2 Deploy/Maintain 模板）
-- `scripts/`：`doctor.sh`、`install-links.sh`、`init-project.sh`
+- `scripts/`：`doctor.sh`、`install-links.sh`、`init-project.sh`、`go-test-guarded.sh`（跨 Session `go test` 资源门禁，软链至 `~/.local/bin/go-test-guarded`）、`pretool-guard-go-test.sh`（Claude Code / Codex 裸 `go test -race` 拦截 Hook）
 - `.github/workflows/ci.yml`：Shell 语法、Skill YAML Frontmatter 与隐私/脱敏防泄漏 CI 检查
 
 > **本机隐私配置**：`noraflow-prd` 从 `~/.config/noraflow/prd-registry.yaml`（权限 `0600`，不入 Git）读取个人/团队飞书 Base 与云盘文件夹 Token；首次配置可参考 [`templates/prd-registry.example.yaml`](./templates/prd-registry.example.yaml)。
