@@ -211,8 +211,8 @@ for idx in "${!TARGET_NAMES[@]}"; do
 done
 
 # Helper binaries (~/.local/bin)
-BIN_NAMES=("go-test-guarded" "noraflow-pretool-go-test")
-BIN_SRCS=("${SCRIPTS_SRC}/go-test-guarded.sh" "${SCRIPTS_SRC}/pretool-guard-go-test.sh")
+BIN_NAMES=("go-test-guarded" "go-tool-guarded" "noraflow-pretool-go-test")
+BIN_SRCS=("${SCRIPTS_SRC}/go-test-guarded.sh" "${SCRIPTS_SRC}/go-tool-guarded.sh" "${SCRIPTS_SRC}/pretool-guard-go-test.sh")
 
 echo "=== Target: local-bin (${LOCAL_BIN_DIR}) ==="
 if [[ "${MODE}" == "install" && ! -d "${LOCAL_BIN_DIR}" ]]; then

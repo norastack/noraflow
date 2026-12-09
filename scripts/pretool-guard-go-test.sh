@@ -123,24 +123,29 @@ def strip_wrappers(tokens):
     return env_map, tokens[i:]
 
 
-def has_raw_go_test_race(command: str) -> bool:
+def detect_unguarded_heavy_go(command: str):
     for seg in split_segments(command):
         env_map, rest = strip_wrappers(seg)
-        if len(rest) < 3:
+        if len(rest) < 2:
             continue
         if env_map.get("CI", "").lower() in TRUTHY:
             continue
         if env_map.get("GO_TEST_GUARD", "").lower() in FALSY:
             continue
         exe = os.path.basename(rest[0])
-        if exe != "go" or rest[1] != "test":
-            continue
-        for arg in rest[2:]:
-            if arg in ("--", "-args"):
-                break
-            if arg in ("-race", "--race", "-race=true", "--race=true", "-race=1", "--race=1"):
-                return True
-    return False
+        if exe == "go" and len(rest) >= 3 and rest[1] == "test":
+            for arg in rest[2:]:
+                if arg in ("--", "-args"):
+                    break
+                if arg in ("-race", "--race", "-race=true", "--race=true", "-race=1", "--race=1"):
+                    return "go-test-race"
+        if exe == "govulncheck":
+            for arg in rest[1:]:
+                if arg == "--":
+                    break
+                if arg in ("./...", "...") or "..." in arg:
+                    return "govulncheck"
+    return None
 
 
 def main() -> int:
@@ -157,23 +162,36 @@ def main() -> int:
     if not isinstance(tool_input, dict):
         return 0
     command = tool_input.get("command") or tool_input.get("cmd") or ""
-    if not isinstance(command, str) or "go" not in command or "race" not in command:
+    if not isinstance(command, str):
+        return 0
+    if ("go" not in command or "race" not in command) and "govulncheck" not in command:
         return 0
 
-    if has_raw_go_test_race(command):
+    violation = detect_unguarded_heavy_go(command)
+    if violation == "go-test-race":
         reason = (
-            "Blocked raw `go test -race` to prevent multi-session RAM/swap thrashing. "
-            "Run via `go-test-guarded` (or `~/.local/bin/go-test-guarded`), e.g. "
-            "`go-test-guarded -race -count=1 ./...`, or use `make test` / `invar verify`. "
-            "If you intentionally want to bypass the host resource guard, prefix with `GO_TEST_GUARD=off`."
+            "Blocked raw `go test -race` to prevent multi-session RAM/swap exhaustion. "
+            "Use the repository `make test` / `scripts/test.sh` (which excludes heavy e2e suites), "
+            "scoped `go-test-guarded -race -count=1 ./internal/<pkg>/...`, or `invar verify`. "
+            "Avoid blind repo-wide `./...` `-race` runs; prefix with `GO_TEST_GUARD=off` only to bypass intentionally."
         )
-        print(json.dumps({
-            "hookSpecificOutput": {
-                "hookEventName": "PreToolUse",
-                "permissionDecision": "deny",
-                "permissionDecisionReason": reason,
-            }
-        }))
+    elif violation == "govulncheck":
+        reason = (
+            "Blocked raw repo-wide `govulncheck` to prevent unbounded whole-program SSA memory spikes. "
+            "Run via `go-tool-guarded` (or `~/.local/bin/go-tool-guarded`), e.g. "
+            "`go-tool-guarded govulncheck ./...`. "
+            "Prefix with `GO_TEST_GUARD=off` only to bypass intentionally."
+        )
+    else:
+        return 0
+
+    print(json.dumps({
+        "hookSpecificOutput": {
+            "hookEventName": "PreToolUse",
+            "permissionDecision": "deny",
+            "permissionDecisionReason": reason,
+        }
+    }))
     return 0
 
 

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # Resource-aware cross-session wrapper for `go test`.
-# Prevents concurrent `-race` / full-suite `go test` stampedes and swap thrashing
-# across multiple parallel AI/developer sessions on shared dev hosts.
+# Prevents concurrent `-race` / full-suite `go test` stampedes, unbounded runtime memory
+# growth, and swap thrashing across parallel AI/developer sessions on shared dev hosts.
 set -euo pipefail
 
 usage() {
@@ -9,8 +9,9 @@ usage() {
 Usage: go-test-guarded [go test flags and packages...]
 
 Cross-session resource-aware wrapper for `go test`.
-Shares the POSIX flock file with `invar verify` so shell commands, Makefiles,
-and Invar MCP/CLI verifiers coordinate on the same host slot.
+Shares the POSIX flock file with `go-tool-guarded` and `invar verify` so shell commands,
+Makefiles, and Invar MCP/CLI verifiers coordinate on the same host slot, while bounding
+runtime concurrency, Go heap growth, and process-tree memory/swap via systemd user cgroups.
 
 Environment variables:
   GO_BIN / GO                 Explicit `go` binary path
@@ -25,6 +26,14 @@ Environment variables:
   GO_TEST_WAIT_TIMEOUT        Max seconds waiting for lock/resources (default: 300)
   GO_TEST_POLL_INTERVAL       Base polling seconds while waiting (default: 4)
   GO_TEST_P                   Explicit default `-p` when caller omits `-p`
+  GO_TEST_PARALLEL            Explicit default `-parallel` (or `off` to skip injection)
+  GO_TEST_GOMAXPROCS          Default GOMAXPROCS when unset (or `off` to skip)
+  GO_TEST_GOGC                Default GOGC when unset (or `off` to skip)
+  GO_TEST_GOMEMLIMIT          Default GOMEMLIMIT when unset (or `off` to skip)
+  GO_TEST_CGROUP              Set to 0/false/off/no to disable systemd-run user cgroup containment
+  GO_TEST_CGROUP_MEM_HIGH     Override cgroup MemoryHigh (default: ~50% MemTotal, or `off`)
+  GO_TEST_CGROUP_MEM_MAX      Override cgroup MemoryMax (default: ~65% MemTotal, or `off`)
+  GO_TEST_CGROUP_SWAP_MAX     Override cgroup MemorySwapMax (default: 2G, or `off`)
   GO_TEST_NICE                nice increment or `off` (default: 10)
   GO_TEST_IONICE              Set to 0 to skip ionice best-effort priority (default: 1)
 EOF
@@ -102,8 +111,11 @@ fi
 IS_RACE=false
 IS_REPO_WIDE=false
 HAS_P_FLAG=false
+HAS_PARALLEL_FLAG=false
 IS_HELP=false
 EXPECT_FLAG_VAL=false
+PKG_COUNT=0
+ELLIPSIS_COUNT=0
 
 for arg in "$@"; do
   if [[ "${EXPECT_FLAG_VAL}" == true ]]; then
@@ -128,16 +140,35 @@ for arg in "$@"; do
     -p=*|--p=*)
       HAS_P_FLAG=true
       ;;
-    -bench|-benchtime|-blockprofile|-blockprofilerate|-buildmode|-buildvcs|-compiler|-count|-covermode|-coverpkg|-coverprofile|-cpu|-cpuprofile|-exec|-fuzz|-fuzzminimizetime|-fuzztime|-gcflags|-gocachehash|-installsuffix|-ldflags|-list|-memprofile|-memprofilerate|-mod|-modfile|-mutexprofile|-mutexprofilefraction|-o|-outputdir|-overlay|-parallel|-pgo|-pkgdir|-run|-shuffle|-skip|-tags|-timeout|-toolexec|-trace|-vet)
+    -parallel|--parallel)
+      HAS_PARALLEL_FLAG=true
+      EXPECT_FLAG_VAL=true
+      ;;
+    -parallel=*|--parallel=*)
+      HAS_PARALLEL_FLAG=true
+      ;;
+    -bench|-benchtime|-blockprofile|-blockprofilerate|-buildmode|-buildvcs|-compiler|-count|-covermode|-coverpkg|-coverprofile|-cpu|-cpuprofile|-exec|-fuzz|-fuzzminimizetime|-fuzztime|-gcflags|-gocachehash|-installsuffix|-ldflags|-list|-memprofile|-memprofilerate|-mod|-modfile|-mutexprofile|-mutexprofilefraction|-o|-outputdir|-overlay|-pgo|-pkgdir|-run|-shuffle|-skip|-tags|-timeout|-toolexec|-trace|-vet)
       EXPECT_FLAG_VAL=true
       ;;
     -*)
       ;;
     ./...|...)
       IS_REPO_WIDE=true
+      PKG_COUNT=$((PKG_COUNT + 1))
+      ELLIPSIS_COUNT=$((ELLIPSIS_COUNT + 1))
+      ;;
+    *)
+      PKG_COUNT=$((PKG_COUNT + 1))
+      if [[ "${arg}" == *"..."* ]]; then
+        ELLIPSIS_COUNT=$((ELLIPSIS_COUNT + 1))
+      fi
       ;;
   esac
 done
+
+if (( ELLIPSIS_COUNT >= 2 || PKG_COUNT >= 10 )); then
+  IS_REPO_WIDE=true
+fi
 
 if [[ "${IS_HELP}" == true ]]; then
   exec "${GO_RESOLVED}" test "$@"
@@ -158,6 +189,12 @@ detect_nproc() {
     n=4
   fi
   printf '%s\n' "${n}"
+}
+
+read_mem_total_mb() {
+  if [[ -r /proc/meminfo ]]; then
+    awk '/^MemTotal:/ { print int($2 / 1024); exit }' /proc/meminfo
+  fi
 }
 
 read_mem_avail_mb() {
@@ -183,15 +220,27 @@ read_load1() {
   fi
 }
 
+is_tight_ram_host() {
+  local mem_total="${1:-}"
+  [[ -n "${mem_total}" && "${mem_total}" =~ ^[0-9]+$ && "${mem_total}" -gt 0 && "${mem_total}" -le 16384 ]]
+}
+
 compute_target_p() {
   local nproc="$1"
-  local mem_avail="$2"
-  local is_race="$3"
-  local nested_upgrade="${4:-false}"
+  local mem_total="$2"
+  local mem_avail="$3"
+  local is_race="$4"
+  local is_repo_wide="$5"
+  local nested_upgrade="${6:-false}"
 
   if [[ -n "${GO_TEST_P:-}" && "${GO_TEST_P}" =~ ^[0-9]+$ && "${GO_TEST_P}" -ge 1 ]]; then
     printf '%s\n' "${GO_TEST_P}"
     return 0
+  fi
+
+  local tight_host=false
+  if is_tight_ram_host "${mem_total}"; then
+    tight_host=true
   fi
 
   local p
@@ -199,8 +248,19 @@ compute_target_p() {
     p=$(( nproc / 4 ))
     (( p < 1 )) && p=1
     (( p > 4 )) && p=4
-    if [[ -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 6144 && "${p}" -gt 2 ]]; then
-      p=2
+    if [[ "${is_repo_wide}" == true ]]; then
+      if [[ "${tight_host}" == true ]] || [[ -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 12288 ]]; then
+        p=1
+      elif (( p > 2 )); then
+        p=2
+      fi
+    else
+      if [[ "${tight_host}" == true || ( -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 6144 ) ]]; then
+        (( p > 2 )) && p=2
+      fi
+      if [[ -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 4608 ]]; then
+        p=1
+      fi
     fi
     if [[ "${nested_upgrade}" == true && "${p}" -gt 2 ]]; then
       p=2
@@ -209,15 +269,191 @@ compute_target_p() {
     p=$(( nproc / 2 ))
     (( p < 2 )) && p=2
     (( p > 8 )) && p=8
-    if [[ -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 4096 && "${p}" -gt 4 ]]; then
-      p=4
+    if [[ "${tight_host}" == true || ( -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 4096 ) ]]; then
+      (( p > 4 )) && p=4
+    fi
+    if [[ "${is_repo_wide}" == true ]]; then
+      if [[ "${tight_host}" == true && "${p}" -gt 3 ]]; then
+        p=3
+      fi
+      if [[ -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 4096 && "${p}" -gt 2 ]]; then
+        p=2
+      fi
     fi
   fi
   printf '%s\n' "${p}"
 }
 
+compute_target_parallel() {
+  local mem_total="$1"
+  local mem_avail="$2"
+  local is_race="$3"
+  local is_repo_wide="$4"
+
+  if [[ -n "${GO_TEST_PARALLEL:-}" ]]; then
+    if is_falsy "${GO_TEST_PARALLEL}"; then
+      return 0
+    fi
+    if [[ "${GO_TEST_PARALLEL}" =~ ^[0-9]+$ && "${GO_TEST_PARALLEL}" -ge 1 ]]; then
+      printf '%s\n' "${GO_TEST_PARALLEL}"
+      return 0
+    fi
+  fi
+
+  local tight_host=false
+  if is_tight_ram_host "${mem_total}"; then
+    tight_host=true
+  fi
+
+  if [[ "${is_race}" == true ]]; then
+    if [[ "${is_repo_wide}" == true || "${tight_host}" == true ]] || [[ -n "${mem_avail}" && "${mem_avail}" =~ ^[0-9]+$ && "${mem_avail}" -lt 8192 ]]; then
+      printf '2\n'
+    else
+      printf '4\n'
+    fi
+    return 0
+  fi
+
+  if [[ "${is_repo_wide}" == true || "${tight_host}" == true ]]; then
+    printf '4\n'
+  fi
+}
+
+apply_go_runtime_env() {
+  local nproc="$1"
+  local mem_total="$2"
+  local target_p="$3"
+  local is_race="$4"
+  local is_repo_wide="$5"
+
+  local tight_host=false
+  if is_tight_ram_host "${mem_total}"; then
+    tight_host=true
+  fi
+
+  # 1. GOMAXPROCS: caps Go compiler backend goroutines and per-binary test scheduler threads
+  if [[ -z "${GOMAXPROCS:-}" ]]; then
+    if [[ -n "${GO_TEST_GOMAXPROCS:-}" ]]; then
+      if ! is_falsy "${GO_TEST_GOMAXPROCS}" && [[ "${GO_TEST_GOMAXPROCS}" =~ ^[0-9]+$ && "${GO_TEST_GOMAXPROCS}" -ge 1 ]]; then
+        export GOMAXPROCS="${GO_TEST_GOMAXPROCS}"
+      fi
+    else
+      local mp=""
+      if [[ "${is_race}" == true ]] || [[ "${is_repo_wide}" == true && "${tight_host}" == true ]]; then
+        mp=$(( nproc < 4 ? nproc : 4 ))
+      elif [[ "${tight_host}" == true ]]; then
+        mp=$(( nproc < 6 ? nproc : 6 ))
+      fi
+      if [[ -n "${mp}" && "${mp}" -ge 1 ]]; then
+        export GOMAXPROCS="${mp}"
+      fi
+    fi
+  fi
+
+  # 2. GOGC: tighter heap target under -race or repo-wide builds/tests
+  if [[ -z "${GOGC:-}" ]]; then
+    if [[ -n "${GO_TEST_GOGC:-}" ]]; then
+      if ! is_falsy "${GO_TEST_GOGC}"; then
+        export GOGC="${GO_TEST_GOGC}"
+      fi
+    elif [[ "${is_race}" == true || "${is_repo_wide}" == true ]]; then
+      export GOGC=50
+    fi
+  fi
+
+  # 3. GOMEMLIMIT: soft per-process Go heap ceiling (complements cgroup process-tree hard limit)
+  if [[ -z "${GOMEMLIMIT:-}" ]]; then
+    if [[ -n "${GO_TEST_GOMEMLIMIT:-}" ]]; then
+      if ! is_falsy "${GO_TEST_GOMEMLIMIT}"; then
+        export GOMEMLIMIT="${GO_TEST_GOMEMLIMIT}"
+      fi
+    else
+      local mem_limit=""
+      if [[ "${tight_host}" == true ]]; then
+        if [[ -n "${target_p}" && "${target_p}" =~ ^[0-9]+$ && "${target_p}" -le 1 ]]; then
+          mem_limit="3072MiB"
+        else
+          mem_limit="2048MiB"
+        fi
+      elif [[ "${is_race}" == true || "${is_repo_wide}" == true ]]; then
+        mem_limit="4096MiB"
+      fi
+      if [[ -n "${mem_limit}" ]]; then
+        export GOMEMLIMIT="${mem_limit}"
+      fi
+    fi
+  fi
+}
+
+can_use_systemd_user_cgroup() {
+  local uid_num="$1"
+  if is_falsy "${GO_TEST_CGROUP:-1}"; then
+    return 1
+  fi
+  if ! command -v systemd-run >/dev/null 2>&1; then
+    return 1
+  fi
+  local runtime_dir="${XDG_RUNTIME_DIR:-}"
+  if [[ -z "${runtime_dir}" && -S "/run/user/${uid_num}/bus" ]]; then
+    export XDG_RUNTIME_DIR="/run/user/${uid_num}"
+    runtime_dir="${XDG_RUNTIME_DIR}"
+  fi
+  if [[ -z "${runtime_dir}" || ! -S "${runtime_dir}/bus" ]]; then
+    return 1
+  fi
+  local ctrl_file="/sys/fs/cgroup/user.slice/user-${uid_num}.slice/user@${uid_num}.service/cgroup.controllers"
+  if [[ ! -r "${ctrl_file}" ]]; then
+    return 1
+  fi
+  grep -qw "memory" "${ctrl_file}" 2>/dev/null
+}
+
 build_run_prefix() {
+  local use_cgroup="${1:-false}"
+  local mem_total="${2:-}"
+  local uid_num="${3:-}"
+
   RUN_PREFIX=()
+  if [[ "${use_cgroup}" == true ]] && can_use_systemd_user_cgroup "${uid_num}"; then
+    local mem_high="${GO_TEST_CGROUP_MEM_HIGH:-}"
+    local mem_max="${GO_TEST_CGROUP_MEM_MAX:-}"
+    local swap_max="${GO_TEST_CGROUP_SWAP_MAX:-2G}"
+
+    if [[ -z "${mem_high}" || -z "${mem_max}" ]]; then
+      if [[ -n "${mem_total}" && "${mem_total}" =~ ^[0-9]+$ && "${mem_total}" -gt 0 ]]; then
+        local calc_high=$(( mem_total * 50 / 100 ))
+        local calc_max=$(( mem_total * 65 / 100 ))
+        (( calc_high < 1024 )) && calc_high=1024
+        (( calc_high > 16384 )) && calc_high=16384
+        (( calc_max < 1536 )) && calc_max=1536
+        (( calc_max > 24576 )) && calc_max=24576
+        if (( calc_high >= calc_max )); then
+          calc_high=$(( calc_max - 256 ))
+        fi
+        [[ -z "${mem_high}" ]] && mem_high="${calc_high}M"
+        [[ -z "${mem_max}" ]] && mem_max="${calc_max}M"
+      else
+        [[ -z "${mem_high}" ]] && mem_high="4G"
+        [[ -z "${mem_max}" ]] && mem_max="6G"
+      fi
+    fi
+
+    RUN_PREFIX+=(systemd-run --user --scope --quiet --collect --same-dir)
+    if systemd-run --help 2>/dev/null | grep -q -- '--expand-environment'; then
+      RUN_PREFIX+=(--expand-environment=no)
+    fi
+    if [[ -n "${mem_high}" ]] && ! is_falsy "${mem_high}"; then
+      RUN_PREFIX+=(-p "MemoryHigh=${mem_high}")
+    fi
+    if [[ -n "${mem_max}" ]] && ! is_falsy "${mem_max}"; then
+      RUN_PREFIX+=(-p "MemoryMax=${mem_max}")
+    fi
+    if [[ -n "${swap_max}" ]] && ! is_falsy "${swap_max}"; then
+      RUN_PREFIX+=(-p "MemorySwapMax=${swap_max}")
+    fi
+    RUN_PREFIX+=(--)
+  fi
+
   if [[ "${GO_TEST_NICE:-10}" != "off" ]] && command -v nice >/dev/null 2>&1; then
     RUN_PREFIX+=(nice -n "${GO_TEST_NICE:-10}")
   fi
@@ -229,9 +465,12 @@ build_run_prefix() {
 }
 
 NPROC="$(detect_nproc)"
+MEM_TOTAL="$(read_mem_total_mb || true)"
+UID_NUM="$(id -u)"
 HELD_MODE="${NORAFLOW_GO_TEST_GUARD_HELD:-}"
 
 # Prevent nested self-deadlock when tests spawn inner `go test` subprocesses.
+# Outer scope already provides cgroup containment, so inner run skips re-wrapping.
 if [[ -n "${HELD_MODE}" ]]; then
   NESTED_UPGRADE=false
   if [[ "${HELD_MODE}" == "shared" && "${LOCK_MODE}" == "exclusive" ]]; then
@@ -239,13 +478,20 @@ if [[ -n "${HELD_MODE}" ]]; then
     echo "[go-test-guard] nested -race inside shared guard: skipping re-lock to avoid deadlock (capping -p)" >&2
   fi
   MEM_AVAIL="$(read_mem_avail_mb || true)"
+  TARGET_P="$(compute_target_p "${NPROC}" "${MEM_TOTAL}" "${MEM_AVAIL}" "${IS_RACE}" "${IS_REPO_WIDE}" "${NESTED_UPGRADE}")"
   FINAL_ARGS=()
   if [[ "${HAS_P_FLAG}" == false ]]; then
-    TARGET_P="$(compute_target_p "${NPROC}" "${MEM_AVAIL}" "${IS_RACE}" "${NESTED_UPGRADE}")"
     FINAL_ARGS+=(-p "${TARGET_P}")
   fi
+  if [[ "${HAS_PARALLEL_FLAG}" == false ]]; then
+    TARGET_PARALLEL="$(compute_target_parallel "${MEM_TOTAL}" "${MEM_AVAIL}" "${IS_RACE}" "${IS_REPO_WIDE}")"
+    if [[ -n "${TARGET_PARALLEL}" ]]; then
+      FINAL_ARGS+=(-parallel "${TARGET_PARALLEL}")
+    fi
+  fi
   FINAL_ARGS+=("$@")
-  build_run_prefix
+  apply_go_runtime_env "${NPROC}" "${MEM_TOTAL}" "${TARGET_P}" "${IS_RACE}" "${IS_REPO_WIDE}"
+  build_run_prefix false "${MEM_TOTAL}" "${UID_NUM}"
   exec "${RUN_PREFIX[@]}" "${GO_RESOLVED}" test "${FINAL_ARGS[@]}"
 fi
 
@@ -266,7 +512,6 @@ MAX_PSI_SOME="${GO_TEST_MAX_MEM_PSI_SOME:-10.0}"
 MAX_PSI_FULL="${GO_TEST_MAX_MEM_PSI_FULL:-2.0}"
 MAX_LOAD_RATIO="${GO_TEST_MAX_LOAD_RATIO:-0.85}"
 
-UID_NUM="$(id -u)"
 LOCK_FILE="${GO_TEST_LOCK_FILE:-/tmp/noraflow-go-test-${UID_NUM}.lock}"
 mkdir -p "$(dirname "${LOCK_FILE}")"
 
@@ -353,14 +598,21 @@ while true; do
   sleep "${SLEEP_SECS}"
 done
 
+TARGET_P="$(compute_target_p "${NPROC}" "${MEM_TOTAL}" "${LAST_MEM_AVAIL}" "${IS_RACE}" "${IS_REPO_WIDE}" false)"
 FINAL_ARGS=()
 if [[ "${HAS_P_FLAG}" == false ]]; then
-  TARGET_P="$(compute_target_p "${NPROC}" "${LAST_MEM_AVAIL}" "${IS_RACE}" false)"
   FINAL_ARGS+=(-p "${TARGET_P}")
+fi
+if [[ "${HAS_PARALLEL_FLAG}" == false ]]; then
+  TARGET_PARALLEL="$(compute_target_parallel "${MEM_TOTAL}" "${LAST_MEM_AVAIL}" "${IS_RACE}" "${IS_REPO_WIDE}")"
+  if [[ -n "${TARGET_PARALLEL}" ]]; then
+    FINAL_ARGS+=(-parallel "${TARGET_PARALLEL}")
+  fi
 fi
 FINAL_ARGS+=("$@")
 
-build_run_prefix
+apply_go_runtime_env "${NPROC}" "${MEM_TOTAL}" "${TARGET_P}" "${IS_RACE}" "${IS_REPO_WIDE}"
+build_run_prefix true "${MEM_TOTAL}" "${UID_NUM}"
 
 # Keep fd 9 open in this wrapper (holding flock until `go test` exits),
 # while closing fd 9 in the child process (`9>&-`) so leaked subprocesses never hold the lock.
