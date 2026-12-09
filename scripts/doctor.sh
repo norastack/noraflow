@@ -115,7 +115,7 @@ else
   echo "  [WARN] Global rule missing: ${GLOBAL_GOTEST_RULE} (install via: ./scripts/install-links.sh --with-rules)"
 fi
 
-for helper in go-test-guarded noraflow-pretool-go-test; do
+for helper in go-test-guarded go-tool-guarded noraflow-pretool-go-test; do
   helper_path="${HOME}/.local/bin/${helper}"
   if [[ -x "${helper_path}" ]]; then
     echo "  [OK]   Helper executable: ${helper_path}"
