@@ -50,10 +50,11 @@
 
 1. **激活探测**：检查仓库根目录是否存在 `.invar/`（或 `.invar/architecture.yaml`）。
    - **存在**：设置 `meta.yaml` 中 `invar_enabled: true`，按风险档位执行 T0–T3。
-   - **不存在**：设置 `invar_enabled: false`，静默跳过 Invar 步骤；绝不因缺少 `.invar/` 报错。
+   - **不存在**：设置 `invar_enabled: false`，跳过 Invar 步骤。评审时记「不适用（未启用）」，项目自身验证照常执行。
 2. **调用优先级（跨 Antigravity / Claude Code）**：
    - 优先调用当前会话已挂载的 `invar_*` MCP 工具；
    - 若当前客户端未挂载 Invar MCP，自动回退调用本机 `invar` CLI（等价命令见下表）。
+   - 已启用但两者均不可用，保留启用标记，记「未运行」，列明受阻原因、负责人、目录和补测命令。执行返回非 PASS 则记「失败」，保留原报告。两者均阻止验证通过和交付。
 3. **多工作区 / Worktree 的 `workdir` 绑定铁律**：
    - 在多工作区会话或 Git Worktree 中调用全局 `invar_*` MCP 工具（如 `invar_arch_map`、`invar_feature_map`、`invar_check`、`invar_verify`、`invar_arch_diff`、`invar_new`、`invar_blueprint_apply`、`invar_rules_explain`）时，**必须显式传入 `workdir="<target-repo-or-worktree-abs-path>"`**，避免误扫 MCP 进程默认目录。
    - 回退 CLI 时，同样显式传入 `-C "<target-repo-or-worktree-abs-path>"` 或先切换到目标目录再执行。
@@ -67,6 +68,8 @@
 | 规则诊断解释 | `invar_rules_explain(workdir=..., ruleId=...)` | `invar -C <path> rules explain <ruleId>` | `noraflow-debug` |
 | **T3 行为合龙 & 契约 Diff** | `invar_verify(workdir=..., profile="task")` / `invar_arch_diff` | `invar -C <path> verify --profile task --base <ref>` / `arch diff <ref>` | `noraflow-verify` |
 | **CI 策略锁 & 跨项目沉淀** | — | `invar -C <path> verify --profile ci --trusted-policy-ref origin/main` / `invar convention init --global` | `noraflow-ship` |
+
+跨仓变更在 verify 按[评审指南](CROSS_REPO_REVIEW.md)核对消费者实际版本和报告，ship 前复核是否仍适用。复核别仓的结果时标明执行方。
 
 ---
 

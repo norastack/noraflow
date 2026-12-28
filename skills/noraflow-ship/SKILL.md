@@ -29,7 +29,8 @@ Deliver verified work cleanly through a protected-branch PR workflow, then close
 1. **Pre-Ship Sanity Check:**
    - Confirm current branch is NOT `main` or `develop` (`git branch --show-current`).
    - Confirm working tree is clean (`git status -sb`) and `noraflow-verify` passed with `0` 🔴 Critical findings.
-   - If L2/L3, ensure `openspec/changes/<change-id>/meta.yaml` reflects `stage: pr_open`, current `branch`, and `evidence_digest` (if Invar enabled).
+   - For cross-repository changes, recheck the [evidence index](../../docs/CROSS_REPO_REVIEW.md) against the proposed revisions. Return stale or missing required evidence to `noraflow-verify`. Keep local trials separate from merge and release approvals. For a local rehearsal, stop at a draft without changing external systems, archiving or setting `pr_open`.
+   - If L2/L3, check `openspec/changes/<change-id>/meta.yaml` for the current `branch`, verification stage and `evidence_digest` (if Invar enabled). Set `stage: pr_open` only once a PR exists.
    - **Check Feishu PRD Linkage (Both L1 and L2/L3):** Check BOTH `openspec/changes/<change-id>/meta.yaml` (`ticket.system == "feishu"`) AND the branch commit trailers / PR Description for `Feishu-PRD: <project>:<table_id>:<record_id>`. If linked via `noraflow-prd`, ensure the PR Description includes the verbatim `Feishu-PRD: <project>:<table_id>:<record_id>` line.
 2. **Present Push & PR Plan:**
    - Show the exact `git push -u origin <branch>` command and the ready-to-paste **PR Title** + **PR Evidence Pack** (from `noraflow-verify`).

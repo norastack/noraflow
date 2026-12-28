@@ -113,6 +113,7 @@ chmod 600 ~/.config/noraflow/prd-registry.yaml
 ## 仓库目录导航
 
 - [docs/ARCHITECTURE.md](./docs/ARCHITECTURE.md)：完整状态机、门禁规则、Worktree 时序、升级护栏、Invar 集成与 V2 扩展协议
+- [跨仓变更评审](./docs/CROSS_REPO_REVIEW.md) 说明如何引用消费者实测、退回缺失证据、验证回退范围。单仓改动可以省略跨仓段落。
 - [docs/METRICS_AND_EVALS.md](./docs/METRICS_AND_EVALS.md)：交付周期 / 交接等待 / 返工率三项指标与 Agent Evals 试跑指南
 - `skills/`：8 个原生双端兼容 Skills（`noraflow-prd`、`noraflow`、`noraflow-start`、`noraflow-spec`、`noraflow-build`、`noraflow-debug`、`noraflow-verify`、`noraflow-ship`）
 - `rules/`：全局规则（`git-pr-workflow.md`、`go-test-resource-guard.md`，可通过 `./scripts/install-links.sh --with-rules` 安装至 `~/.gemini/config/rules/`）

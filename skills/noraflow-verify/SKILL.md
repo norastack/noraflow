@@ -29,6 +29,8 @@ Prove with fresh, observable command outputs that the branch satisfies every spe
 
 Identify base ref (typically `origin/main` or `main`) and inspect full diff (`git diff --stat <base>...HEAD`).
 
+For cross-repository changes, use the [review guide](../../docs/CROSS_REPO_REVIEW.md) to match each required scenario to the **actual consumer build** and original report. Attribute upstream results to their owners. Never count a simulation, a preview or an earlier revision as a run on the candidate. Return missing or mismatched evidence to the owner before Step 4. Keep independent results and recheck affected rows after a revision.
+
 1. **Defense 1 — Local Automated Verification & Live E2E Acceptance:**
    - Run the exact project build, lint, and test commands from `AGENTS.md` (and every command listed in `tasks.md` for L2/L3).
    - **Go Test Resource Gate:** Run Go test suites (especially `-race` or `./...`) via `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`), `make test`, or `invar verify` — never raw `go test -race ./...` — so concurrent sessions coordinate on the shared host lock and resource headroom check. If `[go-test-guard] waiting ...` or `host busy, deferring go test ...` is printed, wait patiently for the slot rather than aborting or spawning duplicate runs.
@@ -40,6 +42,7 @@ Identify base ref (typically `origin/main` or `main`) and inspect full diff (`gi
      openspec validate <change-id> --strict --no-interactive
      ```
 2. **Defense 2 — Invar T3 & CI Parity (when `.invar/` exists):**
+   - Only a repository without a contract gets `N/A (not enabled)`. If enabled but neither MCP nor CLI can run, keep `invar_enabled: true`, record `NOT RUN`, reason, owner, working directory and retry command. A completed non-PASS check is `FAIL` with its original diagnostics. Both block verification and shipping. Never invent a digest.
    - **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (in CLI fallback, pass `-C <path>` or run inside the target directory).
    - Run MCP `invar_verify(workdir="<target-repo-or-worktree-abs-path>", profile="task", baseRef="<base>")` (fallback CLI: `invar -C <path> verify --profile task --base <base>`). Capture `status` and cryptographic `evidenceDigest`.
    - If any file under `.invar/` changed (or on L3 architecture changes), also run MCP `invar_arch_diff(workdir="<target-repo-or-worktree-abs-path>", baseRef="<base>")` (fallback CLI: `invar -C <path> arch diff <base>`) to generate the contract diff summary for human approval.
