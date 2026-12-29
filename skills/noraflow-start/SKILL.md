@@ -10,7 +10,7 @@ description: >-
 
 # noraflow-start — Intent Clarification & OpenSpec Proposal
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
 
 Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal before any design or code is written.
 
@@ -34,8 +34,8 @@ Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal b
    - Query the feature ownership map via MCP `invar_feature_map(workdir="<target-repo-or-worktree-abs-path>")` (fallback CLI: `invar -C <path> feature list` / `invar -C <path> feature affected`, or run inside the target directory) to identify which existing features/domains are impacted. Always pass `workdir="<target-repo-or-worktree-abs-path>"` on global `invar_*` MCP calls in multi-workspace or Worktree sessions.
    - Note impacted features and whether `.invar/` contracts or new dependencies might change (if yes, confirm tier is **L3**).
 5. **PRD Draft Intake (when the user supplies a PRD / Feishu doc / local draft):**
-   - Treat a PRD draft as **raw input**, never copy it verbatim into `openspec/specs/` or maintain both in parallel after coding starts.
-   - **External PRD (Feishu / Notion / Issue):** Extract ambiguities and edge cases first, link the source URL in `meta.yaml` (`ticket.url`) and `proposal.md` (`Why`), and distill observable behavior into Delta `specs/`.
+   - Check whether the existing PRD, Issue or spec already covers the current scope. Reuse matching records and fill only gaps. Keep drafts in conversation until confirmed. Reference the original when writing approved change artifacts.
+   - **External PRD (Feishu / Notion / Issue):** Extract ambiguities and edge cases first. At Step 4 link the source URL in `meta.yaml` (`ticket.url`) and `proposal.md` (`Why`), and distill observable behavior into Delta `specs/`.
    - **Local Markdown / wireframe draft:** Keep speculative unapproved brainstorming outside `openspec/changes/`; once committed to build, optionally store small reference drafts under `openspec/changes/<change-id>/attachments/` (passes `openspec validate --strict` and moves automatically with `openspec archive`).
    - **Epic / multi-feature PRD:** Split into independently shippable `L2` changes referencing the same parent PRD URL instead of one giant change.
 
@@ -43,15 +43,15 @@ Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal b
 
 ## Step 2: IT, CQ and explicit acceptance
 
-Follow the shared template above for every non-mechanical tier. Ask one decision-changing question at a time by default. Present the complete revision and wait. Preserve the actual confirmation separately from design sign-off. Only after confirmation, run [T0.5](../noraflow/references/research.md). Return to alignment if its conclusions change acceptance.
+Use [plain-language explanations and isolated demos](../noraflow/references/dialogue.md) as needed. Preserve earlier answers and rejections across follow-ups. Ask one decision-changing question at a time by default. Present the complete versioned acceptance draft. Reuse a matching explicit decision or wait for one. Save or cite the [matching PRD](../../templates/prd.md.tmpl) within current authority. For PRD-only, deliver and stop. Otherwise run [T0.5](../noraflow/references/research.md). Return to alignment if its conclusions change acceptance.
 
-If the request stops at a plan, return that plan in the authorized format and stop. L1 can continue with a lightweight record and existing tools. L2/L3 proceed only within the confirmed scope.
+For L3, resolve `approve-scope` before design or technical planning, even for plan-only requests. Use a scope summary in conversation when only a plan is authorized. Preserve history, clear invalid fields listed in `clear` from the active handoff and bind `scope_approval` to `scope_approval_project`, `scope_approval_change_id` and `scope_approval_version`. Recover matching decisions from original evidence. Never renew design or rollback approval when updating scope. If the request stops at a plan, return that plan in the authorized format and stop. L1 can continue with a lightweight record and existing tools. L2/L3 proceed only within the confirmed scope.
 
 ## Step 3: Scaffold Change via OpenSpec CLI
 
 Prepare a feature branch first. Use an isolated worktree for L3, recommended for L2. Run `openspec init --tools none --no-animation` only if needed in this approved working directory. Resolve missing tools before writing specs.
 
-1. Choose a short kebab-case `<change-id>` (e.g., `add-user-profile`, `refactor-rbac-policy`).
+1. Reuse the confirmed task identifier as a short kebab-case `<change-id>` (e.g., `add-user-profile`, `refactor-rbac-policy`).
 2. Create the change directory using OpenSpec CLI:
    ```bash
    openspec new change <change-id> --goal "<one-sentence goal>"
@@ -67,12 +67,12 @@ Prepare a feature branch first. Use an isolated worktree for L3, recommended for
 
 Follow [proposal-guide.md](./references/proposal-guide.md) to write:
 1. `openspec/changes/<change-id>/proposal.md` — covering **Why**, **What Changes**, **Capabilities** (`New Capabilities` / `Modified Capabilities`, using exact paths from `openspec list --specs` for modified ones), **Non-Goals**, **Impact** (including Invar `FeatureMap` blast radius when applicable), and **Open Questions** (must be empty before approval).
-2. `openspec/changes/<change-id>/meta.yaml` — recording the confirmed acceptance and research fields from the shared template, `change_id`, `risk_level` (`L2` or `L3`), `stage: proposed`, `invar_enabled`, `created_at`, and empty placeholders for `branch`, `pr_url`, `evidence_digest`, `ticket`, and `metrics`.
+2. `openspec/changes/<change-id>/meta.yaml` — recording project, confirmed acceptance, PRD reference and research fields from the shared template, `change_id`, `risk_level` (`L2` or `L3`), `stage: proposed`, `invar_enabled`, `created_at`, and empty placeholders for `branch`, `pr_url`, `evidence_digest`, `ticket`, and `metrics`.
 3. Track only this change on its branch. Preserve existing drafts and unrelated work in the original checkout. If needed, follow the [non-destructive copy procedure](../noraflow-build/references/tdd-worktree-and-invar.md). Do not ignore `openspec/changes/` or commit to a protected branch.
 
 ---
 
 ## Step 5: Gate Decision & Hand Off
 
-- **L3 High-Risk (Gate 1 — Hard Stop):** Present a concise summary of `proposal.md` (Goal, Capabilities, Non-Goals, Legacy Impact, Open Questions = 0) and ask the user to **approve the scope**. Do NOT start `noraflow-spec` until approved.
+- **L3 High-Risk (Gate 1 — Hard Stop):** Present a concise summary of `proposal.md` (Goal, Capabilities, Non-Goals, Legacy Impact, Open Questions = 0) and obtain **scope approval** if a matching decision does not already exist. Do NOT start `noraflow-spec` until approved.
 - **L2 Standard:** Confirm `proposal.md` and `meta.yaml` are written, summarize the agreed scope in 3–5 bullets, and proceed to **`noraflow-spec`** (where Gate 1 + Gate 2 are approved together before coding).

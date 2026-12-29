@@ -1,16 +1,46 @@
-# T0.5 · 验收确认后，设计、计划、选型和生成前
+# T0.5 · 生产级技术调研
 
-按验收编号检查本仓代码、失败测试、批准的依赖和范式。若均覆盖，记录 kind=local 与 evidence（文件、测试、适用条件），跳过外搜。只有成功路径时仍有缺口。
+入口为[已确认且已保存或引用的同版 PRD](acceptance.md)。只写 PRD 到此已结束。需求理解期的只读核实只用于解释和判断可行性。正式调研完成后再做技术选型、设计、计划和工程生成。
 
-可用时展开 Invar 的 `invar_convention(workdir="<绝对路径>",topic="common/git-and-refactoring",playbook="production-references")` 或 `invar -C <绝对路径> convention common/git-and-refactoring -p production-references`。无 Invar、版本旧或覆盖卡片时沿用以下最低要求。Agent 用公开技术词检索 GitHub，遵守禁止联网要求。禁止发送私有代码、内部数据或凭据，禁止执行来源脚本、照搬代码或自动引入依赖。
+## 从本地开始
 
-每条研究或复用记录写明 version 和 ids，全部 ID 都要有本版依据。每个缺口记录 kind=upstream 与下列信息，连同验收编号交给设计和测试。多项缺口逐项判定，全部满足才能前进。
+按验收 ID 写出行为、失败后果与实际运行环境。先查项目当前实现、调用链、失败测试、组织公共库、已选依赖版本和 Invar 范式。核实限制与适用条件。只有正常路径，缺少关键错误、恢复或兼容语义时仍有缺口。已有充分依据的项目不外搜。
 
-| 字段 | 内容 |
+可用时展开 `invar_convention(workdir="<绝对路径>",topic="common/git-and-refactoring",playbook="production-references")` 或 `invar -C <绝对路径> convention common/git-and-refactoring -p production-references`。查询通用知识时一并记录验收 ID、PRD 版本、领域、语言、框架与运行环境。用 `invar -C <绝对路径> convention overview` 发现概念，例如前端松手减速可读以下条目。
+
+```bash
+invar -C "$PWD" convention common/release-motion -o json
+invar -C "$PWD" convention common/release-motion --playbook release-model
+invar -C "$PWD" convention common/release-motion --playbook release-demo
+```
+
+核对资产标识与出处、引用版本、成熟度、适用范围、证据和局限。分别报告能否讲解、检索、生成、静态检查和运行验证。读取时不执行内容。Demo 体验仍走[隔离授权](dialogue.md)，模型验证不能证明浏览器手感或生产行为。无 Invar、版本不符、卡片被替换或无适配器时继续讲解与调研，列明缺口。缺少必需检查仍阻断验证。
+
+## 按缺口取证
+
+只针对缺口用公开技术词查 GitHub 官方实现或生产上游。核对消费方实际版本、入口源码、测试、修复历史和许可。只读外部资料，不发送私有实现、内部地址、数据或凭据，不执行来源脚本，不默认复制源码或增加依赖。区分已证实、推断和未知。
+
+下表是 `research[]` 记录模板。每条写 `project`、`change_id`、需求 `version`、适用的 `ids`、`kind`、`depth` 和实现 `revision`（固定版本或提交）。同一 ID 若有多个缺口，逐项取证。所有编号都需覆盖，不能靠补一条正常路径抵消失败场景的缺口。
+
+| 深度 | 适用场景 | 所需证据 |
+| --- | --- | --- |
+| R0 | 成熟本地实现，`kind=local` | `evidence` 路径和调用点、`tests` 相关测试、`limits` 适用条件 |
+| R1 | 常规缺口，`kind=upstream` | 下表的完整上游记录 |
+| R2 | 新模块或复杂交互 | R1 加 `comparison`，对比独立方案、维护情况、故障历史与边界测试 |
+| R3 | 高风险核心能力 | R2 加 `failure_model`、`compatibility`、`isolation`、`rollback`，附隔离结果和回退判据 |
+
+| 上游字段 | 内容 |
 | --- | --- |
-| source、tests | 本地缺口、官方或生产仓链接、适用版本或提交、文件、函数和相关测试，核对消费版本 |
-| history | 修复记录、Issue 或版本说明，区分已验证事实、未知项与推断 |
-| choice、limits | 比较复用、封装和独立实现，说明采用及舍弃、运行假设、许可、依赖、维护和扩展边界、观察与回退 |
-| counterexample | 并发、超时、过载、重复、部分失败、重启或资源清理如何在隔离环境中证伪 |
+| `source`、`entry` | 可复查来源（稳定项目名，不含修订）、本地缺口、入口文件与函数 |
+| `architecture`、`dependencies`、`license` | 架构与运行假设、依赖、许可及采用限制 |
+| `tests`、`history` | 对应测试、Issue、历史修复与受影响版本 |
+| `choice`、`limits` | 比较复用、封装、借鉴和独立实现，说明取舍、前提、维护成本和局限 |
+| `counterexample`、`verification` | 并发、超时、重复、过载、部分失败、重启或资源清理的本地反例与验证方法 |
 
-离线、禁止联网或上游无法核实时使用 kind=offline，记录 reason、替代 evidence、limits 和是否足以支持承诺 sufficient。仅本地证据足够才填 true。影响承诺的未知项回到用户，实质变化需展示新版并重新确认。外部资料无法代替本地验证。
+离线、禁止联网或无法核实时用 `kind=offline`，记录 R0 字段、`reason` 及 `sufficient`。仅在固定版本的本地依据足以支持承诺时填 true。R1～R3 还要提供对应深度的完整证据，禁止为离线降低标准。按记录列出 `critical_unknowns` 和 `conflicts` 字符串列表。未解决关键未知或冲突时停止推进相关设计。
+
+## 合流与交接
+
+默认单 Agent 依次完成项目发现、源码分析、历史问题与测试、适配与维护成本评估。已获多 Agent 授权时可按这四项分工，使用相同模板。主 Agent 逐条复核来源、版本、运行前提和反例。消费方有固定要求时传 `target_revision`，须与 `revision` 匹配。相同来源与验收 ID 出现不同修订时，在同一条记录中填写 `conflicts`、处置依据 `resolution` 和字符串列表 `resolved_revisions`。列表必须与本次冲突的修订集合完全匹配。新增修订后重新复核，不能沿用旧结论。单人路径也保留分歧及取舍，不以票数或推荐代替验证。
+
+若结论改变承诺，回到讲解、完整新版确认、PRD 更新和受影响证据复核。只改变实现时记录设计取舍。引用一次研究记录，把已确认行为交给 Delta specs，选型与限制交给 design，失败断言、验证命令和回退条件交给 tasks。只要计划时交付即停。获准实施后先观察预期失败，再修复复跑，按[证据与复盘](evidence.md)验收。

@@ -18,6 +18,46 @@ def charge(protected):
 
 
 class Proof(unittest.TestCase):
+    def test_production_origin_and_version(self):
+        row = dict(
+            id="drag", revision="abc", version="v1.0", origin="production", kind="runtime",
+            environment="isolated", input="release", command="check drag", proof="positions",
+            expected="stop", actual="stop", status="pass",
+        )
+        data = dict(revision="abc", version="v1.0", required={"drag": "runtime"}, critical=[])
+        for bad in [
+            dict(origin="prototype"), dict(origin="knowledge"), dict(version="old"),
+            dict(status="unsupported"), dict(status="not-run"),
+        ]:
+            self.assertFalse(gate.proof(dict(data, rows=[dict(row, **bad)]))["ready"])
+        without_origin = row.copy()
+        without_origin.pop("origin")
+        self.assertFalse(gate.proof(dict(data, rows=[without_origin]))["ready"])
+        self.assertTrue(gate.proof(dict(data, rows=[row]))["ready"])
+        legacy = data.copy()
+        legacy.pop("version")
+        self.assertFalse(gate.proof(dict(legacy, rows=[dict(row, version="stale")]))["ready"])
+        without_version = row.copy()
+        without_version.pop("version")
+        self.assertTrue(gate.proof(dict(legacy, rows=[without_version]))["ready"])
+
+    def test_knowledge_review_never_promotes(self):
+        item = dict(
+            source="local test", hypothesis="preserve mapping", domain="knowledge",
+            scope="release after drag", revision="abc", evidence="release trace",
+        )
+        for domain, owner in [
+            ("knowledge", "Invar"), ("business", "product regression"), ("process", "noraflow"),
+        ]:
+            proposal = gate.candidate(dict(item, domain=domain))
+            self.assertEqual(proposal, dict(state="candidate", owner_type=owner, next="propose"))
+        self.assertEqual(gate.candidate(dict(item, authorized="true"))["next"], "propose")
+        self.assertEqual(gate.candidate(dict(item, authorized=True, evidence=""))["next"], "propose")
+        self.assertEqual(
+            gate.candidate(dict(item, authorized=True)),
+            dict(state="candidate", owner_type="Invar", next="review"),
+        )
+
     def test_counterexample(self):
         def assertion(enabled):
             self.assertEqual(len(charge(enabled)), 1, "duplicate debit")
@@ -102,10 +142,22 @@ class Proof(unittest.TestCase):
             authorized=True,
         )
         self.assertEqual(report(a, b, fix=fix)["state"], "closed")
+        manual = dict(fix, method="workflow")
+        self.assertEqual(report(a, b, fix=manual)["state"], "open")
+        self.assertEqual(report(a, dict(b, domain="manual"), fix=fix)["state"], "open")
+        manual["automation_limits"] = "subjective feel requires human review"
+        self.assertEqual(report(a, b, fix=manual)["state"], "closed")
         for patch in (dict(replay={"task-1": "x"}), dict(method="prompt"), dict(positive="")):
             self.assertEqual(report(a, b, fix=dict(fix, **patch))["state"], "open")
         self.assertEqual(report(a, b, fix=dict(fix, authorized=False))["state"], "pending-approval")
         self.assertEqual(report(dict(a, severe=True))["state"], "open")
+        for flag in ("severe", "missed"):
+            for missing in ("event", "evidence"):
+                with self.subTest(flag=flag, missing=missing):
+                    incomplete = dict(a, **{flag: True, missing: ""})
+                    self.assertEqual(report(incomplete, b)["state"], "unattributed")
+        self.assertEqual(report(dict(a, severe="true"))["state"], "unattributed")
+        self.assertEqual(report(dict(a, missed=1))["state"], "unattributed")
         self.assertEqual(report(dict(a, gap=""))["state"], "unattributed")
         for domain, owner in [
             ("process", "noraflow"),

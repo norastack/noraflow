@@ -1,0 +1,70 @@
+project: noraflow
+change_id: align-acceptance-workflow
+risk_level: L2
+stage: implementing
+invar_enabled: false
+branch: feat/acceptance-workflow
+acceptance:
+  project: noraflow
+  change_id: align-acceptance-workflow
+  version: v1.0
+  scope: 术语、隔离原型、PRD、研发顺序和证据
+  ids:
+  - NF-01
+  - NF-02
+  - NF-03
+  - NF-04
+  - NF-05
+  - NF-06
+  - NF-07
+  - NF-08
+  - E2E-01
+  - E2E-02
+  - E2E-03
+  confirmed_by: 用户已确认《noraflow × Invar 研发流程增强计划 v1.0》并要求本地实施、评审与复验
+  authorization: implement
+prd:
+  project: noraflow
+  change_id: align-acceptance-workflow
+  version: v1.0
+  scope: 术语、隔离原型、PRD、研发顺序和证据
+  ids:
+  - NF-01
+  - NF-02
+  - NF-03
+  - NF-04
+  - NF-05
+  - NF-06
+  - NF-07
+  - NF-08
+  - E2E-01
+  - E2E-02
+  - E2E-03
+  ref: 《noraflow × Invar 研发流程增强计划 v1.0》01-noraflow.md、03-acceptance.md 和 04-agents.md
+research:
+- project: noraflow
+  change_id: align-acceptance-workflow
+  version: v1.0
+  ids:
+  - NF-01
+  - NF-02
+  - NF-03
+  - NF-04
+  - NF-05
+  - NF-06
+  - NF-07
+  - NF-08
+  - E2E-01
+  - E2E-02
+  - E2E-03
+  kind: local
+  depth: R0
+  revision: 7b8a246
+  evidence: skills/noraflow/gate.py route, proof, incidents 及八个入口
+  tests: tests/test_intake.py and tests/test_proof.py
+  limits: 仅核对本地扩展入口和既有回归依据。新增行为由本变更的正反例独立验证。
+spec_approved: true
+approval_project: noraflow
+approval_change_id: align-acceptance-workflow
+approval_version: v1.0
+design_approval: 按用户已批准的 v1.0 方案及分工本地实施，不含推送、发布、全局或外部写入

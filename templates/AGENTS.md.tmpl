@@ -22,7 +22,8 @@
 - **Business Specs (Source of Truth):** `openspec/specs/` and active changes under `openspec/changes/` (managed via `openspec` CLI).
 - **Architecture Governance:** Auto-detected via `.invar/` (see the managed `<!-- BEGIN invar -->` section below when enabled).
 - **Git Discipline:** Never commit or push directly to `main` / `develop`. Always work in a feature/fix branch or Git Worktree and deliver via PR with a fresh PR Evidence Pack (`noraflow-verify`).
-- **Acceptance first:** Read existing facts, translate user intent, ask one decision at a time, present versioned observable criteria and wait before planning or writing. Only exact behavior-preserving mechanical edits can simplify. Check local coverage then research missing behavior before design. Plan-only stops at the plan.
+- **Acceptance first.** Follow the shared noraflow entry gate on direct calls and resume. Read facts, explain terminology, ask one decision at a time. Only separately authorized isolated demos may precede acceptance. Exact behavior-preserving mechanical edits can simplify.
+- **Order.** Confirm numbered behavior, save or cite its matching PRD, research production gaps, then design. Respect PRD-only and plan-only limits. Match the current project, task, revision and approvals before implementation. Reconfirm changed commitments.
 - **Proof:** Match each ID to fresh positive and negative evidence. Track independent recurrences, improve the shared mechanism on the second occurrence or first severe incident.
 - **Verification:** Index only before commit. Where configured, trusted PR checks share 300 seconds. Main runs full verification per SHA. Confirm release eligibility separately.
 - **Additional Risk Gates:** `L1 Fast` (1 gate) | `L2 Standard` (2 gates) | `L3 High-Risk` (4 gates).
