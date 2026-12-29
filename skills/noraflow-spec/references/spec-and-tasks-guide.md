@@ -75,3 +75,6 @@ Break implementation into **2–5 minute atomic steps** that an engineer (or fre
 - [ ] Every task tags `[Invar]`, `[TDD]`, `[Evidence]`, or `[Verify]`.
 - [ ] Every task ends with a concrete, runnable verification command.
 - [ ] No single task spans more than one tightly-coupled responsibility.
+
+## Acceptance trace
+Copy each stable ID to its scenario, task, failure signal and positive and negative evidence. Capture the selected mechanism and T0.5 sources. Require [EV](../../noraflow/references/evidence.md) for critical behavior.

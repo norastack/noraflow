@@ -11,7 +11,13 @@ description: >-
 
 # noraflow-verify — Evidence-First Verification, Three-Stage Review & PR Evidence Pack
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Prove with fresh, observable command outputs that the branch satisfies every spec requirement, passes all architectural invariants, and meets production quality — then package the proof into a structured PR Evidence Pack.
+
+## Mandatory evidence and recurrence checks
+
+Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
 
 ## Iron Rules
 
@@ -29,8 +35,10 @@ Prove with fresh, observable command outputs that the branch satisfies every spe
 
 Identify base ref (typically `origin/main` or `main`) and inspect full diff (`git diff --stat <base>...HEAD`).
 
+For cross-repository changes, use the [review guide](../../docs/CROSS_REPO_REVIEW.md) to match each required scenario to the **actual consumer build** and original report. Attribute upstream results to their owners. Never count a simulation, a preview or an earlier revision as a run on the candidate. Return missing or mismatched evidence to the owner before Step 4. Keep independent results and recheck affected rows after a revision.
+
 1. **Defense 1 — Local Automated Verification & Live E2E Acceptance:**
-   - Run the exact project build, lint, and test commands from `AGENTS.md` (and every command listed in `tasks.md` for L2/L3).
+   - Run the applicable development build, lint, and test commands from `AGENTS.md` (and every command listed in `tasks.md` for L2/L3).
    - **Go Test Resource Gate:** Run Go test suites (especially `-race` or `./...`) via `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`), `make test`, or `invar verify` — never raw `go test -race ./...` — so concurrent sessions coordinate on the shared host lock and resource headroom check. If `[go-test-guard] waiting ...` or `host busy, deferring go test ...` is printed, wait patiently for the slot rather than aborting or spawning duplicate runs.
    - **Repo-Declared Live / Full-Stack E2E Runbook:** Check `AGENTS.md` for any repository-specific E2E / live acceptance runbook (e.g., `docs/e2e-runtime.md`, `docs/e2e-fullstack-acceptance.md`). For **L3 High-Risk** or cross-service / runtime **L2** changes, you MUST follow that runbook (respecting port/cluster isolation and lossless cleanup rules) and record concrete runtime proof (e.g., session/message IDs, real API/CLI outputs, cleanup status) in the PR evidence pack — never silently substitute unit tests for required live E2E.
    - For UI/web changes, verify rendered output or capture fresh screenshots/runtime logs.
@@ -40,13 +48,11 @@ Identify base ref (typically `origin/main` or `main`) and inspect full diff (`gi
      openspec validate <change-id> --strict --no-interactive
      ```
 2. **Defense 2 — Invar T3 & CI Parity (when `.invar/` exists):**
+   - Only a repository without a contract gets `N/A (not enabled)`. If enabled but neither MCP nor CLI can run, keep `invar_enabled: true`, record `NOT RUN`, reason, owner, working directory and retry command. A completed non-PASS check is `FAIL` with its original diagnostics. Both block verification and shipping. Never invent a digest.
    - **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (in CLI fallback, pass `-C <path>` or run inside the target directory).
    - Run MCP `invar_verify(workdir="<target-repo-or-worktree-abs-path>", profile="task", baseRef="<base>")` (fallback CLI: `invar -C <path> verify --profile task --base <base>`). Capture `status` and cryptographic `evidenceDigest`.
    - If any file under `.invar/` changed (or on L3 architecture changes), also run MCP `invar_arch_diff(workdir="<target-repo-or-worktree-abs-path>", baseRef="<base>")` (fallback CLI: `invar -C <path> arch diff <base>`) to generate the contract diff summary for human approval.
-   - On **L3 High-Risk** (when `origin/main` exists), additionally run:
-     ```bash
-     invar -C "<target-repo-or-worktree-abs-path>" verify --profile ci --trusted-policy-ref origin/main
-     ```
+   - Keep explicit local L3 requirements, rollback review and manual walkthrough. Deduplicate commands already run for this snapshot. PR uses trusted impact selection within 300 seconds. Full CI belongs to each main SHA.
 3. **Defense 3 — Manual Walkthrough Checklist (Required on L3, Recommended on L2 UI/Flows):**
    - Generate a concrete 3–6 bullet step-by-step walkthrough checklist tied directly to the Given/When/Then scenarios in Delta `specs/` so the human can click/verify without guessing.
 
@@ -76,7 +82,7 @@ Follow the detailed rubric in [review-and-evidence-pack.md](./references/review-
 When the user brings external PR comments to address:
 1. Verify each comment technically against the codebase and `openspec/specs/` before agreeing blindly.
 2. Group feedback into: **Valid Fix**, **Spec Conflict / Needs Clarification** (escalate to user before altering spec), or **Invalid / Out-of-Scope** (prepare concise factual pushback with code/spec citations).
-3. Apply accepted fixes via TDD/verified edits, then re-run Step 1 (fresh evidence!) before replying or pushing.
+3. Return to the entry gate for each change of scope or new fix. Apply authorized fixes via TDD/verified edits, then re-run Step 1 (fresh evidence!) before replying or pushing.
 
 ---
 

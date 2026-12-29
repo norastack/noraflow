@@ -8,24 +8,38 @@
 Feishu-PRD: <project>:<table_id>:<record_id>
 
 ## Acceptance Verification (Specs → Proof)
-- [ ] `<Requirement / Scenario 1>` — verified by `<test or check>`
-- [ ] `<Requirement / Scenario 2>` — verified by `<test or check>`
+Acceptance revision, scope, authorization and confirmation reference: <...>
+T0.5 local precedent or upstream implementation, tests, fixes, tradeoffs and limits: <...>
+
+| ID | Required / kind | Candidate / env | Input & command | Expected / failure signal | Actual & status | Positive / control / restored proof | Gaps, owner & retry |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| <AC> | <runtime/static/manual> | | | | <pass/fail/not-run/n/a> | | |
+
+- EP events and independent root causes, ownership, prevention and replay status: <...>
+- PR base, ancestor, head, tested SHA, policy, selection, duration and log: <...>
+- Main run and artifact name, digest and eligibility (separate from PR): <pending>
 
 ## Automated Verification Evidence (Fresh Outputs)
 | Check | Command | Result |
 | :--- | :--- | :--- |
-| Build / Typecheck | `<cmd>` | PASS / FAIL |
-| Tests | `<cmd>` | PASS (`N passed, 0 failed`) |
-| OpenSpec Strict | `openspec validate <change-id> --strict --no-interactive` | PASS / N/A |
-| Invar Verify (T3) | `invar verify --profile task --base origin/main` | PASS (`evidenceDigest: <hash>`) / N/A |
+| Build / Typecheck | `<cmd>` | `<status, exit code>` |
+| Tests | `<cmd>` | `<status, counts and output>` |
+| OpenSpec Strict | `openspec validate <change-id> --strict --no-interactive` | `<status or N/A for L1>` |
+| Invar Verify (T3) | `invar verify --profile task --base <base>` | `<status, report and original evidenceDigest on PASS>` |
+<!-- PASS / FAIL / NOT RUN (reason, owner, retry) / N/A (why out of scope). Invar N/A only when not enabled. -->
 
-## Architecture Diff (if `.invar/` modified)
-- `No .invar/ contract changes.` (or paste `invar_arch_diff` summary)
+## Cross-Repository Evidence (omit for single-repository changes)
+- **Scope & versions:** <affected consumers, candidate and actual build matrix, snapshot vs released>
+- **Scenario index:** <link to rows with ID, source revision, run directory, command, expected vs actual, original report, status, gaps, owner and retest>
+- **Recovery:** <trigger, previous verified combination, ordered steps, data compatibility, repeated checks and limits>
+
+## Architecture Diff (if `.invar/` modified or L3 architecture change with Invar)
+- <invar_arch_diff summary and human review reference>
 
 ## Three-Stage Review Findings
-- 🔴 Critical: `0`
-- 🟡 Major: `0`
-- 🟢 Minor: `0`
+- 🔴 Critical: <count and blockers>
+- 🟡 Major: <count and resolution>
+- 🟢 Minor: <count and notes>
 
 ## Manual Walkthrough & Rollback (L3 Mandatory / L2 Optional)
 - **Walkthrough Steps:**

@@ -17,7 +17,7 @@ usage() {
   cat <<'EOF'
 Usage: init-project.sh [target-dir] [options]
 
-Bootstrap noraflow (OpenSpec + AGENTS.md + pre-push guard + optional Invar governance) in a project repository.
+Bootstrap noraflow (OpenSpec + AGENTS.md + staged checks + pre-push guard + optional Invar governance) in a project repository.
 
 Options:
   --with-invar            Also initialize .invar/ and install Invar IDE/Git hooks
@@ -90,7 +90,7 @@ else
 fi
 
 # 2. Non-destructive AGENTS.md scaffold (run before `invar ide init` so Invar losslessly appends its anchor block)
-if [[ -f "${TARGET_ABS}/AGENTS.md" ]]; then
+if [[ -e "${TARGET_ABS}/AGENTS.md" || -L "${TARGET_ABS}/AGENTS.md" ]]; then
   echo "  [SKIP] AGENTS.md already exists (see ${AGENTS_TMPL} if you want to merge noraflow notes)"
 else
   if [[ "${DRY_RUN}" == true ]]; then
@@ -101,8 +101,20 @@ else
   fi
 fi
 
-# 3. Non-destructive protected-branch pre-push hook installation
+# 3. Never write to an inactive hooks directory or a shared custom location.
+DEFAULT_HOOKS=false
+CUSTOM_HOOKS=false
 if [[ -d "${TARGET_ABS}/.git" ]]; then
+  if [[ -L "$TARGET_ABS/.git/hooks" ]] || git -C "$TARGET_ABS" config --get core.hooksPath >/dev/null 2>&1; then
+    CUSTOM_HOOKS=true
+    echo "  [SKIP] Custom core.hooksPath or linked hooks directory. Keep the active hook directory and chain the staged checks and pre-push guard there."
+  else
+    DEFAULT_HOOKS=true
+  fi
+else
+  echo "  [SKIP] No local .git directory. Leave shared worktree hooks unchanged."
+fi
+if [[ "$DEFAULT_HOOKS" == true ]]; then
   GIT_HOOKS_DIR="${TARGET_ABS}/.git/hooks"
   GIT_PRE_PUSH="${GIT_HOOKS_DIR}/pre-push"
   if [[ -e "${GIT_PRE_PUSH}" || -L "${GIT_PRE_PUSH}" ]]; then
@@ -115,8 +127,18 @@ if [[ -d "${TARGET_ABS}/.git" ]]; then
     chmod +x "${GIT_PRE_PUSH}"
     echo "  [INSTALLED] ${GIT_PRE_PUSH}"
   fi
-else
-  echo "  [SKIP] No .git directory found in ${TARGET_ABS}; skipping .git/hooks/pre-push"
+fi
+
+# A new ungoverned repository still gets the lightweight index checks.
+if [[ "${WITH_INVAR}" != true && "$DEFAULT_HOOKS" == true ]]; then
+  staged_hook="${TARGET_ABS}/.git/hooks/pre-commit"
+  if [[ -e "$staged_hook" || -L "$staged_hook" ]]; then
+    echo "  [SKIP] Existing pre-commit hook preserved"
+  elif [[ "${DRY_RUN}" == true ]]; then
+    echo "  [dry-run] install staged checks to ${staged_hook}"
+  else
+    install -m 0755 "${REPO_ROOT}/templates/githooks/pre-commit" "$staged_hook"
+  fi
 fi
 
 # 4. Optional Invar initialization (appends `<!-- BEGIN invar -->` anchor into AGENTS.md)
@@ -132,10 +154,15 @@ if [[ "${WITH_INVAR}" == true ]]; then
     run_cmd invar init --preset "${INVAR_PRESET}"
   fi
   echo "  [STEP] Configuring Invar IDE & Git hooks..."
-  run_cmd invar ide init --ide all --hooks --git-hooks
+  if [[ "$CUSTOM_HOOKS" != true ]]; then
+    run_cmd invar ide init --ide all --hooks --git-hooks
+  else
+    run_cmd invar ide init --ide all --hooks
+    echo "  [INFO] To chain staged Invar checks use ${REPO_ROOT}/templates/githooks/pre-commit"
+  fi
 
   # Wire .invar/hooks/pre-commit into .git/hooks/pre-commit non-destructively
-  if [[ -d "${TARGET_ABS}/.git" ]]; then
+  if [[ "$DEFAULT_HOOKS" == true ]]; then
     INVAR_PRE_COMMIT="${TARGET_ABS}/.invar/hooks/pre-commit"
     GIT_PRE_COMMIT="${TARGET_ABS}/.git/hooks/pre-commit"
     if [[ "${DRY_RUN}" == true ]]; then
@@ -158,7 +185,7 @@ if [[ "${WITH_INVAR}" == true ]]; then
         echo "  [SKIP] .git/hooks/pre-commit already invokes invar"
       else
         echo "  [WARN] .git/hooks/pre-commit already exists without invar; leaving untouched."
-        echo "         To chain Invar fast checks into your existing pre-commit hook, append:"
+        echo "         To chain Invar staged checks into your existing pre-commit hook, append:"
         echo "           ./.invar/hooks/pre-commit"
       fi
     fi

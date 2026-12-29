@@ -5,13 +5,19 @@
 - **Environment:** `staging` → `production`
 - **Release Time:** `<YYYY-MM-DD HH:MM TZ>`
 - **Status:** `pending_approval` | `deployed` | `rolled_back`
+- **Cross-repository evidence (if applicable):** <PR index with released modules, actual consumer versions, Invar and pack revisions, independent builds and original reports>
 
 ## Two-Stage Human Approvals
 - [ ] **Approval 1 — PR Merge Approved By:** `<name>` at `<timestamp>`
 - [ ] **Staging Auto-Deploy Verified:** `<staging URL / smoke test output>`
 - [ ] **Approval 2 — Production Release Approved By:** `<name>` at `<timestamp>`
 
-## Rollback Plan (Verified Before Release)
+## Rollback Plan (Verify Before Release)
+- **Trigger & target:** <observable failure, previous verified versions and configuration>
+
 1. <Exact command or deployment rollback action>
 2. <Database / config revert step if applicable>
 3. <Health check confirming rollback succeeded>
+
+- **Rehearsal:** <before/after results for the same requests, report, untested paths and owners>
+- **Data (if applicable):** <old reader on new writes, backup restore and remaining risks, each with status and evidence>

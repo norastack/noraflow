@@ -22,7 +22,10 @@
 - **Business Specs (Source of Truth):** `openspec/specs/` and active changes under `openspec/changes/` (managed via `openspec` CLI).
 - **Architecture Governance:** Auto-detected via `.invar/` (see the managed `<!-- BEGIN invar -->` section below when enabled).
 - **Git Discipline:** Never commit or push directly to `main` / `develop`. Always work in a feature/fix branch or Git Worktree and deliver via PR with a fresh PR Evidence Pack (`noraflow-verify`).
-- **Risk Tiers:** `L1 Fast` (1 gate) | `L2 Standard` (2 gates) | `L3 High-Risk` (4 gates).
+- **Acceptance first:** Read existing facts, translate user intent, ask one decision at a time, present versioned observable criteria and wait before planning or writing. Only exact behavior-preserving mechanical edits can simplify. Check local coverage then research missing behavior before design. Plan-only stops at the plan.
+- **Proof:** Match each ID to fresh positive and negative evidence. Track independent recurrences, improve the shared mechanism on the second occurrence or first severe incident.
+- **Verification:** Index only before commit. Where configured, trusted PR checks share 300 seconds. Main runs full verification per SHA. Confirm release eligibility separately.
+- **Additional Risk Gates:** `L1 Fast` (1 gate) | `L2 Standard` (2 gates) | `L3 High-Risk` (4 gates).
 
 ## Non-Inferable Gotchas
 - <Add only repository-specific traps an agent cannot infer by reading the code>

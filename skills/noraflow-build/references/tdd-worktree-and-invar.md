@@ -20,24 +20,15 @@ git fetch origin main --quiet || true
 git worktree add "${WT_DIR}" -b "feat/<change-id>" "${BASE_REF}"
 ```
 
-### Migrating Stranded `openspec/` Drafts into a Newly Created Worktree
+### Copy an existing draft without changing the original checkout
 
-If `openspec/` (from auto-init) or `openspec/changes/<change-id>/` already exists as untracked/modified drafts in the main checkout when you create `${WT_DIR}`, migrate them cleanly and leave `main` completely clean:
+After approval, identify the exact change and the new worktree. Initialize OpenSpec there if needed. Never replace an existing change. Compare conflicting versions with the owner. Keep source drafts in place, including untracked and unrelated work.
+
+From the source checkout, set NORAFLOW_BUILD to this Skill directory. Run the [copy helper](../copy_draft.py) only after the entry gate authorizes the operation. It checks Git worktree identity and rejects links or a destination conflict. It preserves the source even if verification fails.
 
 ```bash
-# 1. If openspec/ itself was auto-initialized on main (untracked in HEAD), copy the entire openspec/ tree
-if [[ ! -d "${WT_DIR}/openspec" && -d openspec ]]; then
-  cp -a openspec "${WT_DIR}/openspec"
-  rm -rf openspec
-# 2. Otherwise copy/move only the active untracked/modified change directory
-elif [[ -d "openspec/changes/<change-id>" && ! -d "${WT_DIR}/openspec/changes/<change-id>" ]]; then
-  mkdir -p "${WT_DIR}/openspec/changes"
-  mv "openspec/changes/<change-id>" "${WT_DIR}/openspec/changes/<change-id>"
-fi
-
-# 3. Confirm main checkout is clean and OpenSpec sees the change inside the Worktree
-git status -sb
-(cd "${WT_DIR}" && openspec status --change <change-id>)
+python3 -B "$NORAFLOW_BUILD/copy_draft.py" "$WT_DIR" "$CHANGE_ID" &&
+  (cd "$WT_DIR" && openspec status --change "$CHANGE_ID")
 ```
 
 - Verify the worktree has dependencies ready (e.g., `go mod download`, `npm ci`, etc.) and run the baseline test command inside the worktree before making edits.
@@ -84,3 +75,6 @@ Use MCP tools first; fall back to CLI when MCP is not mounted in the active clie
 - [ ] Did it require modifying `.invar/` architecture contracts or adding a new third-party dependency?
 - [ ] Did 2 consecutive fix attempts fail to resolve the root cause?
 If ANY box is checked → STOP editing, summarize findings, and propose escalating the risk tier.
+
+## Verification by accepted ID
+Use [EV and EP](../../noraflow/references/evidence.md) and the shared PR template. Capture the same assertion on a faulty snapshot and after restoration. Check actual side effects. Reject unrelated failures, previews and stale results as runtime proof. Identify remaining gaps and record independent incidents.

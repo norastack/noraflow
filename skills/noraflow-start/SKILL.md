@@ -10,22 +10,20 @@ description: >-
 
 # noraflow-start — Intent Clarification & OpenSpec Proposal
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal before any design or code is written.
 
 ## Iron Rules
 
 1. **NEVER write production code in this skill.**
-2. **Quantify vague words.** Turn words like "fast", "real-time", "safe", "compatible", or "reasonable" into concrete numbers, precedence rules, or explicit bounds (e.g., "max delay 3 seconds", "new rule overrides legacy rule").
-3. **Explicit Non-Goals are mandatory.** Every proposal must state what is intentionally out of scope.
-4. **Respect Gate 1 on L3:** On **L3 High-Risk**, STOP after writing `proposal.md` and wait for explicit user approval of scope before entering `noraflow-spec`. On **L2 Standard**, you may flow directly into `noraflow-spec` once clarification questions are answered (combining Gate 1 + Gate 2 into a single pre-coding review).
+2. Use observable behavior or agreed measurements. Never invent missing targets.
+3. Keep scope, explicit non-goals, authorization and the approval version together.
+4. L3 needs separate scope approval before design. L2 needs combined spec and task sign-off before coding.
 
----
+## Step 1: Discover Existing Context (read-only)
 
-## Step 1: Discover Existing Context
-
-1. **Worktree-First & OpenSpec Initialization:**
-   - When starting an **L2/L3** change that will use an isolated Git Worktree (**mandatory on L3**, **recommended on L2**), **prefer creating the feature branch / Git Worktree BEFORE running `openspec init` or authoring `openspec/changes/<change-id>/`** (`git worktree add ../<repo>-<change-id> -b feat/<change-id> origin/main`) so `openspec/` drafts live directly inside the Worktree and `main` remains clean. (If drafts are written in the main checkout first during early exploration, `noraflow-build` Step 1 will explicitly migrate them into the new Worktree and clean up the main checkout.)
-   - Ensure OpenSpec is initialized in the active working directory/worktree: if `openspec/` does **not** exist yet, automatically initialize it with `openspec init --tools none --no-animation` and continue seamlessly; if it already exists, proceed normally.
+1. Check actual code, history, tests, prior answers and limits. Do not initialize a missing project.
 2. List existing specs and active changes so the proposal stays aligned with current behavior:
    ```bash
    openspec list --specs
@@ -43,19 +41,15 @@ Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal b
 
 ---
 
-## Step 2: Socratic Clarification (Bounded, High-Leverage)
+## Step 2: IT, CQ and explicit acceptance
 
-Ask focused clarifying questions — **at most 2–4 high-leverage questions per round** — targeting only genuine ambiguities that change scope, UX, permissions, edge cases, or rule precedence:
-- Target users / roles & permission boundaries
-- Quantified thresholds (latency, limits, retry counts, timeouts)
-- Conflict precedence (when two rules collide, which wins?)
-- Failure / fallback behavior and explicit Non-Goals
+Follow the shared template above for every non-mechanical tier. Ask one decision-changing question at a time by default. Present the complete revision and wait. Preserve the actual confirmation separately from design sign-off. Only after confirmation, run [T0.5](../noraflow/references/research.md). Return to alignment if its conclusions change acceptance.
 
-Skip questions already answered by the codebase or existing `openspec/specs/`.
-
----
+If the request stops at a plan, return that plan in the authorized format and stop. L1 can continue with a lightweight record and existing tools. L2/L3 proceed only within the confirmed scope.
 
 ## Step 3: Scaffold Change via OpenSpec CLI
+
+Prepare a feature branch first. Use an isolated worktree for L3, recommended for L2. Run `openspec init --tools none --no-animation` only if needed in this approved working directory. Resolve missing tools before writing specs.
 
 1. Choose a short kebab-case `<change-id>` (e.g., `add-user-profile`, `refactor-rbac-policy`).
 2. Create the change directory using OpenSpec CLI:
@@ -73,8 +67,8 @@ Skip questions already answered by the codebase or existing `openspec/specs/`.
 
 Follow [proposal-guide.md](./references/proposal-guide.md) to write:
 1. `openspec/changes/<change-id>/proposal.md` — covering **Why**, **What Changes**, **Capabilities** (`New Capabilities` / `Modified Capabilities`, using exact paths from `openspec list --specs` for modified ones), **Non-Goals**, **Impact** (including Invar `FeatureMap` blast radius when applicable), and **Open Questions** (must be empty before approval).
-2. `openspec/changes/<change-id>/meta.yaml` — recording `change_id`, `risk_level` (`L2` or `L3`), `stage: proposed`, `invar_enabled`, `created_at`, and empty placeholders for `branch`, `pr_url`, `evidence_digest`, `ticket`, and `metrics`.
-3. **Git Tracking Rule:** Do **NOT** add `openspec/changes/` to `.gitignore`. Prefer drafting directly inside the feature branch / Git Worktree so `main` stays untouched; if exploratory drafts were temporarily written on the main checkout, migrate them cleanly into the new Worktree in `noraflow-build` Step 1 and remove the leftover untracked drafts from `main`. Once implementation begins on the feature/fix branch, commit `openspec/changes/<change-id>/` alongside code on that branch (never directly on `main`).
+2. `openspec/changes/<change-id>/meta.yaml` — recording the confirmed acceptance and research fields from the shared template, `change_id`, `risk_level` (`L2` or `L3`), `stage: proposed`, `invar_enabled`, `created_at`, and empty placeholders for `branch`, `pr_url`, `evidence_digest`, `ticket`, and `metrics`.
+3. Track only this change on its branch. Preserve existing drafts and unrelated work in the original checkout. If needed, follow the [non-destructive copy procedure](../noraflow-build/references/tdd-worktree-and-invar.md). Do not ignore `openspec/changes/` or commit to a protected branch.
 
 ---
 

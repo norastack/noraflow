@@ -12,7 +12,7 @@
 | :--- | :--- | :--- | :--- |
 | **交付周期** | `cycle_time_hours` | 从 `created_at`（建提案）到 `merged_at`（PR 合并）的总耗时 | 持续偏长 → 检查是不是 L1 误判成 L2，或任务拆分过大 |
 | **交接等待** | `handoff_gates_hit` / `handoff_wait_note` | 触发了几次人工拍板、卡在哪一道门禁最久 | 频繁卡在某道门禁 → 检讨该门禁前置信息是否清晰（如 PR 证据包不够直观） |
-| **返工与回滚率** | `rework_rounds` / `rolled_back` | `verify` 打回次数 + PR Review 打回次数 + 合并后是否回滚/热修 | 返工 ≥ 2 次 → 必查根因，把缺失规则回流进 `AGENTS.md`、OpenSpec 或 `~/.invar/` |
+| **返工与回滚率** | `rework_rounds` / `rolled_back` | `verify` 打回次数 + PR Review 打回次数 + 合并后是否回滚/热修 | 返工 ≥ 2 次复核改动成本和风险等级。独立事件另行计数 |
 
 ---
 
@@ -40,3 +40,8 @@
    - `openspec validate --strict` 是否一次通过？
    - 含 `.invar/` 时 `invar verify --profile task` 是否 `errors=0` 且无逃生舱？
    - 回归测试与核心断言是否全部通过？
+
+
+## 4. 复发和证据指标
+
+按 [EV 与 EP](../skills/noraflow/references/evidence.md) 对照稳定事件编号。三次调试尝试失败时停下重查假设。第二次独立事件命中同一根因即要求治理，严重安全、权限和数据一致性问题首次即处理。分别统计越过确认次数、缺证的必需项、未复验的治理项和未授权的跨仓动作。用 [回放指南](evals/acceptance.md) 复测反例及合法对照。

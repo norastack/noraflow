@@ -10,12 +10,18 @@ description: >-
 
 # noraflow-debug — Systematic Root-Cause Debugging
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Find the verified root cause before touching production code, lock it down with a failing regression test, and prevent blind trial-and-error edits.
+
+## Mandatory evidence and recurrence checks
+
+Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
 
 ## Iron Rules
 
 1. **NO CODE EDITS BEFORE ROOT CAUSE.** Do not patch symptoms or "try something to see if it works" until you can state *why* the failure happens with observed evidence.
-2. **Always Write a Failing Regression Test First.** Once the root cause is confirmed, capture it in an automated failing test before applying the fix.
+2. **Always Write a Failing Regression Test First.** Once the root cause and acceptance are confirmed and implementation is authorized, capture it in an automated failing test before applying the fix.
 3. **3-Strike Circuit Breaker:** If **3** hypotheses/fix attempts fail, **STOP editing immediately**. Present what was tested, why each hypothesis failed, and question whether the underlying assumption or architecture is wrong before continuing.
 4. **Spec Escalation Check:** If the bug stems from an ambiguous/broken specification, a cross-module contract change, or an `.invar/` architecture boundary issue, escalate to **`noraflow-start`** (L2/L3) instead of sneaking in a local hack.
 
@@ -27,7 +33,7 @@ Find the verified root cause before touching production code, lock it down with 
 2. Check recent context (`git status -sb`, `git log -n 5 --oneline`) to see if a recent change introduced the regression.
 3. **Invar Rule Failure Check (when `.invar/` exists):**
    - If the failure is an Invar diagnostic ID (e.g., `INV-ARCH-ORPHAN`, `INV-ARCH-PURE`, `INV-ARCH-HEX`, `GO-ERR-001`), immediately call MCP `invar_rules_explain(workdir="<target-repo-or-worktree-abs-path>", ruleId="<ID>")` (fallback CLI: `invar -C <path> rules explain <ID>`, or run inside the target directory) to read the authoritative rationale and compliant fix pattern. Always pass `workdir="<target-repo-or-worktree-abs-path>"` on global `invar_*` MCP calls in multi-workspace or Worktree sessions. Never bypass with `//nolint`.
-4. Build the smallest reliable local reproduction command and run it to confirm the failure is reproducible. For Go tests, use `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`) targeted at the failing package/test without `-race` unless reproducing a data race (in which case still use `go-test-guarded -race ...`, never raw `go test -race ./...`).
+4. Only after approval for reproduction, build the smallest reliable local reproduction command and run it to confirm the failure is reproducible. For Go tests, use `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`) targeted at the failing package/test without `-race` unless reproducing a data race (in which case still use `go-test-guarded -race ...`, never raw `go test -race ./...`).
 
 ---
 
@@ -43,7 +49,7 @@ Find the verified root cause before touching production code, lock it down with 
 ## Step 3: Classify Fix Scope (L1 vs. Escalate to L2/L3)
 
 Once the root cause is proven, classify before editing:
-- **L1 Fast Bug Fix:** Single localized module, behavior clearly contradicts existing spec/intent, no schema/auth/public-API/Invar-contract changes → proceed to Step 4 directly (on a `fix/<slug>` branch, never `main`).
+- **L1 Fast Bug Fix:** Single localized module, behavior clearly contradicts existing spec/intent, no schema/auth/public-API/Invar-contract changes → verify matching acceptance and implementation authority before Step 4 (on a `fix/<slug>` branch, never `main`).
 - **Escalate to L2 / L3:** Root cause requires changing documented behavior/specs, touching 3+ modules, changing permissions/schema/contracts, or editing `.invar/` → report the verified root cause and route to **`noraflow-start`** to record a proper OpenSpec change first.
 
 ---
@@ -54,4 +60,4 @@ Once the root cause is proven, classify before editing:
 2. **RED:** Write the minimal automated test reproducing the exact bug; run it and observe it **fail** with the same root cause.
 3. **GREEN:** Apply the smallest clean fix at the root cause (not a band-aid at the caller). Re-run the regression test and observe it **pass**.
 4. **T2 Check (when `.invar/` exists):** Run MCP `invar_check(workdir="<target-repo-or-worktree-abs-path>", profile="edit", file="<path>")` (fallback CLI: `invar -C <path> check --profile edit --file <path>`).
-5. Hand off to **`noraflow-verify`** for full suite verification, review, and PR evidence pack generation.
+5. Hand off to **`noraflow-verify`** for applicable local verification, review, and PR evidence pack generation.
