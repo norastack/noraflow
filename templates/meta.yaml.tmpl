@@ -1,6 +1,9 @@
+project: <PROJECT>
 change_id: <CHANGE_ID>
 risk_level: L2 # L1 | L2 | L3
+impacts: [] # permissions, auth, architecture, db_migration, breaking_compatibility, .invar, direct_dependency require L3
 stage: proposed # proposed | spec_approved | implementing | verified | pr_open | archived | abandoned
+# archived and abandoned are terminal. Reopen neither by replaying approvals.
 invar_enabled: false # auto-detected from .invar/
 created_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
 merged_at: ""
@@ -17,20 +20,41 @@ metrics:
   handoff_gates_hit: 0
   rework_rounds: 0
   rolled_back: false
+options: {} # option ID -> pending | accepted | rejected | deferred
+# Pass the current independent draft to gate.py route on every handoff.
+# Do not derive confirmation or PRD fields from the draft.
+# Optional criteria on the handoff, draft, acceptance and PRD must agree by ID.
 acceptance:
+  project: <PROJECT>
   change_id: <CHANGE_ID> # bind the reviewed decision to the actual change
   version: ""
   scope: ""
   ids: []
+  selections: [] # accepted option IDs only
+  parameters: {} # option ID -> {value: number, unit: string}
   confirmed_by: "" # exact human decision or link for this revision
-  authorization: "" # plan | implement
+  authorization: "" # prd | plan | implement
   answers: []
-  pending: []
-research: [] # one record per gap, keyed by accepted ID
+  pending: [] # resolve here as well as in current questions
+prd:
+  project: <PROJECT>
+  change_id: <CHANGE_ID>
+  version: ""
+  scope: ""
+  ids: []
+  selections: []
+  parameters: {}
+  ref: "" # confirmed conversation, document, issue or specification
+research: [] # project, change_id, version, ids, kind, depth, revision and evidence per gap
+scope_approval: "" # L3 only. Independent of design and rollback decisions.
+scope_approval_project: ""
+scope_approval_change_id: ""
+scope_approval_version: ""
 spec_approved: false # a stage label never grants permission
+approval_project: ""
+approval_change_id: ""
 approval_version: "" # invalidate on an acceptance change
-scope_approval: ""
 rollback_approval: ""
 design_approval: "" # independent of acceptance
-evidence: [] # ID, revision, status, reference and gaps
+evidence: [] # ID, version, revision, origin, status, reference and gaps
 incidents: [] # stable links to event records, including unresolved prevention

@@ -8,11 +8,15 @@
 
 ## 用户提出改动后
 
-先查已有事实，保留原话并解释专业术语，默认一次只问一个影响验收的问题。除目标唯一且不改变行为的机械修改，先在对话中展示完整验收条件，收到明确确认才进入计划。只要求计划时交付即停。以下风险门禁在需求确认之后另行生效。
+用户说“跳跃顺一点”时，先问影响最大的一点，例如“是按下却没跳起来，还是空中轨迹或动画不自然？” 如果是按键时机，再解释晚按容错与早按缓冲。用户能先了解概念、体验参数，再决定要哪些行为。试过某个数值不会自动把它写进需求。
 
-- [统一入口和验收模板](skills/noraflow/references/acceptance.md) 适用于八个 Skill、旧任务恢复和评审转修复。判定器需要 Python 3。
-- [生产实现调研](skills/noraflow/references/research.md) 先查本仓，再针对缺口核对 GitHub 上游。Invar 提供按需规范卡。
-- [证据与防复发](skills/noraflow/references/evidence.md) 逐条核对当前版本。能靠结构、框架、生成和自动检查消除的问题优先在对应位置解决。
+1. 从[共用入口](skills/noraflow/references/acceptance.md)核对历史与授权，默认每轮只问一个关键问题。支持[术语追问和隔离演示](skills/noraflow/references/dialogue.md)。判定器和跳跃 D1 生成器仅需 Python 3，交互在浏览器中离线运行。
+2. 确认本版可观察行为和验收编号，再保存或引用[PRD](templates/prd.md.tmpl)。可使用对话、获准的本地记录或已有规格。只写 PRD 到此结束，无需飞书。
+3. [生产级技术调研](skills/noraflow/references/research.md)先查本地和 Invar，缺口再查上游。承诺变化需重新确认新版，随后再做设计和计划。只要计划到此结束。
+4. 按风险取得技术审批和实施许可，隔离开发并验证。[证据与复盘](skills/noraflow/references/evidence.md)核对实际候选修订，提出可复用实践和防复发措施。推送、发布、写入外部知识库分别核实权限。
+
+只读答疑与评审交付结论即停。唯一、精确、不改变行为的低风险机械编辑可简化。八个 Skill 的直接调用、历史恢复和评审转修复遵循同一流程。
+
 - [分层 CI](docs/CI.md) 和 [隔离回放](docs/evals/acceptance.md) 包含启用顺序、回退、验证命令和限制。
 
 ## 三层正交架构
@@ -21,7 +25,7 @@
 | :--- | :--- | :--- | :--- |
 | **业务规格层** | `openspec` CLI (`>=2.2.0`) | 定义 **做什么 & 为什么**：意图、交互/异常、Given/When/Then 验收、变更历史 | `openspec/specs/` + `openspec/changes/archive/` |
 | **架构门禁层** | `invar`（MCP 优先 / CLI 兜底） | 定义 **架构边界怎么守 & 骨架怎么同源生成**：T0–T3 分层拓扑、PatternPack 脚手架、封死 `//nolint`、密码学 `evidenceDigest`（检测到 `.invar/` 自动激活，无则优雅跳过） | `.invar/`（单仓契约）+ `~/.invar/`（跨项目架构记忆） |
-| **流程编排层** | `skills/noraflow*`（8 个原生 Skills） | 定义 **人机怎么协作交接**：上游飞书 PRD 池建档与认领锁（`noraflow-prd`）、模式路由、L1/L2/L3 风险门禁、苏格拉底澄清、微任务拆解、Worktree/TDD、根因调试、PR 证据包、分支交付 | 本仓库 `skills/`（软链分发至双端） |
+| **流程编排层** | `skills/noraflow*`（8 个原生 Skills） | 定义 **人机怎么协作交接**：版本化 PRD 与可选飞书建档、认领锁（`noraflow-prd`）、模式路由、L1/L2/L3 风险门禁、苏格拉底澄清、微任务拆解、Worktree/TDD、根因调试、PR 证据包、分支交付 | 本仓库 `skills/`（软链分发至双端） |
 
 ---
 
@@ -110,9 +114,9 @@ chmod 600 ~/.config/noraflow/prd-registry.yaml
 
 | 模式 | 何时用 | 怎么呼出 | 实际流转 |
 | :--- | :--- | :--- | :--- |
-| **模式 0：上游 PRD 池** | 落新 PRD、记需求、从飞书需求池认领未做条目 | 说“落一个 PRD：XXX”或“从需求池接一个做” | `noraflow-prd`（按需建飞书 PRD 文档 + 写入多维表格；明确批准且授权接单后写入 `负责人` + `Doing` 锁）→ 无缝衔接模式 A |
+| **模式 0：PRD** | 落新 PRD、记需求、从飞书需求池认领未做条目 | 说“落一个 PRD：XXX”或“从需求池接一个做” | `noraflow-prd` 默认在对话中交付。获准后可写飞书，授权接单才更新 `负责人` 和 `Doing` |
 | **模式 A：新功能 / 迭代** | 需求开发、重构、改规则 | 直接说“用 `noraflow` 做 XXX” | `noraflow`（定级 L1/L2/L3）→ `noraflow-start` → `noraflow-spec` → **人工拍板** → `noraflow-build` → `noraflow-verify` → `noraflow-ship` |
-| **模式 B：Bug 修复** | 报错、异常、回归故障 | 直接说“用 `noraflow-debug` 查 XXX” | `noraflow-debug`（只读定位，确认后写失败回归测试）→ 单点走 L1 修复 / 涉规格升 L2 → `noraflow-verify` → `noraflow-ship` |
+| **模式 B：Bug 修复** | 报错、异常、回归故障 | 直接说“用 `noraflow-debug` 查 XXX” | `noraflow-debug`（只读定位，获实施许可后写失败回归测试）→ 单点走 L1 修复 / 涉规格升 L2 → `noraflow-verify` → `noraflow-ship` |
 | **模式 C：独立审查 / 验收** | 审分支 diff、生成 PR 证据包、处理 Review 反馈 | 直接说“用 `noraflow-verify` 审当前分支” | 三道防线验证 + 三段审查（OpenSpec 规格 / Invar 门禁 / 代码质量 🔴🟡🟢）+ 输出 PR 证据包 |
 
 ---
@@ -134,8 +138,8 @@ chmod 600 ~/.config/noraflow/prd-registry.yaml
 - [docs/METRICS_AND_EVALS.md](./docs/METRICS_AND_EVALS.md)：交付周期 / 交接等待 / 返工率三项指标与 Agent Evals 试跑指南
 - `skills/`：8 个原生双端兼容 Skills（`noraflow-prd`、`noraflow`、`noraflow-start`、`noraflow-spec`、`noraflow-build`、`noraflow-debug`、`noraflow-verify`、`noraflow-ship`）
 - `rules/`：全局规则（`git-pr-workflow.md`、`go-test-resource-guard.md`，可通过 `./scripts/install-links.sh --with-rules` 安装至 `~/.gemini/config/rules/`）
-- `templates/`：接入业务仓库与本机配置的标准模板（`AGENTS.md.tmpl`、`meta.yaml.tmpl`、`pr-evidence.md.tmpl`、`prd-registry.example.yaml`、`githooks/pre-push`、V2 Deploy/Maintain 模板）
+- `templates/`：接入业务仓库与本机配置的标准模板（`AGENTS.md.tmpl`、`meta.yaml.tmpl`、`prd.md.tmpl`、`pr-evidence.md.tmpl`、`prd-registry.example.yaml`、`githooks/pre-push`、V2 Deploy/Maintain 模板）
 - `scripts/`：`doctor.sh`、`install-links.sh`、`init-project.sh`、`go-test-guarded.sh`（跨 Session `go test` 资源门禁 + 运行期 cgroup/内存硬顶，软链至 `~/.local/bin/go-test-guarded`）、`go-tool-guarded.sh`（`govulncheck`/`golangci-lint`/`go build` 等重型工具通用门禁，软链至 `~/.local/bin/go-tool-guarded`）、`pretool-guard-go-test.sh`（Claude Code / Codex 裸 `go test -race` 与全仓 `govulncheck` 拦截 Hook）
 - `.github/workflows/ci.yml`：增量 PR、独立主分支全量验证及证据归档
 
-> **本机隐私配置**：`noraflow-prd` 从 `~/.config/noraflow/prd-registry.yaml`（权限 `0600`，不入 Git）读取个人/团队飞书 Base 与云盘文件夹 Token；首次配置可参考 [`templates/prd-registry.example.yaml`](./templates/prd-registry.example.yaml)。
+> **本机隐私配置**：`noraflow-prd` 仅在对接飞书时从 `~/.config/noraflow/prd-registry.yaml`（权限 `0600`，不入 Git）读取个人/团队飞书 Base 与云盘文件夹 Token；首次配置可参考 [`templates/prd-registry.example.yaml`](./templates/prd-registry.example.yaml)。

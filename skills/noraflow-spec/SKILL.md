@@ -10,7 +10,7 @@ description: >-
 
 # noraflow-spec — Architecture Grounding, Delta Specs & Atomic Tasks
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
 
 Translate an approved `proposal.md` into verifiable OpenSpec Delta specs, concise technical design, and a 2–5 minute atomic task plan — validated by `openspec validate --strict` and approved by the human **before any implementation begins**.
 
@@ -42,7 +42,7 @@ Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accep
 
 ## T0.5: Research gate
 
-Recheck [production precedents](../noraflow/references/research.md) against every approved ID before choosing a design. Include local coverage or upstream evidence, rejected options, failure scenarios and residual risks. Re-align before changing commitments.
+Match the current PRD reference and acceptance record first. Recheck [production precedents](../noraflow/references/research.md) against every approved ID before choosing a design. Include local coverage or upstream evidence, rejected options, failure scenarios and residual risks. Re-align before changing commitments.
 
 ## Step 2: Author Delta Specs & `design.md`
 
@@ -56,7 +56,7 @@ Consult [spec-and-tasks-guide.md](./references/spec-and-tasks-guide.md) (and run
    - **L2 Standard:** Keep concise (Context, Goals/Non-Goals, Key Decisions, Invar PatternPacks/Conventions applied if any).
    - **L3 High-Risk:** Include architecture diagram/data flow, failure modes, compatibility/migration strategy, **explicit rollback plan**, and if `.invar/` contracts must change, document the planned contract delta.
 
-> **L3 Gate 2 (Design Sign-Off):** On **L3 High-Risk**, pause here after writing Delta `specs/` + `design.md` and ask the user to approve the spec & design before reading the full codebase to write the implementation plan (`tasks.md`).
+> **L3 Gate 2 (Design Sign-Off):** On **L3 High-Risk**, verify a matching spec and design approval after writing Delta `specs/` + `design.md`. Obtain it if missing before reading the full codebase to write the implementation plan (`tasks.md`).
 
 ---
 
@@ -90,6 +90,6 @@ Present a crisp decision brief for user sign-off:
 
 If the user requested the plan only, present it and stop. Otherwise reuse a verified decision for this revision or ask for approval of the specification and implementation plan. Record any change of permission from plan to implementation only on explicit instruction.
 Once approved and authorized to implement:
-1. Record the decision in `meta.yaml`. Set `spec_approved: true`, `approval_version` to the accepted revision, and `design_approval` to the actual decision reference. L3 also records `scope_approval` and `rollback_approval`. Set the lifecycle stage to `spec_approved` and increment `handoff_gates_hit`. Clear all these approval fields when the accepted scope changes. Never transfer approvals by version number alone.
-2. **Feishu PRD Sync (when linked to Feishu via `meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`):** Explicitly invoke **`noraflow-prd` Mode 3** to update the Feishu Base record with `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"`, and (if the feature branch/Worktree already exists) `进度备注: "分支 <branch> 开发中"`.
+1. Record the decision in `meta.yaml`. Set `spec_approved: true`, `approval_project`, `approval_change_id` and `approval_version` to the accepted identity and revision, and `design_approval` to the actual decision reference. L3 also records `rollback_approval` and rechecks the independent `scope_approval` against `scope_approval_project`, `scope_approval_change_id` and `scope_approval_version`. Set the lifecycle stage to `spec_approved` and increment `handoff_gates_hit`. Clear all these approval fields when the accepted scope changes. Never transfer approvals by version number alone.
+2. **Feishu PRD Sync (only with sync permission, verified ownership and linkage via `meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`):** Explicitly invoke **`noraflow-prd` Mode 3** to update the Feishu Base record with `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"`, and (if the feature branch/Worktree already exists) `进度备注: "分支 <branch> 开发中"`.
 3. Hand off to **`noraflow-build`** (optionally noting that for large L3 tasks, the user may start a fresh session for `noraflow-build` using these saved files as clean handoff).

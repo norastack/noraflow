@@ -39,4 +39,4 @@ Use the [PR evidence template](../../../templates/pr-evidence.md.tmpl) for the r
 For multiple repositories, link the consumer matrix once in the optional section. Follow the [cross-repository review guide](../../../docs/CROSS_REPO_REVIEW.md) to check scope, revisions, proof and recovery. In a draft, distinguish an unavailable check (NOT RUN) from a failing check (FAIL). Neither satisfies a required gate.
 
 ## Verification by accepted ID
-Use [EV and EP](../../noraflow/references/evidence.md) and the shared PR template. Capture the same assertion on a faulty snapshot and after restoration. Check actual side effects. Reject unrelated failures, previews and stale results as runtime proof. Identify remaining gaps and record independent incidents.
+Use [EV and EP](../../noraflow/references/evidence.md) and the shared PR template. Capture the same assertion on a faulty snapshot and after restoration. Check actual side effects. Reject unrelated failures, prototype results, knowledge lookups and stale results as runtime proof. Identify remaining gaps, record independent incidents and propose reusable practices to the appropriate owner.

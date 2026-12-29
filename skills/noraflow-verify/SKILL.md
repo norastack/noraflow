@@ -11,7 +11,7 @@ description: >-
 
 # noraflow-verify — Evidence-First Verification, Three-Stage Review & PR Evidence Pack
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
 
 Prove with fresh, observable command outputs that the branch satisfies every spec requirement, passes all architectural invariants, and meets production quality — then package the proof into a structured PR Evidence Pack.
 
@@ -33,7 +33,7 @@ Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accep
 
 ## Step 1: Run Three Lines of Defense (Fresh Evidence)
 
-Identify base ref (typically `origin/main` or `main`) and inspect full diff (`git diff --stat <base>...HEAD`).
+For read-only reviews, inspect existing outputs, report findings and unrun checks, and stop. Do not modify metadata or start repairs. For authorized verification, inspect the base diff (`git diff --stat <base>...HEAD`), index, unstaged changes and untracked files (`git status -sb`). Bind results to the actual candidate.
 
 For cross-repository changes, use the [review guide](../../docs/CROSS_REPO_REVIEW.md) to match each required scenario to the **actual consumer build** and original report. Attribute upstream results to their owners. Never count a simulation, a preview or an earlier revision as a run on the candidate. Return missing or mismatched evidence to the owner before Step 4. Keep independent results and recheck affected rows after a revision.
 
@@ -72,7 +72,7 @@ Follow the detailed rubric in [review-and-evidence-pack.md](./references/review-
    - Classify every finding into **🔴 Critical / 🟡 Major / 🟢 Minor** with exact `file:line` references.
 
 ### Handling Findings
-- If any **🔴 Critical** exists → **STOP**, list them clearly, return to `noraflow-build` / `noraflow-debug` to fix, and re-run Step 1 + Step 2 from scratch after fixing.
+- If any **🔴 Critical** exists → **STOP**, list them clearly, recheck repair scope and authority, return to `noraflow-build` / `noraflow-debug` for authorized fixes, and re-run Step 1 + Step 2 from scratch after fixing.
 - If **🟡 Major** exists (with 0 Critical) → present them and ask the user whether to fix before shipping or accept with justification.
 
 ---
@@ -91,4 +91,4 @@ When the user brings external PR comments to address:
 When 0 🔴 Critical findings remain (and any 🟡 Major items are resolved):
 1. Assemble the structured **PR Evidence Pack** using [review-and-evidence-pack.md](./references/review-and-evidence-pack.md) (Summary, `Feishu-PRD: <project>:<table_id>:<record_id>` line if claimed via `noraflow-prd`, Spec Acceptance Checklist, Command Outputs, Invar `evidenceDigest` + `arch_diff` if applicable, Screenshots/Walkthrough, Rollback Plan for L3).
 2. On L2/L3, update `openspec/changes/<change-id>/meta.yaml`: set `stage: verified`, record `evidence_digest` (if Invar enabled), and increment `rework_rounds` if fixes were needed during review.
-3. Hand off to **`noraflow-ship`** to push the branch and prepare/create the PR.
+3. Propose reusable practices via [candidate review](../noraflow/references/evidence.md). Separate user-selected parameters from general mechanisms. Hand off to **`noraflow-ship`** only within delivery authority. Local verification can end with the evidence pack.

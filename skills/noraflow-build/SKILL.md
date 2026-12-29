@@ -10,7 +10,7 @@ description: >-
 
 # noraflow-build — Isolated Execution, Tiered TDD & Invar T1/T2
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
 
 Execute an approved `tasks.md` (or a clear L1 Fast change) cleanly in an isolated branch/Worktree, keeping scope tight, tests truthful, and architecture invariant.
 
@@ -20,7 +20,7 @@ Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accep
 
 ## Iron Rules
 
-1. **No Unapproved L2/L3 Coding:** For L2/L3, require `tasks.md` and matching acceptance and design decisions, including approval_version. A lifecycle stage alone grants no authority. Recover a decision from the current conversation when its scope matches.
+1. **No Unapproved L2/L3 Coding:** For L2/L3, require `tasks.md` and matching acceptance and design decisions, including approval_project, approval_change_id and approval_version. Only `build` or an eligible L1 `mechanical` decision permits implementation. A lifecycle stage alone grants no authority. Recover a decision from the current conversation when its scope matches.
 2. **Never Edit Directly on `main` / `develop`:** Always create a feature/fix branch or isolated Git Worktree first.
 3. **Single-Agent Sequential Execution:** Execute tasks sequentially with the default single agent. Never spawn custom or parallel subagents unless the user explicitly confirms.
 4. **Zero Scope Creep & Auto-Escalation:** Implement only what is in `tasks.md` (or the agreed L1 scope). If an L1 change expands to 3+ modules, touches DB/auth/public contracts, requires `.invar/` contract edits or new dependencies, or fails twice to fix cleanly — **STOP and recommend upgrading to L2/L3**.
@@ -41,7 +41,7 @@ Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for 
 3. **Record State & Feishu PRD Intermediate Sync:**
    - **L2/L3 `meta.yaml`:** Set `stage: implementing`, `branch`, and `worktree_path`.
    - **L1 Fast Feishu Linkage:** Because L1 skips OpenSpec (no `meta.yaml`), if the task was claimed via `noraflow-prd`, carry forward the canonical linkage line `Feishu-PRD: <project>:<table_id>:<record_id>` (optionally append it as a commit message trailer and MUST pass it into the PR Description / Evidence Pack for `noraflow-ship`).
-   - **Feishu PRD Sync (`noraflow-prd` Mode 3):** If linked to Feishu (`meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`), explicitly invoke **`noraflow-prd` Mode 3** right after branch/Worktree creation to update `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"` (when L2/L3), and `进度备注: "分支 <branch> 开发中"`.
+   - **Feishu PRD Sync (`noraflow-prd` Mode 3):** With verified sync authority and ownership, if linked to Feishu (`meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`), explicitly invoke **`noraflow-prd` Mode 3** right after branch/Worktree creation to update `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"` (when L2/L3), and `进度备注: "分支 <branch> 开发中"`.
 4. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` inside the active branch/Worktree on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes. For Go repos, invoke `go-test-guarded` (or `~/.local/bin/go-test-guarded`) / `make test` and keep baseline checks scoped to affected packages without `-race` unless verifying a race bug.
 
 ---
@@ -79,8 +79,9 @@ Work through tasks one at a time in order:
 - Keep `openspec/changes/<change-id>/` tracked in Git on the feature branch alongside code (never `.gitignore` it).
 - After verifying a task's command passes, mark `- [x]` in `openspec/changes/<change-id>/tasks.md`.
 - **When decisions change mid-implementation (L2/L3):**
-  - **Tactical / minor adjustments** (edge cases, field names, agreed implementation tweaks): update `openspec/changes/<change-id>/specs/`, `design.md` (record non-obvious trade-offs in `Key Decisions`), and `tasks.md` **in place** on the feature branch so final Spec matches final code before `noraflow-verify`. Do NOT leave stale original plans behind or edit `openspec/specs/` directly before archive.
-  - **Major pivot** (goal, scope, or architecture changes substantially): pause coding and return to **`noraflow-start`** for a new acceptance revision, then **`noraflow-spec`** to re-align `proposal.md` + Delta `specs/` + `tasks.md` for user approval before continuing.
+  - **Tactical adjustments** (implementation details with unchanged behavior, acceptance and permissions): record non-obvious trade-offs in `design.md` and adjust `tasks.md` on the feature branch. Keep behavior specs stable. Do not edit `openspec/specs/` directly before archive.
+  - **Changed commitments** (including permissions, compatibility, thresholds or behavior): pause affected coding and return to **`noraflow-start`** for a new acceptance revision, matching PRD and rechecked research, then **`noraflow-spec`** to re-align `proposal.md` + Delta `specs/` + `tasks.md` for user approval before continuing.
+- Reassess risk and technical approval for an architecture change even if user-facing commitments remain unchanged.
 - Every 4–5 steps (or upon hitting any blocker/direction change), send a brief 1–2 sentence progress update to the user.
 
 ---

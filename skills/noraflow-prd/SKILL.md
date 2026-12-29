@@ -1,30 +1,33 @@
 ---
 name: noraflow-prd
 description: >-
-  Upstream PRD intake, backlog management, and multi-session claim/sync workflow backed by
-  Feishu Base (研发需求与 PRD 池) and Feishu Drive PRD folders, configured via local
-  ~/.config/noraflow/prd-registry.yaml. Use when the user asks to draft/create/log a PRD into
-  the PRD pool, list or claim an unclaimed PRD to develop (Doing/Done concurrency lock), or
-  sync PRD execution status back to Feishu Base.
+  Draft a versioned PRD in conversation, save it locally with authorization, or cite a matching
+  PRD, Issue or spec. Also supports optional Feishu Base intake, backlog inspection, claim
+  and lifecycle sync through the configured PRD pool.
   Triggers: noraflow-prd, 落 PRD, 写 PRD, 新建 PRD, 进需求池, 需求池, 认领 PRD, 认领需求,
   看需求池, 同步 PRD 进度.
 ---
 
-# noraflow-prd — Feishu PRD Pool Intake, Claim Lock & Lifecycle Sync
+# noraflow-prd — Versioned PRD, Optional Feishu Intake & Claim
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
 
-Manage the upstream PRD backlog in Feishu Base and connect it seamlessly to `noraflow` (`OpenSpec + Invar`), providing a structured dual-axis board (`PRD 状态` + `执行进度`) and multi-session claim locks (`负责人` + `Doing`).
+## Default path · Conversation, existing source or authorized local record
 
-## Iron Rules
+1. Check actual facts and any supplied PRD, Issue or spec against project, change, scope and revision. Use [dialogue and demo guidance](../noraflow/references/dialogue.md) when clarification helps. Keep unconfirmed drafts in conversation.
+2. Verify an existing decision or present the complete numbered acceptance draft for confirmation. Once confirmed, save or cite the [versioned PRD](../../templates/prd.md.tmpl) in the authorized location. Use the existing source where possible. A small bug can use a compact record. Preserve history and unresolved decisions separately from commitments.
+3. Return the matching `prd.ref` and approval basis. PRD-only ends here. No Feishu registry, credentials, files, tickets, research or planning are required to deliver in conversation. If authorized to continue, run the shared gate again for T0.5, then route within the current scope.
+4. Use the following sections only for requested Feishu work. Browsing, creating or updating a record, claiming a task and syncing its status are separate actions. Without permission, keep the proposed update in conversation. A backlog status cannot confer acceptance or implementation approval.
 
-1. **Always Load Local Registry First:** Read `~/.config/noraflow/prd-registry.yaml` (never commit personal Feishu Base URLs or tokens into Git repos). If missing, guide the user to copy `templates/prd-registry.example.yaml` to `~/.config/noraflow/prd-registry.yaml` (`chmod 600`) or offer to bootstrap a new Feishu Base + Drive folder via `lark-base` / `lark-drive`.
+## Feishu Rules
+
+1. **Registry for Feishu operations only.** Never commit personal Feishu Base URLs or tokens into Git repos. If configuration is missing, report the pending external action. For setup, point to `templates/prd-registry.example.yaml` and mode `0600`.
 2. **Always use `--as user`** for Feishu Base (`lark-cli base`) and Feishu Docs/Drive (`lark-cli docs` / `lark-cli drive`). Never guess CLI flags; consult `lark-base` / `lark-doc` / `lark-drive` references when needed.
 3. **Tiered Document Discipline (Avoid Doc Sprawl):**
    - **L1 Fast / small localized tasks:** Record directly in the Base row (`背景与目标` + `不做清单`) — do NOT create a separate Feishu Doc unless the user explicitly asks.
    - **L2 Standard / L3 High-Risk / complex PRDs:** Create a standalone Feishu Doc in the project's Drive PRD folder, then link it in the Base row's `PRD 详情文档` column.
 4. **Claim-Before-Code Concurrency Lock:** Before coding or creating a worktree for a backlog item, re-read the record (`+record-get`) to confirm `执行进度 == Todo` and `负责人` is empty, then, only for confirmed work with claim permission, write `执行进度 = ["Doing"]` and `负责人 = "<agent-or-owner-name>"` so concurrent sessions automatically skip it.
-5. **Never Write Production Code in This Skill:** After drafting or claiming a PRD, hand off to `noraflow` / `noraflow-start` (L2/L3) or `noraflow-build` (L1).
+5. **Never Write Production Code in This Skill.** Only hand off authorized work through the shared gate.
 6. **Protect other sessions.** Re-read the owner before updating or releasing a claim. Never clear another session's claim. For any external update without authorization, report the pending handoff locally.
 
 ---
@@ -33,7 +36,7 @@ Manage the upstream PRD backlog in Feishu Base and connect it seamlessly to `nor
 
 Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_view_id, prd_folder_token, prd_folder_url}` from `~/.config/noraflow/prd-registry.yaml` before issuing any `lark-cli` call.
 
-*(If the user asks to onboard a new project, create a matching `<project> 需求池` table in the configured Base with the identical schema + `<Project> PRD 文档` Drive folder, and append it to `~/.config/noraflow/prd-registry.yaml`.)*
+*(Only with explicit authorization for onboarding and local configuration changes, create a matching `<project> 需求池` table in the configured Base with the identical schema + `<Project> PRD 文档` Drive folder, and append it to `~/.config/noraflow/prd-registry.yaml`.)*
 
 ### Dual-Axis Schema Fields
 - **`PRD 状态`**: `草稿` | `待评审` | `已定稿` | `已废弃`
@@ -47,33 +50,9 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
 
 ## Mode 1 · Draft & Log a New PRD（「落 PRD」/「记需求」）
 
-1. **Load Registry & Clarify (one decision per turn by default):**
-   - Load `~/.config/noraflow/prd-registry.yaml` and identify target project (`<project>`).
-   - If the user's brief is rough, ask only high-leverage questions that affect scope, boundaries, Non-Goals, priority (`P0`–`P3`), risk tier (`L1/L2/L3`), or dependencies. Skip questions already answered by the prompt or codebase.
-   - Briefly inspect the target repo's current architecture/codebase if needed so the PRD grounds in real module paths rather than fiction.
+1. **Confirm the destination and write scope.** Use the approved PRD above, checking the target project in the registry. Keep the requirement version and confirmation reference even if the Base row uses a different editorial status.
 2. **Create Standalone Feishu PRD Doc (L2 / L3 or explicitly requested):**
-   - Draft concise Markdown locally (escape bare `<tag>` outside backticks/code blocks per `lark-doc-md.md`, include top callout linking back to `<base_url>`):
-     ```markdown
-     > **所属项目**：`<project>` ｜ **优先级**：`<P0-P3>` ｜ **风险档位**：`<L1/L2/L3>` ｜ **里程碑**：<milestone>
-     > **需求池看板**：[<base_name>](<base_url>)
-
-     ---
-
-     ## 背景与痛点
-     ...
-     ## 核心范围与方案设计
-     ...
-     ## 影响模块与依赖（Impact & Dependencies）
-     - 涉及包/服务/API/CRD：...
-     - 前置依赖 / 关联需求：...
-     - 是否涉及 `.invar/` 架构契约或新增第三方依赖：是 / 否
-     ## 边界条件与异常流
-     ...
-     ## 不做清单（Non-Goals）
-     ...
-     ## 验收标准
-     ...
-     ```
+   - Render the same [PRD template](../../templates/prd.md.tmpl) in Markdown, adding project, priority, risk tier, milestone and board link where known. Escape bare tags outside code. Use a temporary input file only where permitted.
    - Create inside the project's Drive PRD folder:
      ```bash
      lark-cli docs +create \
@@ -86,8 +65,8 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
    - Verify `ok == true` and check `warnings` is empty; capture `document.url`.
 3. **Insert Record into Feishu Base:**
    - Call `lark-cli base +record-batch-create --base-token "<base_token>" --table-id "<table_id>" --as user` populating:
-     - `需求标题`, `PRD 状态` (`["待评审"]` if complete draft, `["草稿"]` if exploratory), `执行进度` (`["Todo"]`), `优先级`, `风险档位`, `背景与目标`, `不做清单 (Non-Goals)`, `里程碑`, and `PRD 详情文档` (`"[PRD · <short>](<doc_url>)"` when created). Leave `负责人` empty until an Agent or person claims it (unless explicitly assigned).
-4. **Report Back:** Return the clickable Feishu Base link, created `record_id`, and (if created) the Feishu PRD Doc URL. Ask whether to leave it in backlog or immediately claim and start `noraflow`.
+     - `需求标题`, `PRD 状态` (`["待评审"]` for pool review or `["已定稿"]` if finalized there), `执行进度` (`["Todo"]`), `优先级`, `风险档位`, `背景与目标`, `不做清单 (Non-Goals)`, `里程碑`, and `PRD 详情文档` (`"[PRD · <short>](<doc_url>)"` when created). Leave `负责人` empty until an Agent or person claims it (unless explicitly assigned).
+4. **Report Back:** Return the clickable Feishu Base link, created `record_id`, and (if created) the Feishu PRD Doc URL. Leave it unclaimed unless separately authorized to take it on.
 
 ---
 
@@ -101,14 +80,14 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
      --field-id "需求标题" --field-id "PRD 状态" --field-id "执行进度" \
      --field-id "负责人" --field-id "优先级" --field-id "风险档位" \
      --field-id "里程碑" --field-id "PRD 详情文档" \
-     --format ndjson --output ./prd-pool.ndjson --as user
+     --format ndjson --as user
    ```
 2. **Filter Eligible Items:**
    - Exclude `PRD 状态 == 已废弃`.
    - Exclude `执行进度` in `Doing`, `PR Review`, `Done`, `Blocked`.
    - Exclude items where `负责人` is already non-empty (unless the user explicitly asks to take over a specific item or it is assigned to this Agent).
    - Prioritize by `优先级` (`P0 → P1 → P2 → P3`) and respect dependency notes in `里程碑` / `背景与目标`.
-3. **Acceptance before claim.** Read the full linked PRD and existing record first. Align via the shared gate. Stop on missing confirmation, plan-only scope or lack of authorization to change the ticket. Only then re-verify availability and acquire the lock.
+3. **Acceptance before claim.** For browsing only, return the list and stop. Otherwise read the full linked PRD and existing record first. Confirm the current acceptance and bind the PRD reference. For PRD-only, stop here. Complete T0.5 before design and check that the shared gate finds no remaining research gaps. For plan-only, deliver the plan without a claim. Require implementation authority and explicit claim permission. Only then re-verify availability and acquire the lock.
    - Call `lark-cli base +record-get --base-token "<base_token>" --table-id "<table_id>" --record-id "<record_id>" --as user` to ensure no concurrent session just claimed it.
    - Immediately write the lock with the claiming Agent's name/identity:
      ```bash
@@ -135,13 +114,13 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
          url: "<prd_doc_url_or_base_url>"
        ```
        *(Legacy `<table_id>:<record_id>` in `meta.yaml` remains supported via project lookup in `~/.config/noraflow/prd-registry.yaml`.)*
-   - Hand off into **`noraflow-start`** (L2/L3) or **`noraflow-build`** (L1).
+   - Recheck the shared gate and hand off within its limits to **`noraflow-start`** (L2/L3) or **`noraflow-build`** (L1).
 
 ---
 
 ## Mode 3 · Sync Execution Status Back to Feishu Base (Called by `noraflow-spec` / `noraflow-build` / `noraflow-ship` / Anytime)
 
-Whenever a tracked item — identified via EITHER `openspec/changes/<change-id>/meta.yaml` (`ticket.system == "feishu"`) OR the PR body / commit trailer `Feishu-PRD: <project>:<table_id>:<record_id>` — transitions phase, load `<base_token>` from `~/.config/noraflow/prd-registry.yaml` and update its Base row cleanly via `lark-cli base +record-batch-update --as user`:
+Only with authorization for this update and verified current ownership, when a tracked item — identified via EITHER `openspec/changes/<change-id>/meta.yaml` (`ticket.system == "feishu"`) OR the PR body / commit trailer `Feishu-PRD: <project>:<table_id>:<record_id>` — transitions phase, load `<base_token>` from `~/.config/noraflow/prd-registry.yaml` and update its Base row cleanly via `lark-cli base +record-batch-update --as user`:
 
 | Lifecycle Event | Fields to Update |
 | :--- | :--- |

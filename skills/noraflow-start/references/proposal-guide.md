@@ -32,7 +32,7 @@ Keep `proposal.md` crisp and aligned with OpenSpec 2.2.0 (`spec-driven` schema):
 
 ## `openspec/changes/<change-id>/meta.yaml` Initial Template
 
-Use [the shared metadata template](../../../templates/meta.yaml.tmpl). Carry the accepted version, scope, stable IDs, actual confirmation reference, authorization, answers and unknowns. Leave design approval empty until granted.
+Use [the shared metadata template](../../../templates/meta.yaml.tmpl). Match the project and task to the confirmed acceptance, PRD reference and research. Include the version, scope, stable IDs, selections, parameters and units, actual confirmation reference, authorization, prior answers and unknowns. Preserve rejected and deferred options. Leave design approval empty until granted.
 
 ## Checklist Before Leaving `noraflow-start`
 - [ ] All vague adjectives are quantified or bound to explicit rules.

@@ -1,0 +1,176 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>跳跃时机实验室</title>
+<style>
+* {box-sizing:border-box}
+body {margin:0;background:#11191e;color:#eff5f7;font:16px/1.55 system-ui,sans-serif}
+main {width:min(880px,94vw);margin:5vh auto}
+h1 {margin:0;font-size:clamp(26px,5vw,40px);letter-spacing:.04em}
+p {margin:6px 0 18px;color:#c8d5db}
+small,footer {color:#abc2cc;font-size:14px}
+small {letter-spacing:.15em}
+button,label,output {font:inherit;color:inherit}
+button {border:1px solid #4b616d;background:#1c2b34;border-radius:9px;padding:7px 14px;cursor:pointer}
+button:hover {border-color:#71ead1}
+button[aria-pressed=true],#play {color:#102222;background:#76e8ce;font-weight:650}
+nav,.row {display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+section {background:#1c2b34;border-radius:16px;padding:18px;margin:16px 0}
+.controls {display:grid;gap:18px;grid-template-columns:repeat(3,1fr)}
+output {float:right;color:#76e8ce;font-variant-numeric:tabular-nums}
+input {accent-color:#76e8ce;display:block;width:100%;margin:12px 0 0}
+svg {display:block;width:100%;background:#132027;border-radius:10px;margin:5px 0 12px}
+.result {margin-left:auto;color:#ffd290;font-size:15px}
+.result.ok {color:#76e8ce}
+#speed {margin-left:auto}
+#note {min-height:3em;margin-bottom:0}
+@media(max-width:630px) {
+  main {margin:18px auto} .controls {grid-template-columns:1fr;gap:12px}
+  section {padding:12px} button {padding:6px 9px} .result {font-size:13px}
+}
+</style>
+<main>
+<small>INPUT LAB　 /　01</small>
+<h1>差一点，跳得起来吗？</h1>
+<p>同一次按键，上下两条轨道对照。竖虚线是离开边缘或落地的位置，金色圆点是按键时刻。</p>
+<nav aria-label="时机">
+ <button id="late" aria-pressed="true">晚按 · 土狼时间</button>
+ <button id="early" aria-pressed="false">早按 · 输入缓冲</button>
+</nav>
+<p id="note"></p>
+<section>
+ <div class="row">严格时机 <span class="result" id="strictResult"></span></div>
+ <svg id="strict" viewBox="0 0 740 122" aria-label="零容错"></svg>
+ <div class="row">试验窗口 <span class="result" id="trialResult" aria-live="polite"></span></div>
+ <svg id="tuned" viewBox="0 0 740 122" aria-label="调整后的时机"></svg>
+ <div class="row">
+  <button id="play">▶ 重播</button><button id="reset">复位</button>
+  <button id="speed" aria-pressed="true">慢放 ¼×</button>
+ </div>
+</section>
+<section>
+ <div class="controls">
+  <label>按键偏差 <output for="offset"></output><input id="offset" type="range" min="0" max="250" value="80"></label>
+  <label>晚按窗口 <output for="grace"></output><input id="grace" type="range" min="0" max="200" value="100"></label>
+  <label>早按窗口 <output for="buffer"></output><input id="buffer" type="range" min="0" max="200" value="120"></label>
+ </div>
+ <div class="row" style="margin-top:18px">
+  <button data-ms="0">正好</button><button data-ms="80">差 80 ms</button>
+  <button data-ms="160">差 160 ms</button><button id="edge">边界</button><button id="beyond">边界 + 1 ms</button>
+ </div>
+</section>
+<footer>离线 D1 · 偏差等于窗口仍有效，窗口为零时只接受正好按下。数字仅供试验，操作不会保存选择或批准需求。</footer>
+</main>
+<script id="timing">
+function jumper(grace, buffer) {
+  let grounded = true, leftAt = -Infinity, queuedAt = -Infinity;
+  function jump() {
+    grounded = false;
+    leftAt = queuedAt = -Infinity;
+    return true;
+  }
+  return {
+    leave(t) {
+      if (grounded) leftAt = t;
+      grounded = false;
+    },
+    press(t) {
+      if (grounded || t - leftAt <= grace) return jump();
+      queuedAt = t;
+      return false;
+    },
+    land(t) {
+      grounded = true;
+      if (t - queuedAt <= buffer) return jump();
+      queuedAt = -Infinity;
+      return false;
+    }
+  };
+}
+function height(t, late, success, offset) {
+  const press = late ? offset : -offset;
+  const fall = t => .0005 * t * t;
+  if (late && t < 0) return 78;
+  if (!late && t < 0) return 78 - 52 * (1 - ((t+400)/400)**2);
+  if (!success) return late ? 78 + fall(t) : 78;
+  const dt = t - Math.max(press, 0);
+  if (dt < 0) return 78 + fall(t);
+  const y = 78 + (late ? fall(offset) : 0) - .32*dt + fall(dt);
+  return late ? y : Math.min(y, 78);
+}
+function trial(kind, offset, limit) {
+  const player = jumper(kind === 'late' ? limit : 0, kind === 'early' ? limit : 0);
+  player.leave(0);
+  if (kind === 'late') return player.press(offset);
+  player.press(400 - offset);
+  return player.land(400);
+}
+</script>
+<script>
+const el = id => document.getElementById(id);
+let kind = 'late', slow = true, frame;
+const limit = () => Number(el(kind === 'late' ? 'grace' : 'buffer').value);
+const x = t => 255 + .5 * t;
+function lane(id, windowMs, offset) {
+  const late = kind === 'late', press = late ? offset : -offset;
+  const success = trial(kind, offset, windowMs);
+  const color = success ? '#76e8ce' : '#ffd290';
+  const result = el(id === 'strict' ? 'strictResult' : 'trialResult');
+  result.classList.toggle('ok', success);
+  result.textContent = windowMs + ' ms　' + (success ? '起跳' : late ? '错过边缘' : '落地停留');
+  const scene = el(id);
+  scene.innerHTML = `
+    <path fill="#344955" d="${late ? 'M0 78 H255 V122 H0Z' : 'M0 78 H740 V122 H0Z'}"/>
+    <rect x="${x(late ? 0 : -windowMs)}" y="0" width="${windowMs/2}" height="78" fill="#76e8ce" opacity=".12"/>
+    <path stroke="#b8cdd7" stroke-dasharray="4 5" d="M255 0V122"/>
+    <circle fill="#ffd290" cx="${x(press)}" cy="13" r="5"/>
+    <path stroke="${color}" stroke-width="2" fill="none"/>
+    <g><rect x="-11" y="-22" width="22" height="22" rx="6" fill="${color}"/>
+    <circle cx="5" cy="-15" r="2.5" fill="#182930"/></g>`;
+  const player = scene.querySelector('g'), trail = scene.querySelector('g').previousElementSibling;
+  const point = t => x(t)+' '+height(t, late, success, offset);
+  const path = [];
+  for (let t=-400; t<=900; t+=5) path.push(point(t));
+  trail.setAttribute('d', 'M'+path.join(' L'));
+  trail.setAttribute('opacity', '.45');
+  return t => player.setAttribute('transform', 'translate('+point(t)+')');
+}
+function replay() {
+  cancelAnimationFrame(frame);
+  for (const field of document.querySelectorAll('input')) {
+    field.previousElementSibling.value = field.value + ' ms';
+  }
+  el('late').setAttribute('aria-pressed', kind === 'late');
+  el('early').setAttribute('aria-pressed', kind === 'early');
+  el('speed').setAttribute('aria-pressed', slow);
+  el('note').textContent = kind === 'late'
+    ? '土狼时间 Coyote Time　走出边缘后短暂允许起跳。放宽窗口更容易补救，也可能像在空中起跳。主动跳起后不会再获得宽限。'
+    : '跳跃输入缓冲 Jump Buffer　落地前先按，落地时执行一次。窗口越大越不容易漏按，也可能触发意外连跳。';
+  const offset = Number(el('offset').value);
+  const draw = [lane('strict', 0, offset), lane('tuned', limit(), offset)];
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(900, (now-start)*(slow ? .25 : 1)-400);
+    draw.forEach(move => move(t));
+    if (t < 900) frame = requestAnimationFrame(tick);
+  }
+  tick(start);
+}
+for (const id of ['early','late']) el(id).onclick = () => { kind=id; replay(); };
+for (const button of document.querySelectorAll('[data-ms]')) {
+  button.onclick = () => { el('offset').value=button.dataset.ms; replay(); };
+}
+for (const input of document.querySelectorAll('input')) input.oninput = replay;
+el('edge').onclick = () => { el('offset').value=limit(); replay(); };
+el('beyond').onclick = () => { el('offset').value=limit()+1; replay(); };
+el('speed').onclick = () => { slow=!slow; replay(); };
+el('play').onclick = replay;
+el('reset').onclick = () => {
+  for (const input of document.querySelectorAll('input')) input.value=input.defaultValue;
+  kind='late'; slow=true; replay();
+};
+replay();
+</script>
+</html>
