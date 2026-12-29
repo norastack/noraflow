@@ -12,6 +12,8 @@ description: >-
 
 # noraflow-prd — Feishu PRD Pool Intake, Claim Lock & Lifecycle Sync
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Manage the upstream PRD backlog in Feishu Base and connect it seamlessly to `noraflow` (`OpenSpec + Invar`), providing a structured dual-axis board (`PRD 状态` + `执行进度`) and multi-session claim locks (`负责人` + `Doing`).
 
 ## Iron Rules
@@ -21,9 +23,9 @@ Manage the upstream PRD backlog in Feishu Base and connect it seamlessly to `nor
 3. **Tiered Document Discipline (Avoid Doc Sprawl):**
    - **L1 Fast / small localized tasks:** Record directly in the Base row (`背景与目标` + `不做清单`) — do NOT create a separate Feishu Doc unless the user explicitly asks.
    - **L2 Standard / L3 High-Risk / complex PRDs:** Create a standalone Feishu Doc in the project's Drive PRD folder, then link it in the Base row's `PRD 详情文档` column.
-4. **Claim-Before-Code Concurrency Lock:** Before coding or creating a worktree for a backlog item, re-read the record (`+record-get`) to confirm `执行进度 == Todo` and `负责人` is empty, then immediately write `执行进度 = ["Doing"]` and `负责人 = "<agent-or-owner-name>"` so concurrent sessions automatically skip it.
+4. **Claim-Before-Code Concurrency Lock:** Before coding or creating a worktree for a backlog item, re-read the record (`+record-get`) to confirm `执行进度 == Todo` and `负责人` is empty, then, only for confirmed work with claim permission, write `执行进度 = ["Doing"]` and `负责人 = "<agent-or-owner-name>"` so concurrent sessions automatically skip it.
 5. **Never Write Production Code in This Skill:** After drafting or claiming a PRD, hand off to `noraflow` / `noraflow-start` (L2/L3) or `noraflow-build` (L1).
-6. **Release Lock on Block / Abandon:** If a claimed item is blocked or dropped, update `执行进度` / `负责人` immediately — never leave a stale `Doing` deadlock.
+6. **Protect other sessions.** Re-read the owner before updating or releasing a claim. Never clear another session's claim. For any external update without authorization, report the pending handoff locally.
 
 ---
 
@@ -45,7 +47,7 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
 
 ## Mode 1 · Draft & Log a New PRD（「落 PRD」/「记需求」）
 
-1. **Load Registry & Clarify (1 crisp round, 2–4 questions max):**
+1. **Load Registry & Clarify (one decision per turn by default):**
    - Load `~/.config/noraflow/prd-registry.yaml` and identify target project (`<project>`).
    - If the user's brief is rough, ask only high-leverage questions that affect scope, boundaries, Non-Goals, priority (`P0`–`P3`), risk tier (`L1/L2/L3`), or dependencies. Skip questions already answered by the prompt or codebase.
    - Briefly inspect the target repo's current architecture/codebase if needed so the PRD grounds in real module paths rather than fiction.
@@ -106,7 +108,7 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
    - Exclude `执行进度` in `Doing`, `PR Review`, `Done`, `Blocked`.
    - Exclude items where `负责人` is already non-empty (unless the user explicitly asks to take over a specific item or it is assigned to this Agent).
    - Prioritize by `优先级` (`P0 → P1 → P2 → P3`) and respect dependency notes in `里程碑` / `背景与目标`.
-3. **Re-Verify & Acquire Claim Lock (Claim-Before-Code):**
+3. **Acceptance before claim.** Read the full linked PRD and existing record first. Align via the shared gate. Stop on missing confirmation, plan-only scope or lack of authorization to change the ticket. Only then re-verify availability and acquire the lock.
    - Call `lark-cli base +record-get --base-token "<base_token>" --table-id "<table_id>" --record-id "<record_id>" --as user` to ensure no concurrent session just claimed it.
    - Immediately write the lock with the claiming Agent's name/identity:
      ```bash
@@ -117,6 +119,7 @@ Read `feishu.{base_token, base_url}` and `projects.<project>.{table_id, kanban_v
        --as user
      ```
      *(Write the concrete Agent/assignee name, e.g. `"nora-dev"`, `"agy-dev"`, `"Antigravity"`, `"Claude Code"`, `"Codex"`.)*
+   - Re-read after writing and compare both owner and state. A read followed by a write cannot guarantee mutual exclusion. Use a conditional update when supported. If ownership or the requirement has changed, stop before creating a branch or writing code.
 4. **Load Full PRD Context & Hand Off to `noraflow`:**
    - If `PRD 详情文档` contains a Feishu Doc URL, fetch its full content with `lark-cli docs +fetch --doc "<url>" --as user`.
    - **Canonical Machine-Parseable Linkage Line (Required for BOTH L1 and L2/L3):**

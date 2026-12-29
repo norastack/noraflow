@@ -1,0 +1,86 @@
+#!/usr/bin/env bash
+set -euo pipefail
+# Read raw index blobs, including partially staged files. Never run project code.
+exec python3 -I - 'invar' <<'PY'
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import time
+
+start = time.monotonic()
+
+
+def git(*args):
+    return subprocess.check_output(["git", *args])
+
+
+def check(path, data):
+    if path.endswith(".go"):
+        # gofmt treats stdin as a fragment. File mode also verifies a package clause.
+        with tempfile.NamedTemporaryFile(suffix=".go") as source:
+            source.write(data)
+            source.flush()
+            unformatted = subprocess.check_output(["gofmt", "-l", source.name])
+        if unformatted:
+            raise ValueError("run gofmt and stage the result")
+    elif path.endswith(".sh") or data.startswith((b"#!/usr/bin/env bash", b"#!/bin/bash")):
+        subprocess.run(["bash", "-n"], input=data, check=True)
+    elif path.endswith(".py"):
+        compile(data, path, "exec")
+    elif path.endswith((".json", ".json.tmpl")):
+        json.loads(data)
+    elif path.endswith((".yaml", ".yml", "/SKILL.md")):
+        import yaml
+        if path.endswith("/SKILL.md"):
+            if not data.startswith(b"---\n") or b"\n---\n" not in data:
+                raise ValueError("missing skill frontmatter")
+            header = yaml.safe_load(data.split(b"\n---\n", 1)[0])
+            if (not isinstance(header, dict) or header.get("name") != Path(path).parent.name
+                    or not isinstance(header.get("description"), str) or not header["description"].strip()):
+                raise ValueError("invalid skill header")
+        else:
+            list(yaml.safe_load_all(data))
+
+
+try:
+    git("diff", "--cached", "--check")
+    names = git("diff", "--cached", "--no-renames", "--name-only", "-z", "--diff-filter=ACMRT")
+    paths = [p.decode() for p in names.split(b"\0") if p]
+    if paths:
+        index = {}
+        for item in git("ls-files", "-s", "-z").split(b"\0"):
+            if item:
+                meta, name = item.split(b"\t", 1)
+                mode, blob, stage = meta.split()
+                if stage != b"0":
+                    raise ValueError("unmerged index")
+                index[name.decode()] = (mode, blob)
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            guarded = ".invar/config.yaml" in index and any(p.endswith(".go") for p in paths)
+            if guarded:
+                for name, (mode, blob) in index.items():
+                    if name.startswith(".invar/") or name in ("go.mod", "go.sum"):
+                        if not mode.startswith(b"100"):
+                            raise ValueError("non-regular contract: " + name)
+                        (root / name).parent.mkdir(parents=True, exist_ok=True)
+                        (root / name).write_bytes(git("cat-file", "blob", blob))
+            for path in paths:
+                mode, blob = index[path]
+                if not mode.startswith(b"100"):
+                    continue
+                try:
+                    check(path, git("cat-file", "blob", blob))
+                    if guarded and path.endswith(".go"):
+                        subprocess.run([sys.argv[1], "-C", temp, "guard", "--pre-write", path], check=True)
+                except Exception as exc:
+                    raise SystemExit(f"{path}: {exc}") from exc
+except subprocess.CalledProcessError as exc:
+    if exc.output:
+        print(exc.output.decode(errors="replace"), file=sys.stderr)
+    raise SystemExit(str(exc))
+finally:
+    print(f"pre-commit index checks: {time.monotonic()-start:.3f}s", file=sys.stderr)
+PY

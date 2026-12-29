@@ -32,27 +32,7 @@ Keep `proposal.md` crisp and aligned with OpenSpec 2.2.0 (`spec-driven` schema):
 
 ## `openspec/changes/<change-id>/meta.yaml` Initial Template
 
-```yaml
-change_id: <change-id>
-risk_level: L2 # L2 | L3
-stage: proposed # proposed | spec_approved | implementing | verified | pr_open | archived | abandoned
-invar_enabled: false # true if .invar/ exists
-created_at: YYYY-MM-DDTHH:MM:SS+08:00
-merged_at: ""
-branch: ""
-worktree_path: ""
-pr_url: ""
-evidence_digest: "" # populated by invar verify when invar_enabled: true
-ticket:
-  system: "" # optional V2 hook: github | feishu | multica | linear
-  id: ""
-  url: ""
-metrics:
-  cycle_time_hours: null
-  handoff_gates_hit: 0
-  rework_rounds: 0
-  rolled_back: false
-```
+Use [the shared metadata template](../../../templates/meta.yaml.tmpl). Carry the accepted version, scope, stable IDs, actual confirmation reference, authorization, answers and unknowns. Leave design approval empty until granted.
 
 ## Checklist Before Leaving `noraflow-start`
 - [ ] All vague adjectives are quantified or bound to explicit rules.

@@ -1,5 +1,9 @@
 # noraflow 架构与门禁规范（V1）
 
+## 0. 所有入口共同的前置判断
+
+[验收入口](../skills/noraflow/references/acceptance.md) 先于下表所有创建、自动路由及恢复动作。只读咨询直接答复。逐项核实的机械编辑简化对齐，其他任务确认前只读，默认单问。确认后以同版验收编号执行 [T0.5](../skills/noraflow/references/research.md)，再按范围写计划。L2/L3 另走各自审批。记录、交付及防复发遵循 [EV 与 EP](../skills/noraflow/references/evidence.md) 和 [分层验证](CI.md)。首版没有灰度或自动部署。
+
 ## 1. 核心铁律
 
 1. **零外部 Skill 耦合**：8 个 `noraflow*` Skill 完全原生自包含，绝不调用或嵌套任何 `superpowers:*` 或第三方 Skill。
@@ -9,8 +13,8 @@
    - 变更过程锚点在 `openspec/changes/<id>/meta.yaml`（L2/L3 轻量工单）；从飞书需求池认领的任务（含跳过 OpenSpec 的 L1 Fast 与 L2/L3）统一在 PR Description（及可选 Commit Trailer）写入机器可解析锚点 `Feishu-PRD: <project>:<table_id>:<record_id>`。
 3. **默认单 Agent 优先**：遵循单 Agent 顺序执行，禁止未经用户确认私自派生自定义/并发子代理；上下文防污染靠**阶段间文档接力**（Spec 定稿后可开新会话直接读磁盘文件进入 Build）。
 4. **证据优先（Verification Before Completion）**：未亲眼看到本轮新鲜命令输出、截图或 `invar verify` 的 `evidenceDigest`，严禁宣称“已完成/已通过”。
-5. **受保护分支禁直推 & Worktree 先行**：所有改动在独立分支或 Worktree 完成，经 PR 合入，绝不直推 `main`/`develop`。准备将使用 Worktree 的 L2/L3 变更时，优先先建分支/Worktree 再写 `openspec/` 产物；若前期已在主工作区生成未跟踪的 `openspec/` 或 `openspec/changes/<id>/` 草稿，`noraflow-build` 建 Worktree 时必须显式迁移过去并清理主工作区残留，再在 Worktree 内执行 `openspec status --change <id>` 验证。
-6. **多 Session `go test` 与重型 Go 工具资源门禁（防 `-race`/SSA 爆内存与换页抖动）**：Go 项目开发期（`noraflow-build` / `noraflow-debug`）默认定向单测且不加 `-race`，`-race` 与全量测试收敛到 `noraflow-verify` / 并发专项验证；所有 `go test` 统一经由 `~/.local/bin/go-test-guarded`、仓库 `make test` / `scripts/test.sh` 或内置同源锁的 `invar verify` 执行，重型分析工具（`govulncheck ./...`、`golangci-lint`、全仓 `go build`）经 `~/.local/bin/go-tool-guarded` 执行。三者共享 `/tmp/noraflow-go-test-<uid>.lock` 跨 Session `flock` 锁、内存/PSI/负载准入门禁、运行期有界 `-p`/`-parallel` + `GOMAXPROCS`/`GOGC`/`GOMEMLIMIT` 限流，并在支持 cgroup v2 委托的 Linux 主机上通过 `systemd-run --user --scope` 施加整棵进程树的 `MemoryHigh`/`MemoryMax`/`MemorySwapMax` 硬顶。Claude Code 与 Codex 侧可经 `./scripts/install-links.sh --with-hooks` 注册 `PreToolUse` 钩子自动拦截裸 `go test -race` 与全仓 `govulncheck`。
+5. **保护原工作区**。确认后先建对应分支或工作树，再写 OpenSpec。已有草稿只复制当前变更，逐项比对并保留原文件。禁止为清空状态删除已有工作。
+6. **多 Session `go test` 与重型 Go 工具资源门禁（防 `-race`/SSA 爆内存与换页抖动）**：Go 项目开发期（`noraflow-build` / `noraflow-debug`）默认定向单测且不加 `-race`，`-race` 与全量测试归入主分支或仓库显式要求的专项核验；所有 `go test` 统一经由 `~/.local/bin/go-test-guarded`、仓库 `make test` / `scripts/test.sh` 或内置同源锁的 `invar verify` 执行，重型分析工具（`govulncheck ./...`、`golangci-lint`、全仓 `go build`）经 `~/.local/bin/go-tool-guarded` 执行。三者共享 `/tmp/noraflow-go-test-<uid>.lock` 跨 Session `flock` 锁、内存/PSI/负载准入门禁、运行期有界 `-p`/`-parallel` + `GOMAXPROCS`/`GOGC`/`GOMEMLIMIT` 限流，并在支持 cgroup v2 委托的 Linux 主机上通过 `systemd-run --user --scope` 施加整棵进程树的 `MemoryHigh`/`MemoryMax`/`MemorySwapMax` 硬顶。Claude Code 与 Codex 侧可经 `./scripts/install-links.sh --with-hooks` 注册 `PreToolUse` 钩子自动拦截裸 `go test -race` 与全仓 `govulncheck`。
 
 ---
 

@@ -2,12 +2,19 @@ name: CI
 
 on:
   pull_request:
+    branches: [main]
+    types: [opened, reopened, synchronize, ready_for_review]
   push:
-    branches:
-      - main
+    branches: [main]
+
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
 
 jobs:
-  validate:
+  bootstrap:
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.sha == '202791218ad046820c7b38c72c9ff4cbdc9766d7'
     runs-on: ubuntu-latest
     steps:
       - name: Checkout repository
@@ -136,3 +143,72 @@ jobs:
 
           print(f"OK: privacy/sanitization scan passed across {scanned} files (0 findings)")
           PY
+
+  pr:
+    if: github.event_name == 'pull_request' && github.event.pull_request.base.sha != '202791218ad046820c7b38c72c9ff4cbdc9766d7'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
+    steps:
+      - name: Start total budget
+        run: echo "CI_STARTED=$(date +%s.%N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: policy
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: candidate
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare YAML parser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/syntax"
+          "$RUNNER_TEMP/syntax/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.2
+          echo "$RUNNER_TEMP/syntax/bin" >> "$GITHUB_PATH"
+      - name: Trusted PR checks and merge decision
+        working-directory: candidate
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 -B ../policy/.github/ci/pipeline.py pr "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pr-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence/report.json
+          if-no-files-found: error
+
+  main:
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Start full run
+        run: echo "CI_STARTED=$(date +%s.%N)" >> "$GITHUB_ENV"
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Prepare YAML parser
+        run: |
+          python3 -m venv "$RUNNER_TEMP/syntax"
+          "$RUNNER_TEMP/syntax/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.2
+          echo "$RUNNER_TEMP/syntax/bin" >> "$GITHUB_PATH"
+      - name: Full verification
+        run: python3 -B .github/ci/pipeline.py main "$RUNNER_TEMP/evidence"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence/report.json
+          if-no-files-found: error
+      - name: Archive tested artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: verified-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/evidence/
+          if-no-files-found: error

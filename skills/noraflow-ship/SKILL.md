@@ -11,7 +11,13 @@ description: >-
 
 # noraflow-ship — Safe PR Delivery, OpenSpec Archive & Knowledge Loop
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Deliver verified work cleanly through a protected-branch PR workflow, then close the knowledge loop after merge so both business specs (`openspec/specs/`) and architectural memory (`~/.invar/` / `AGENTS.md`) stay evergreen.
+
+## Mandatory evidence and recurrence checks
+
+Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
 
 ## Iron Rules
 
@@ -48,7 +54,7 @@ Run this phase once the PR passes Gate 3 approval (Single-PR default) or has bee
 
 ### 1. Update Metrics & Archive OpenSpec Change (L2 / L3)
 1. Fill in final fields in `openspec/changes/<change-id>/meta.yaml`:
-   - `stage: archived`, `merged_at` (or approval timestamp in Single-PR mode), `pr_url`
+   - `stage: archived`, `merged_at` (actual merge timestamp only, leave empty before merge), `pr_url`
    - `metrics.cycle_time_hours`, `metrics.handoff_gates_hit`, `metrics.rework_rounds`, `metrics.rolled_back`
 2. Run strict validation, then archive via OpenSpec CLI (syncs Delta specs into `openspec/specs/` and moves the change folder — including `meta.yaml` — into `openspec/changes/archive/YYYY-MM-DD-<change-id>/`):
    ```bash
@@ -77,12 +83,9 @@ Run this phase once the PR passes Gate 3 approval (Single-PR default) or has bee
   ```
 - Never use `git branch -D` or delete unmerged work without explicit user confirmation.
 
-### 4. Dual-Channel Knowledge Loop (Prevent Repeat Mistakes)
-Ask a brief closing check (only suggest when genuine lessons emerged):
-- **Business Rules:** Already synced into `openspec/specs/` + archived rationale in `openspec/changes/archive/`.
-- **Cross-Project Architecture / Coding Patterns (when Invar is used):** If this task uncovered a reusable architectural pattern or recurring pitfall, suggest distilling it into personal global Invar memory (`invar convention init <topic> --global` under `~/.invar/`) instead of bloating per-repo `AGENTS.md`.
-- **Repo-Specific Gotchas / Evals:** If a project-specific gotcha or tricky bug occurred, note the 1-line addition for `AGENTS.md` and consider tagging this archived change as a historical Agent Eval regression case.
-- **V2 Hooks (Optional):** If production deployment or incident tracking is active for this repo, point to `templates/v2-hooks/release-record.md.tmpl` / `incident-record.md.tmpl`.
+### 4. Evidence, recovery and recurrence
+
+Recheck the accepted revision, EV rows and open EP events before delivery and after merge. Archive commits invalidate earlier PR evidence. Require the current PR result and merge authorization against the current main state. Only approved Fix or Revert with a linked failed run can enter recovery. Wait for the resulting main SHA to pass full validation. Check exact artifact eligibility separately. Never infer release permission from a PR or install global rules.
 
 ---
 
@@ -91,7 +94,7 @@ Ask a brief closing check (only suggest when genuine lessons emerged):
 When the user decides NOT to ship an in-progress change (L1 branch or L2/L3 `openspec/changes/<change-id>/`):
 
 1. **Pure Discard (no historical rationale worth keeping):**
-   - Delete `openspec/changes/<change-id>/` (if L2/L3) and remove the unmerged feature branch / worktree (`main` and `openspec/specs/` remain completely untouched).
+   - Preserve the branch, worktree and drafts by default. Discard only specifically identified material when the user explicitly authorizes deletion and no unrelated work is present.
 2. **Preserve Negative Lessons (L2/L3 invalidated or rejected after investigation):**
    - Add `> Status: Abandoned — <reason>` at the top of `proposal.md` and set `stage: abandoned` in `meta.yaml`.
    - Archive **without modifying `openspec/specs/`**:
@@ -101,6 +104,6 @@ When the user decides NOT to ship an in-progress change (L1 branch or L2/L3 `ope
    - This keeps the decision lesson inside `openspec/changes/archive/` while leaving main specs untouched.
 3. **Feishu PRD Pool Release (All Tiers: L1 / L2 / L3):**
    - Check BOTH `meta.yaml` (`ticket.system == "feishu"`) AND the PR body / commit trailer `Feishu-PRD: <project>:<table_id>:<record_id>`.
-   - Always release the claim lock via **`noraflow-prd`** Mode 3 (`PRD 状态 = ["已废弃"]`, `执行进度 = ["Todo"]`, `负责人 = null`, and record the reason in `决策变更 / 放弃原因`) so neither L1 nor L2/L3 leaves a stale `Doing` deadlock.
+   - After verifying current ownership and authorization, release the claim via **`noraflow-prd`** Mode 3 (`PRD 状态 = ["已废弃"]`, `执行进度 = ["Todo"]`, `负责人 = null`, and record the reason in `决策变更 / 放弃原因`) so neither L1 nor L2/L3 leaves a stale `Doing` deadlock.
 4. **Removing an Already-Shipped Capability:**
    - Do NOT manually delete files in `openspec/specs/` without trace — open a small normal change with `## REMOVED Requirements` in Delta `specs/` and document why in `proposal.md`.

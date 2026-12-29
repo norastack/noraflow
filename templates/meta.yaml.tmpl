@@ -17,3 +17,20 @@ metrics:
   handoff_gates_hit: 0
   rework_rounds: 0
   rolled_back: false
+acceptance:
+  change_id: <CHANGE_ID> # bind the reviewed decision to the actual change
+  version: ""
+  scope: ""
+  ids: []
+  confirmed_by: "" # exact human decision or link for this revision
+  authorization: "" # plan | implement
+  answers: []
+  pending: []
+research: [] # one record per gap, keyed by accepted ID
+spec_approved: false # a stage label never grants permission
+approval_version: "" # invalidate on an acceptance change
+scope_approval: ""
+rollback_approval: ""
+design_approval: "" # independent of acceptance
+evidence: [] # ID, revision, status, reference and gaps
+incidents: [] # stable links to event records, including unresolved prevention

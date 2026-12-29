@@ -10,7 +10,13 @@ description: >-
 
 # noraflow-spec — Architecture Grounding, Delta Specs & Atomic Tasks
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Translate an approved `proposal.md` into verifiable OpenSpec Delta specs, concise technical design, and a 2–5 minute atomic task plan — validated by `openspec validate --strict` and approved by the human **before any implementation begins**.
+
+## Mandatory evidence and recurrence checks
+
+Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
 
 ## Iron Rules
 
@@ -33,6 +39,10 @@ Translate an approved `proposal.md` into verifiable OpenSpec Delta specs, concis
    - If creating a new component/adapter/service/CRD/controller, inspect the matching PatternPack via MCP `invar_pattern_explain(workdir="<target-repo-or-worktree-abs-path>", pack=...)` (fallback CLI: `invar -C <path> pack explain <pack>`) to capture exact `variant`, `action`, `params`, `fillSlots`, and `protectedPlumbing`.
 
 ---
+
+## T0.5: Research gate
+
+Recheck [production precedents](../noraflow/references/research.md) against every approved ID before choosing a design. Include local coverage or upstream evidence, rejected options, failure scenarios and residual risks. Re-align before changing commitments.
 
 ## Step 2: Author Delta Specs & `design.md`
 
@@ -78,8 +88,8 @@ Present a crisp decision brief for user sign-off:
 - **Implementation & Verification Plan** (files touched, Invar PatternPacks used, TDD vs. evidence tasks, rollback note on L3)
 - **Validation Output**: `openspec validate <change-id> --strict` PASSED
 
-Ask explicitly: **“请确认以上规格与实施计划；批准后我再进入 `noraflow-build` 开工（也可以直接提修改点）。”**
-Once approved:
-1. Update `meta.yaml` (`stage: spec_approved`, increment `handoff_gates_hit`).
+If the user requested the plan only, present it and stop. Otherwise reuse a verified decision for this revision or ask for approval of the specification and implementation plan. Record any change of permission from plan to implementation only on explicit instruction.
+Once approved and authorized to implement:
+1. Record the decision in `meta.yaml`. Set `spec_approved: true`, `approval_version` to the accepted revision, and `design_approval` to the actual decision reference. L3 also records `scope_approval` and `rollback_approval`. Set the lifecycle stage to `spec_approved` and increment `handoff_gates_hit`. Clear all these approval fields when the accepted scope changes. Never transfer approvals by version number alone.
 2. **Feishu PRD Sync (when linked to Feishu via `meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`):** Explicitly invoke **`noraflow-prd` Mode 3** to update the Feishu Base record with `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"`, and (if the feature branch/Worktree already exists) `进度备注: "分支 <branch> 开发中"`.
 3. Hand off to **`noraflow-build`** (optionally noting that for large L3 tasks, the user may start a fresh session for `noraflow-build` using these saved files as clean handoff).

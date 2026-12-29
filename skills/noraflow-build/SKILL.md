@@ -10,11 +10,17 @@ description: >-
 
 # noraflow-build — Isolated Execution, Tiered TDD & Invar T1/T2
 
+**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Honor its stop point before every write, including tickets, tests, planning and initialization. Recheck on scope change or review turning into repair. A read-only request ends with findings. Plan-only ends with the plan. External changes require authorization.
+
 Execute an approved `tasks.md` (or a clear L1 Fast change) cleanly in an isolated branch/Worktree, keeping scope tight, tests truthful, and architecture invariant.
+
+## Mandatory evidence and recurrence checks
+
+Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
 
 ## Iron Rules
 
-1. **No Unapproved L2/L3 Coding:** For L2/L3, verify `openspec/changes/<change-id>/meta.yaml` has `stage: spec_approved` (or user approval in this session) and `tasks.md` exists before editing source files.
+1. **No Unapproved L2/L3 Coding:** For L2/L3, require `tasks.md` and matching acceptance and design decisions, including approval_version. A lifecycle stage alone grants no authority. Recover a decision from the current conversation when its scope matches.
 2. **Never Edit Directly on `main` / `develop`:** Always create a feature/fix branch or isolated Git Worktree first.
 3. **Single-Agent Sequential Execution:** Execute tasks sequentially with the default single agent. Never spawn custom or parallel subagents unless the user explicitly confirms.
 4. **Zero Scope Creep & Auto-Escalation:** Implement only what is in `tasks.md` (or the agreed L1 scope). If an L1 change expands to 3+ modules, touches DB/auth/public contracts, requires `.invar/` contract edits or new dependencies, or fails twice to fix cleanly — **STOP and recommend upgrading to L2/L3**.
@@ -31,8 +37,7 @@ Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for 
    - **L1 Fast:** Create a normal feature/fix branch (`fix/<slug>` or `feat/<slug>`).
    - **L2 Standard:** **Recommend** an isolated Git Worktree (`git worktree add ../<repo>-<slug> -b feat/<slug> origin/main`) if the main working tree has other work or the change is multi-file; otherwise a clean feature branch. (Prefer creating the branch/Worktree BEFORE authoring `openspec/` artifacts; if already created in `noraflow-start`, work directly inside it.)
    - **L3 High-Risk:** **Mandatory** isolated Git Worktree from the latest base branch.
-2. **Migrate Stranded `openspec/` Drafts into New Worktree (L2/L3 Seam Guard):**
-   - If `openspec/` (from auto-init) or `openspec/changes/<change-id>/` already exists as untracked/modified files in the main checkout when creating a new Worktree, explicitly migrate them into the new Worktree (`cp -a` / `mv` — see [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md)), remove the leftover untracked drafts from the main checkout so the main working tree stays clean (`git status -sb` clean on `main`), and verify `openspec status --change <change-id>` succeeds **inside the new Worktree** before editing code.
+2. **Recover drafts safely.** Copy only the approved change if necessary. Compare the copy and check OpenSpec in the target worktree. Never remove existing drafts or other work from the original checkout.
 3. **Record State & Feishu PRD Intermediate Sync:**
    - **L2/L3 `meta.yaml`:** Set `stage: implementing`, `branch`, and `worktree_path`.
    - **L1 Fast Feishu Linkage:** Because L1 skips OpenSpec (no `meta.yaml`), if the task was claimed via `noraflow-prd`, carry forward the canonical linkage line `Feishu-PRD: <project>:<table_id>:<record_id>` (optionally append it as a commit message trailer and MUST pass it into the PR Description / Evidence Pack for `noraflow-ship`).
@@ -62,7 +67,7 @@ Work through tasks one at a time in order:
   3. **REFACTOR:** Clean up duplication/clarity while keeping tests green.
 - **Go Test Resource Discipline (Multi-Session Protection):**
   - During `noraflow-build` TDD loops, **omit `-race` by default** and target only the affected package(s) or `-run <TestName>` via `go-test-guarded` (fallback `~/.local/bin/go-test-guarded`), e.g. `go-test-guarded ./internal/foo/... -run TestBar`.
-  - Defer `-race` / full-suite runs to `noraflow-verify` (or concurrency-specific tests via `go-test-guarded -race ...`). Never launch raw `go test -race ./...` in parallel across sessions; if `[go-test-guard] waiting ...` appears, wait for the host slot instead of aborting and retrying.
+  - Defer repo-wide race and full suites to main unless separately required locally (or concurrency-specific tests via `go-test-guarded -race ...`). Never launch raw `go test -race ./...` in parallel across sessions; if `[go-test-guard] waiting ...` appears, wait for the host slot instead of aborting and retrying.
 - **`[Evidence]` tasks (UI layout, copy, styling, wiring, config tweaks):**
   - Implement cleanly and run a concrete build/typecheck/render/runtime verification step, capturing the output or screenshot for the PR evidence pack.
 
@@ -75,7 +80,7 @@ Work through tasks one at a time in order:
 - After verifying a task's command passes, mark `- [x]` in `openspec/changes/<change-id>/tasks.md`.
 - **When decisions change mid-implementation (L2/L3):**
   - **Tactical / minor adjustments** (edge cases, field names, agreed implementation tweaks): update `openspec/changes/<change-id>/specs/`, `design.md` (record non-obvious trade-offs in `Key Decisions`), and `tasks.md` **in place** on the feature branch so final Spec matches final code before `noraflow-verify`. Do NOT leave stale original plans behind or edit `openspec/specs/` directly before archive.
-  - **Major pivot** (goal, scope, or architecture changes substantially): pause coding and return to **`noraflow-spec`** to re-align `proposal.md` + Delta `specs/` + `tasks.md` for user approval before continuing.
+  - **Major pivot** (goal, scope, or architecture changes substantially): pause coding and return to **`noraflow-start`** for a new acceptance revision, then **`noraflow-spec`** to re-align `proposal.md` + Delta `specs/` + `tasks.md` for user approval before continuing.
 - Every 4–5 steps (or upon hitting any blocker/direction change), send a brief 1–2 sentence progress update to the user.
 
 ---
