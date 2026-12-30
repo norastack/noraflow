@@ -464,6 +464,29 @@ class Intake(unittest.TestCase):
             self.assertEqual((changes / "unrelated").read_text(), "keep")
             self.assertFalse((target / "openspec/changes/unrelated").exists())
 
+    def test_standalone_research_uses_documented_candidate_without_writes(self):
+        self.run_turn("read", mode="read", goal="调研 SQL 连接管理")
+        guide = GATE.parent / "references/routing.md"
+        for entry in [
+            GATE.parent / "SKILL.md", guide.with_name("research.md"), guide.with_name("evidence.md"),
+        ]:
+            self.assertIn("routing.md", entry.read_text())
+        example = json.loads(guide.read_text().split("```json", 1)[1].split("```", 1)[0])
+        with tempfile.TemporaryDirectory() as folder:
+            for change, expected in [
+                ({}, "gobase"),
+                (dict(domain="wiring", binding="gobase"), "gobase/invar"),
+                (dict(domain="boundary", binding="gobase"), "gobase/.invar"),
+                (dict(consumers=["solo"]), "project/internal"),
+            ]:
+                output = subprocess.check_output(
+                    [sys.executable, "-B", GATE, "candidate"], cwd=folder,
+                    input=json.dumps({**example, **change}), text=True,
+                )
+                result = json.loads(output)
+                self.assertEqual((result["target"], result["next"]), (expected, "propose"))
+                self.assertEqual(list(Path(folder).iterdir()), [])
+
     def test_all_entry_points(self):
         entries = sorted((ROOT / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(entries), 8)

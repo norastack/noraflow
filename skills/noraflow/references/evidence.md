@@ -16,13 +16,13 @@
 
 ## 正向复盘 · 先提候选
 
-验收或回顾时，检查调研收获、交互选择、架构决策、性能优化和缺陷修复。向 `python3 -B gate.py candidate` 传入候选事实。举例，拖动时的项目参数归业务规格，区分拖动位移和释放缓动的通用方法可提给 Invar。
+验收或回顾时，复查 T0.5 的可复用成果清单和新增发现。按[调研成果归属](routing.md)拆开运行时代码、库专用接入、通用范式和业务选择。逐项向 `python3 -B gate.py candidate` 传入候选事实，用实测修订和反例复核归属。若建议位置变化，重新核实送审范围。举例，拖动时的项目参数归业务规格，区分拖动位移和释放缓动的通用方法可提给 Invar。
 
 ```json
 {"domain":"knowledge","source":"release-model","hypothesis":"将拖动映射与释放减速分开验证，避免误改拖动阶段","scope":"无回弹的单轴释放","revision":"sample-v1","evidence":"sample/drag-trace","authorized":false}
 ```
 
-- `business` 归项目 PRD、规格和回归用例，`process` 归 noraflow，`knowledge` 归 Invar。记录发现原因、假设、复用边界、证据与修订。项目阈值和私有材料留在原项目。
+- `business` 归产品，`process` 归 NoraFlow，`knowledge` 归 Invar。`framework`、`wiring` 和 `boundary` 按绑定范围确定责任仓与目录。记录发现原因、假设、复用边界、证据与修订。项目阈值和私有材料留在原项目。
 - `propose` 只在对话里建议。`review` 只表示可送审。命令不会写入或升级成熟度。核实具体目标与写授权后才可变更个人、全局或其他项目资产。
 - Invar 的 Candidate 经实现、版本、适用性、限制和许可复核后才是 Reviewed。Validated 需指定环境与修订的预期及实测，Reusable 另需维护方式和可重复回归。过时的 Deprecated 要指明历史范围与替代建议。收藏、观看和推荐都不能自动升格。
 
@@ -31,5 +31,5 @@
 发现问题立即记录，未获写入授权时先保留在对话。获准后在当前变更或既有工单保存 [事件记录](../../../templates/prevention.json.tmpl)，从 meta.yaml 和 PR 引用。恢复、调试、评审、CI 失败和合并后检索历史事件。将相关事件按时间排序，当前事件放最后，向 `python3 -B gate.py incidents` 传 JSON。人工核实独立性，使用稳定的原始任务或事故编号和证据。同一问题的尝试与重跑沿用原编号。若多次导入产生别名，共用同一份原始证据的编号归为一件，复验沿用最早的编号。证据不够先待归因。
 
 - 根因由 rule（违反的约束）、condition（发生条件）、gap（失效防护）确定。首次普通缺陷也要保存修复前后对照和回归用例。第二次独立复发即治理。首次严重安全、权限或数据一致性问题填 severe=true，立即阻断交付。已有规则漏检填 missed=true，修复原机制并提供 miss_cause。返工轮次、三次尝试止损分别统计。
-- 先通过类型、接口和依赖方向限制错误，再考虑共享入口与框架、确定性生成、自动检查和回归测试。process 归 noraflow Skill 和对话回放，business 归业务 OpenSpec 和断言，framework 归 goutils、controlplane 或本仓共用模块，wiring 归所属 PatternPack，boundary 归项目 .invar 或 Invar 通用分析器。无法可靠判定时 manual 归规范卡或 Playbook，记录原因、适用范围与复查条件。人工或流程兜底填写 fix.automation_limits 说明为何不能自动化。AGENTS 仅保留入口。
+- 先通过类型、接口和依赖方向限制错误，再考虑共享入口与框架、确定性生成、自动检查和回归测试。process 归 NoraFlow Skill 和对话回放，business 归业务 OpenSpec 和断言，framework 归 gobase、controlplane 或本仓共用模块，wiring 归所属 PatternPack，boundary 归项目 .invar 或 Invar 通用分析器。无法可靠判定时 manual 归规范卡或 Playbook，记录原因、适用范围与复查条件。人工或流程兜底填写 fix.automation_limits 说明为何不能自动化。AGENTS 仅保留入口。
 - 明确责任仓、负责人、措施及执行阶段。跨仓或全局改动先对齐影响并获得授权。未授权标 pending-approval，分开报告当前修复与治理，禁止擅改全局规范。每个原场景都要复验并保留证据，错误样例被拒或无法构造，合法样例仍通过。严重项另需 review 和 residual_risk。提醒、待办、单次修复或重跑不能关闭治理。

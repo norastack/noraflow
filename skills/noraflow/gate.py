@@ -359,16 +359,47 @@ OWNERS = {
 }
 
 
+# Fixed destinations only. A finding cannot supply an arbitrary repository or path.
+CANDIDATE_TARGETS = {
+    "framework": {"go": "gobase", "kubernetes": "controlplane", "project": "project/internal"},
+    "wiring": {
+        "gobase": "gobase/invar", "controlplane": "controlplane/invar",
+        "project": "project/invar", "generic": "Invar/packs",
+    },
+    "boundary": {
+        "gobase": "gobase/.invar", "controlplane": "controlplane/.invar",
+        "project": "project/.invar", "generic": "Invar",
+    },
+}
+
+
 def candidate(data):
-    """Suggest an owner and review only. Invar validates knowledge maturity."""
-    domain = data.get("domain")
-    if domain not in ("business", "process", "knowledge") or not filled(
-        data, "source", "hypothesis", "scope"
-    ):
+    """Route a single finding for discussion or review. Never write to its target."""
+    if not filled(data, "source", "hypothesis", "scope", "domain"):
+        return {"state": "unattributed"}
+    domain = data["domain"]
+    targets = CANDIDATE_TARGETS.get(domain)
+    if targets is None and (domain not in ("business", "process", "knowledge") or "binding" in data):
         return {"state": "unattributed"}
     owner = "Invar" if domain == "knowledge" else OWNERS[domain]
-    review = data.get("authorized") is True and filled(data, "revision", "evidence")
-    return dict(state="candidate", owner_type=owner, next="review" if review else "propose")
+    result = dict(state="candidate", owner_type=owner, next="propose")
+    if targets:
+        if "binding" not in data:
+            return result  # Ownership class only. No implicit cross-project review.
+        if not filled(data, "binding") or data["binding"] not in targets:
+            return {"state": "unattributed"}
+        result["target"] = targets[data["binding"]]
+        if result["target"] == "gobase":
+            consumers = data.get("consumers", [])
+            if not texts(consumers):
+                return {"state": "unattributed"}
+            uses = {s.strip().casefold() for s in consumers}
+            if len(uses) < 2 and not filled(data, "reuse_evidence"):
+                # Approval to review a shared package cannot authorize a different target.
+                return dict(result, target="project/internal", reason="insufficient reuse evidence")
+    if data.get("authorized") is True and filled(data, "revision", "evidence"):
+        result["next"] = "review"
+    return result
 
 
 def independent_events(events):
