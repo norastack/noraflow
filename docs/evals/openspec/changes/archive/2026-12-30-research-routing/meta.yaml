@@ -44,6 +44,7 @@ approval_change_id: research-routing
 approval_version: v1
 design_approval: 本轮明确采纳上轮六类分流方案并要求落实到 NoraFlow
 risk_level: L2
-stage: verified
+stage: archived
+pr_url: https://github.com/norastack/noraflow/pull/7
 invar_enabled: false
 branch: feat/research-routing
