@@ -12,6 +12,8 @@
 
 `acceptance` 记录确认与授权上限，`prd` 引用同版需求，`research` 记录依据，`approval_*` 绑定方案审批。核对项目、变更与版本后推导当前停点。PRD 六种状态见[共用入口](../skills/noraflow/references/acceptance.md)。不从 `stage` 或飞书状态恢复许可。实质变化保留旧版并清除过期许可，复核受影响的依据。审批与交付证据另行核对。
 
+独立项目调研走只读入口。它与 T0.5、验收复盘使用同一套[成果分流规则](../skills/noraflow/references/routing.md)。`gate.py candidate` 按单条发现建议维护位置，`gate.py incidents` 按独立故障证据决定防复发措施。提出候选不会关闭故障，也不改变实施与写入权限。
+
 ## 1. 核心铁律
 
 1. **零外部 Skill 耦合**：8 个 `noraflow*` Skill 完全原生自包含，绝不调用或嵌套任何 `superpowers:*` 或第三方 Skill。

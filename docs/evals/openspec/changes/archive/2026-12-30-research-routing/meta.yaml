@@ -1,0 +1,50 @@
+project: noraflow
+change_id: research-routing
+acceptance:
+  project: noraflow
+  change_id: research-routing
+  version: v1
+  scope: 按已确认方案在 NoraStack 建立只含 README 的 gobase，把研究成果的六类分工落实到 NoraFlow 调研和复盘，兼容原有候选，默认不写入目标仓
+  ids:
+  - GB-1
+  - NF-1
+  - NF-2
+  - NF-3
+  confirmed_by: 用户本轮同意上轮方案并要求在 NoraStack 新建 gobase 仅 README、把刚才的分工落实到 NoraFlow
+  authorization: implement
+prd:
+  project: noraflow
+  change_id: research-routing
+  version: v1
+  scope: 按已确认方案在 NoraStack 建立只含 README 的 gobase，把研究成果的六类分工落实到 NoraFlow 调研和复盘，兼容原有候选，默认不写入目标仓
+  ids:
+  - GB-1
+  - NF-1
+  - NF-2
+  - NF-3
+  ref: 用户确认的 Go 公共库分工方案 v1，参见本变更 proposal.md、design.md 和 specs/research-routing/spec.md
+research:
+- project: noraflow
+  change_id: research-routing
+  version: v1
+  ids:
+  - GB-1
+  - NF-1
+  - NF-2
+  - NF-3
+  kind: local
+  depth: R0
+  revision: 527be09a94c3709382f40a12036b72c17b1251d6
+  evidence: gate.py candidate、OWNERS、research.md、evidence.md、Invar providers 测试和 controlplane/invar/manifest.yaml，组织仓库均私有
+  tests: 旧判定按同一例子给 framework/wiring/boundary 返回 unattributed，test_knowledge_review_never_promotes 约束兼容性
+  limits: gobase 只写 README，工作流只产出候选，保持旧许可与复盘模式。
+spec_approved: true
+approval_project: noraflow
+approval_change_id: research-routing
+approval_version: v1
+design_approval: 本轮明确采纳上轮六类分流方案并要求落实到 NoraFlow
+risk_level: L2
+stage: archived
+pr_url: https://github.com/norastack/noraflow/pull/7
+invar_enabled: false
+branch: feat/research-routing

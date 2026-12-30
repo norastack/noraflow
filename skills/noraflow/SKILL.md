@@ -4,7 +4,8 @@ description: >-
   Entry router for the personal AI-native engineering workflow (OpenSpec + Invar + native gates).
   Use when starting a new feature, iteration, refactor, bug investigation, or resuming an in-progress
   change under noraflow, or when the user asks to classify risk (L1/L2/L3) and choose the right stage.
-  Triggers: noraflow, 启动工作流, 新需求, 做个功能, 按流程开发, 继续变更, 风险定级.
+  Also route reusable findings in standalone engineering research and project reviews.
+  Triggers: noraflow, 启动工作流, 新需求, 做个功能, 按流程开发, 继续变更, 风险定级, 调研仓库, 调研项目, 成果归属.
 ---
 
 # noraflow — Workflow Entry Router & Risk Classifier
@@ -12,6 +13,10 @@ description: >-
 **Entry gate, including direct calls and resume.** Read [acceptance.md](./references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
 
 You are the entry dispatcher for the `noraflow` engineering workflow. Your job is to inspect repository state, classify the mode and risk tier, and route to the exact stage skill without rushing into code.
+
+## Standalone project research
+
+For a research-only request, use `mode=read`. Inspect local consumers and relevant upstream evidence. Follow [research routing](references/routing.md) for each distinct finding, including Go runtime code and Invar guidance. Report the findings and reuse candidates in the conversation, then stop. No PRD, project setup or cross-repository writes are implied.
 
 ## Iron Rules
 

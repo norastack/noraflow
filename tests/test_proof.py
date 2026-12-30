@@ -58,6 +58,63 @@ class Proof(unittest.TestCase):
             dict(state="candidate", owner_type="Invar", next="review"),
         )
 
+    def test_route_research_by_ownership(self):
+        source = dict(source="SQL adapter", hypothesis="close after failed ping", scope="startup")
+        for domain, binding, target in [
+            ("framework", "go", "gobase"),
+            ("framework", "kubernetes", "controlplane"),
+            ("framework", "project", "project/internal"),
+            ("wiring", "gobase", "gobase/invar"),
+            ("wiring", "controlplane", "controlplane/invar"),
+            ("wiring", "generic", "Invar/packs"),
+            ("wiring", "project", "project/invar"),
+            ("boundary", "project", "project/.invar"),
+            ("boundary", "gobase", "gobase/.invar"),
+            ("boundary", "controlplane", "controlplane/.invar"),
+            ("boundary", "generic", "Invar"),
+        ]:
+            with self.subTest(domain=domain, binding=binding):
+                item = dict(source, domain=domain, binding=binding, consumers=["app-A", "app-B"])
+                result = gate.candidate(item)
+                self.assertEqual(result.get("target"), target)
+                self.assertEqual(result["owner_type"], gate.OWNERS[domain])
+                self.assertEqual(result["next"], "propose")
+                ready = dict(item, authorized=True, revision="abc", evidence="timeout test")
+                self.assertEqual(gate.candidate(ready)["next"], "review")
+                for patch in (dict(authorized="true"), dict(evidence=" "), dict(revision="")):
+                    self.assertEqual(gate.candidate(dict(ready, **patch))["next"], "propose")
+
+    def test_go_reuse_requires_distinct_uses_or_verified_value(self):
+        item = dict(
+            domain="framework", binding="go", source="SQL adapter", hypothesis="safe cleanup",
+            scope="startup", authorized=True, revision="abc", evidence="timeout test",
+        )
+        for consumers in [[], ["svc"], ["svc", " SVC "]]:
+            proposal = gate.candidate(dict(item, consumers=consumers))
+            self.assertEqual(proposal.get("target"), "project/internal")
+            self.assertEqual(proposal["next"], "propose")
+        single = dict(item, consumers=["svc"], reuse_evidence="independent driver matrix")
+        self.assertEqual(gate.candidate(single)["target"], "gobase")
+        self.assertEqual(gate.candidate(single)["next"], "review")
+        self.assertEqual(gate.candidate(dict(single, reuse_evidence=True))["next"], "propose")
+
+    def test_research_never_guesses_a_provider(self):
+        item = dict(source="local", hypothesis="cleanup", scope="startup", domain="wiring")
+        for domain in ("framework", "wiring", "boundary"):
+            unbound = gate.candidate(dict(item, domain=domain, authorized=True, revision="a", evidence="t"))
+            self.assertEqual(unbound.get("next"), "propose")
+            self.assertNotIn("target", unbound)
+        for invalid in [
+            None, [], {}, dict(item, source=" "), dict(item, domain="manual"),
+            dict(item, domain=["knowledge"]), dict(item, binding=["project"]),
+            dict(item, binding="goutils"), dict(item, binding="unlisted"),
+            dict(item, domain="framework", binding="go", consumers="AB"),
+            dict(item, domain="framework", binding="go", consumers=["a", " "]),
+            dict(item, domain="boundary", binding="go"),
+            dict(item, domain="knowledge", binding="gobase", authorized=True, revision="a", evidence="t"),
+        ]:
+            self.assertEqual(gate.candidate(invalid), dict(state="unattributed"))
+
     def test_counterexample(self):
         def assertion(enabled):
             self.assertEqual(len(charge(enabled)), 1, "duplicate debit")
@@ -133,7 +190,7 @@ class Proof(unittest.TestCase):
         self.assertEqual(report(a, b)["owner_type"], "shared framework")
         fix = dict(
             owner="team",
-            repo="goutils",
+            repo="gobase",
             measure="central cleanup",
             method="structure",
             replay={"task-1": "cancel test", "task-2": "shutdown test"},
