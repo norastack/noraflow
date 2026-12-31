@@ -58,7 +58,7 @@ python3 -B "$NORAFLOW_BUILD/copy_draft.py" "$WT_DIR" "$CHANGE_ID" &&
 
 Use MCP tools first; fall back to CLI when MCP is not mounted in the active client.
 
-> **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** so Invar inspects the intended repository/worktree rather than the MCP process's default directory. In CLI fallback, pass `-C "<target-repo-or-worktree-abs-path>"` (or run inside the target directory).
+Use the [execution protocol](../../noraflow/references/execution.md) to bind every Invar operation to the target worktree.
 
 | Purpose | MCP Tool | Equivalent CLI |
 | :--- | :--- | :--- |

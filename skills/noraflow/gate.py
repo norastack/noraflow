@@ -1,5 +1,7 @@
 """Read a JSON handoff on stdin. No disk writes, external calls or inferred consent."""
 
+import hashlib
+import re
 import json
 import math
 import sys
@@ -178,6 +180,53 @@ def approval_matches(data, draft, prefix):
     )
 
 
+def delegated(data):
+    """A grant comes from the matching acceptance. Modes never confer approval."""
+    acceptance = data.get("acceptance")
+    grant = acceptance.get("delegation") if isinstance(acceptance, dict) else None
+    return (
+        data.get("tier", data.get("risk_level")) == "L2"
+        and filled(grant, "granted_by")
+        and grant.get("scope") == "ordinary-engineering"
+        and acceptance.get("authorization") == "implement"
+    )
+
+
+def valid_decision(data, draft):
+    decision = data.get("technical_decision")
+    return (
+        delegated(data)
+        and data.get("spec_approved", False) is False and not data.get("design_approval")
+        and filled(decision, "digest")
+        and decision.get("source") == "delegated"
+        and decision.get("validation") == "passed"
+        and re.fullmatch(r"sha256:[0-9a-f]{64}", decision["digest"]) is not None
+        and decision.get("version") == draft["version"]
+        and all(decision.get(k) == data[k] for k in ("project", "change_id"))
+    )
+
+
+def index_digest(entries):
+    """Same revision on PR and local index, excluding the self-referencing receipt."""
+    h = hashlib.sha256()
+    for entry in entries.split(b"\0"):
+        if entry:
+            meta, name = entry.split(b"\t", 1)
+            if not meta.endswith(b" 0"):
+                raise ValueError("unmerged Git index")
+            if name != b".noraflow/delivery.json":
+                h.update(entry + b"\0")
+    return "sha256:" + h.hexdigest()
+
+
+def design_digest(files):
+    """Hash relative paths and contents, ignoring only task completion marks."""
+    contents = dict(files)
+    contents["tasks.md"] = re.sub(r"(?m)^(\s*- )\[[xX]\]", r"\1[ ]", contents["tasks.md"])
+    encoded = json.dumps(contents, sort_keys=True).encode()
+    return "sha256:" + hashlib.sha256(encoded).hexdigest()
+
+
 def route(data):
     if not isinstance(data, dict):
         return {"next": "blocked", "reason": "invalid handoff"}
@@ -283,6 +332,10 @@ def route(data):
         }
     if plan_only:
         return {"next": "plan"}
+    if data.get("technical_decision") is not None:
+        if valid_decision(data, draft):
+            return {"next": "build"}
+        return {"next": "approve-design", "reason": "invalid or conflicting delegation"}
     if tier != "L1" and (
         data.get("spec_approved") is not True
         or not approval_matches(data, draft, "approval")
@@ -453,7 +506,7 @@ def incidents(data):
     elif (
         fix.get("authorized") is True
         and filled(fix, "owner", "repo", "measure", "negative", "positive")
-        and fix.get("method") in ("structure", "framework", "generation", "check", "test", "workflow")
+        and fix.get("method") in ("structure", "types", "framework", "generation", "check", "test", "workflow")
         and (
             (fix.get("method") != "workflow" and latest["domain"] != "manual")
             or filled(fix, "automation_limits")

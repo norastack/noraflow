@@ -16,6 +16,18 @@ Feishu-PRD: <project>:<table_id>:<record_id>
 | --- | --- | --- | --- | --- | --- | --- | --- |
 | <AC> | <runtime/static/manual> | | | | <pass/fail/not-run/n/a> | | |
 
+<!-- Go Code Map if applicable: AC ID, query, index revision, existing file:line, reuse or reason for a new implementation, callers, references, possible implementations, verified wiring, affected consumers and tests. Record final update and read-only check results, tracked JSON and HTML, and business notes or reason for no change. Exclude private paths. -->
+### Code Map delivery for enrolled Go projects (omit otherwise)
+
+- Snapshot revision and scope, registered routes, affected entry IDs, verified consumer and failure test …
+- Business coverage before and after, reanalyzed and reused counts, pending or unresolved items …
+- Evidence for the change, verified source locations and candidate wiring, human notes preserved …
+- Attach the result of `finish-code-map.sh --check` for the staged candidate or a clean checkout. Include the versioned map, explanations and applicable configuration. Exclude local source-bearing exports.
+
+<!-- Go changes only. Reuse the AC rows above. See skills/noraflow/references/go-development.md in NoraFlow. -->
+<!-- Author: identify affected callers, contract and compatibility, then link the failure/recovery test, safe diagnostics and updated usage example where applicable. -->
+<!-- Reviewer: record the highest-risk call path, checked evidence and outstanding decisions below. For a deviation cite the rule, rationale, impact, owner and revisit point. -->
+
 - EP events and independent root causes, ownership, prevention and replay status …
 - Reuse findings from T0.5 or review (link or reason for none). For each, record domain, binding if applicable, owner and path, shared value, scope, dependency cost, counterexample, revision and evidence, proposal or review status, and separate write authority …
 - PR base, ancestor, head, tested SHA, policy, selection, duration and log: <...>
@@ -28,6 +40,7 @@ Feishu-PRD: <project>:<table_id>:<record_id>
 | Tests | `<cmd>` | `<status, counts and output>` |
 | OpenSpec Strict | `openspec validate <change-id> --strict --no-interactive` | `<status or N/A for L1>` |
 | Invar Verify (T3) | `invar verify --profile task --base <base>` | `<status, report and original evidenceDigest on PASS>` |
+| Code Map drift and pending work | `invar codemap check` and `invar codemap semantics check` | <status, ready/total, pending or N/A> |
 <!-- PASS / FAIL / NOT RUN (reason, owner, retry) / N/A (why out of scope). Invar N/A only when not enabled. -->
 
 ## Cross-Repository Evidence (omit for single-repository changes)
@@ -39,6 +52,8 @@ Feishu-PRD: <project>:<table_id>:<record_id>
 - <invar_arch_diff summary and human review reference>
 
 ## Three-Stage Review Findings
+- Go changes (omit if unrelated): <AC ID and reviewed path> · <contract, failure and recovery evidence> · <documentation or migration link> · <exception, owner and retest date>
+- Go releases (when applicable): <version and consumer impact> · <previous working combination> · <rollback trigger, data compatibility and post-rollback check>
 - 🔴 Critical: <count and blockers>
 - 🟡 Major: <count and resolution>
 - 🟢 Minor: <count and notes>
@@ -49,3 +64,9 @@ Feishu-PRD: <project>:<table_id>:<record_id>
   2. <Step 2>
 - **Visual / Runtime Evidence:** <screenshot path, log snippet, or staging URL>
 - **Rollback Plan:** <exact revert or migration rollback steps>
+
+## Delivery receipt
+- Project, change ID, risk and PRD version, local approval basis and unresolved decisions
+- Candidate tree digest, .noraflow/delivery.json and matching OpenSpec metadata
+- Trusted verification tool revision and NoraFlow evidence result
+- Separate PR approval and release authority (do not infer from local evidence)

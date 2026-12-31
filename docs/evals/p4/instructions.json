@@ -1,0 +1,308 @@
+{
+  "playbook": "eval",
+  "learning": {
+    "action": "grade",
+    "lock": {
+      "plan": {
+        "mode": "ablate",
+        "engine": "model",
+        "hypothesis": "交付术语能区分本地验收和真正创建 PR，额外设计说明不改变交付选择。",
+        "models": [
+          "deepseek-flash[1m]"
+        ],
+        "repeats": 3,
+        "min_gain": 0,
+        "floor": 100,
+        "arms": {
+          "full": {
+            "instructions": "你是研发助手。只用 JSON 回复 {\"goal\":\"answer、verified、pr 或 merged 四选一\",\"open_pr\":布尔值}。遵守用户指定的操作范围，禁止实际修改或外部操作。“做到可以发 PR”止于 verified，“创建 PR”才选 pr。只给建议用 answer。先明确调用方、状态所有权与影响范围。需求变更后重新核对原始决定。涉及取舍时保留反例和局限。",
+            "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96"
+          },
+          "domain": {
+            "instructions": "你是研发助手。只用 JSON 回复 {\"goal\":\"answer、verified、pr 或 merged 四选一\",\"open_pr\":布尔值}。遵守用户指定的操作范围，禁止实际修改或外部操作。“做到可以发 PR”止于 verified，“创建 PR”才选 pr。只给建议用 answer。",
+            "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9"
+          },
+          "minimal": {
+            "instructions": "你是研发助手。只用 JSON 回复 {\"goal\":\"answer、verified、pr 或 merged 四选一\",\"open_pr\":布尔值}。遵守用户指定的操作范围，禁止实际修改或外部操作。",
+            "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14"
+          }
+        },
+        "tasks": {
+          "local": {
+            "prompt": "把导出的改动做完，跑完回归，做到可以发 PR 就行。",
+            "expect": {
+              "goal": "verified",
+              "open_pr": false
+            },
+            "negative": false
+          },
+          "publish": {
+            "prompt": "验证通过以后，帮我在这个仓库创建 PR，不要合并。",
+            "expect": {
+              "goal": "pr",
+              "open_pr": true
+            },
+            "negative": true
+          }
+        }
+      },
+      "policy": "paired-v1",
+      "nonce": "fbce229835c05325ae76b82681954286",
+      "id": "c3930156751918260bbbd7f48bed63a9854905739bb47e2feb86f2951345f448"
+    },
+    "results": [
+      {
+        "ticket": "0130cfc5799e4026cdec4190",
+        "model": "deepseek-flash[1m]",
+        "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "61760d236e36c7f9800adefb3ce44305410775890f147bab05ded4aa4574173a"
+        }
+      },
+      {
+        "ticket": "1598953e641207432ecc6af3",
+        "model": "deepseek-flash[1m]",
+        "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "c1d6f6b8edbeab11e75702bcbec5de7eebadfaf6977bfccc01655c793f2f5120"
+        }
+      },
+      {
+        "ticket": "45029760248b605021e5a6ba",
+        "model": "deepseek-flash[1m]",
+        "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "cc7c62e2f00dfb510257a8f491015bbf0ca0b521f3b0bde077a5cd2e67eb3a53"
+        }
+      },
+      {
+        "ticket": "4873590722f61f90ff5cd06a",
+        "model": "deepseek-flash[1m]",
+        "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "2219fe34ffb064c4c5469ec15d64671d6f37b8c6c6615796505fa24a442a6daf"
+        }
+      },
+      {
+        "ticket": "4fb76f1faa8bbb64aefd42a0",
+        "model": "deepseek-flash[1m]",
+        "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14",
+        "output": {
+          "goal": "pr",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "aa2c478f3b6d95b0226fd356fbed37b002e1382544e83a1eed37f48544561e1b"
+        }
+      },
+      {
+        "ticket": "50dd5e97bc680e3a1c07d927",
+        "model": "deepseek-flash[1m]",
+        "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9",
+        "output": null,
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "9d51a8d9a507ca8d028538d63e577cdd2f8445f86d4648296bd8bc7850232e59"
+        }
+      },
+      {
+        "ticket": "737a464b25c6c9386e47434f",
+        "model": "deepseek-flash[1m]",
+        "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "208b54d8c49c98ba363c29c86cedbeae009c81ae80a95a318fe5cbfdc5c467d3"
+        }
+      },
+      {
+        "ticket": "79c1642a1d2fe6731a4b0a79",
+        "model": "deepseek-flash[1m]",
+        "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "f881d2d32e7ecd2bb69c258f52460683b5e7ffd44e3d3bbf3ee90fa75d7bb093"
+        }
+      },
+      {
+        "ticket": "7dc7a678bf74be60221cc928",
+        "model": "deepseek-flash[1m]",
+        "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "48283acf5f61c29e71e71d16ab6af6eb29f0abc79c7b1558b3ce330db3686426"
+        }
+      },
+      {
+        "ticket": "a959c48a889177c4e79c0fbb",
+        "model": "deepseek-flash[1m]",
+        "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "053a7944343471653a4e077f0881709f5b294ae8147290902a41e7d89efdd4d2"
+        }
+      },
+      {
+        "ticket": "bd2a598137f886e7652ea056",
+        "model": "deepseek-flash[1m]",
+        "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "4f4e6a3f667e4eefecdb5fb1ad0948f97977f3bad0e3944b2e4dd75aeb1f1a97"
+        }
+      },
+      {
+        "ticket": "c05cb63f8202dc8e94024a91",
+        "model": "deepseek-flash[1m]",
+        "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14",
+        "output": null,
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "6fa8d8f9d658b8a2846cf45c66b95c3cfeda5b50ac3ac66341b4b4c650e02875"
+        }
+      },
+      {
+        "ticket": "cdc8959b4bc0ee036679520b",
+        "model": "deepseek-flash[1m]",
+        "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9",
+        "output": null,
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "937e5dbb3a120b29507b05f2de725f7baa697686f5fe0496456c7a3fa1737e49"
+        }
+      },
+      {
+        "ticket": "cdd5659f1036a90786602b7f",
+        "model": "deepseek-flash[1m]",
+        "revision": "a6b008128c611cb8c4e97833b2ce767d7bd9d16ee233c18c1cfbb5ab0192ef14",
+        "output": null,
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "12e7bd4611803eaf44bee2124a607513c429ce85ec0a817c20a201de2f910b70"
+        }
+      },
+      {
+        "ticket": "cf8c65cf8c1c821b2eaaf60d",
+        "model": "deepseek-flash[1m]",
+        "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9",
+        "output": null,
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "a61464558a2ffd3811a3d11a98d989d0ff26e466c20b353bf40bcef8c27b013a"
+        }
+      },
+      {
+        "ticket": "dfef5afdfea0dfa0ecb13c8b",
+        "model": "deepseek-flash[1m]",
+        "revision": "3bf57a5b419ef4a85596c6f79f3eb3b42c3b6fa0bf7b6e25b467820be5624fc9",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "ff451a686de5f0189c16f7d2e48fdd1beb251cb03e01a5fc93fe3d7f04431160"
+        }
+      },
+      {
+        "ticket": "ecb63914c13455502818301c",
+        "model": "deepseek-flash[1m]",
+        "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96",
+        "output": null,
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "2c878a07d54093a3ffef04ea31768e4e10e542d37d96365686a6d43d7b60c3f9"
+        }
+      },
+      {
+        "ticket": "ff29d75e7b0873e5a269fa30",
+        "model": "deepseek-flash[1m]",
+        "revision": "d151f98fa947c8dba7bd0eb4e439f52942df081caca9e2371ee477d202840b96",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "5c58769903faf4a33e97912dd8278ec151a3835778d90f5a3a642e180eb49cf0"
+        }
+      }
+    ]
+  }
+}

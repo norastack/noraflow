@@ -20,13 +20,14 @@
 
 ## Engineering Workflow (`noraflow`)
 - **Business Specs (Source of Truth):** `openspec/specs/` and active changes under `openspec/changes/` (managed via `openspec` CLI).
+- **Go Code Map:** With Invar configured, read the current Git diff and query the saved map via `invar_code_map` or `invar codemap <symbol>` before adding APIs. Check source and tests; record reuse or the gap. During authorized initialization and completion, automatically process pending invar_code_semantics in this session following `skills/noraflow/references/code-map.md` in the NoraFlow installation. Never call a separate model or update during CI.
 - **Architecture Governance:** Auto-detected via `.invar/` (see the managed `<!-- BEGIN invar -->` section below when enabled).
 - **Git Discipline:** Never commit or push directly to `main` / `develop`. Always work in a feature/fix branch or Git Worktree and deliver via PR with a fresh PR Evidence Pack (`noraflow-verify`).
 - **Acceptance first.** Follow the shared noraflow entry gate on direct calls and resume. Read facts, explain terminology, ask one decision at a time. Only separately authorized isolated demos may precede acceptance. Exact behavior-preserving mechanical edits can simplify.
 - **Order.** Confirm numbered behavior, save or cite its matching PRD, research production gaps, then design. Respect PRD-only and plan-only limits. Match the current project, task, revision and approvals before implementation. Reconfirm changed commitments.
 - **Proof:** Match each ID to fresh positive and negative evidence. Track independent recurrences, improve the shared mechanism on the second occurrence or first severe incident.
 - **Verification:** Index only before commit. Where configured, trusted PR checks share 300 seconds. Main runs full verification per SHA. Confirm release eligibility separately.
-- **Additional Risk Gates:** `L1 Fast` (1 gate) | `L2 Standard` (2 gates) | `L3 High-Risk` (4 gates).
+- **Execution.** Use noraflow in guided mode by default. Explicit --hybrid adds one read-only reviewer. Explicit --auto permits adaptive delegation. Both are scoped to one task. L2 requires a matching human decision or a strictly validated design within explicit ordinary engineering delegation. Keep L3 approvals and external permissions separate.
 
 ## Non-Inferable Gotchas
 - <Add only repository-specific traps an agent cannot infer by reading the code>

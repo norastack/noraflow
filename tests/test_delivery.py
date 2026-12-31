@@ -185,3 +185,53 @@ class Delivery(unittest.TestCase):
             state = dict(sha="A", result="success", run=1, attempt=1)
             self.assertFalse(eligible(state, record, file))
             self.assertFalse(eligible(state, dict(record, policy="B", status="pass"), file))
+
+
+class DeliveryEvidence(unittest.TestCase):
+    def setUp(self):
+        import runpy
+        self.home=Path(__file__).resolve().parents[1]
+        self.validator=runpy.run_path(str(self.home/'scripts/verify-delivery.py'))['validate']
+        self.workflow=runpy.run_path(str(self.home/'scripts/install-delivery.py'))['workflow']
+
+    @staticmethod
+    def receipt():
+        ident=dict(project='repo',change_id='change',version='v1',scope='work',ids=['A'],criteria={'A':'checked'})
+        row=dict(id='A',kind='static',origin='production',version='v1',revision='tree',
+                 environment='test',input='case',expected='ok',actual='ok',command='check',proof='record',status='pass')
+        return dict(schema=1,project='repo',change_id='change',risk_level='L2',impacts=[],draft=ident,
+                    acceptance=dict(**ident,confirmed_by='fixture',authorization='implement'),
+                    research=[dict(**ident,kind='local',depth='R0',revision='base',tests='checks',limits='test only',evidence='code')],
+                    prd=dict(**ident,ref='requirement'),approval_project='repo',approval_change_id='change',
+                    approval_version='v1',design_approval='fixture',spec_approved=True,
+                    verification=dict(version='v1',revision='tree',required={'A':'static'},critical=[],rows=[row]))
+
+    def test_delivery_matrix(self):
+        r=self.receipt()
+        self.assertEqual(self.validator(r,'repo','tree'),'change')
+        for k,v in [('approval_version','wrong'),('project','wrong'),('spec_approved',False),
+                    ('approval_change_id','other'),('prd',{}),('research',[]),('risk_level','L3')]:
+            with self.subTest(field=k), self.assertRaises(ValueError):
+                self.validator(dict(r,**{k:v}),'repo','tree')
+        with self.assertRaises(ValueError):
+            self.validator(r,'repo','other')
+        with self.assertRaises(ValueError):
+            self.validator(r,'repo','tree',True)
+        l3=dict(r,risk_level='L3',scope_approval='fixture',scope_approval_project='repo',
+                scope_approval_version='v1',scope_approval_change_id='change',rollback_approval='fixture')
+        self.assertEqual(self.validator(l3,'repo','tree',True),'change')
+        r['verification']['rows'][0]['status']='not-run'
+        with self.assertRaises(ValueError):
+            self.validator(r,'repo','tree')
+
+    def test_delivery_workflow(self):
+        import yaml
+        for go in (True,False):
+            doc=yaml.load(self.workflow(go),Loader=yaml.BaseLoader)
+            self.assertEqual(set(doc['on']),{'push','pull_request'})
+            self.assertEqual(doc['permissions'],{'contents':'read'})
+            steps=doc['jobs']['evidence']['steps']
+            self.assertEqual(steps[-2 if not go else -3]['with']['path'],'candidate')
+            self.assertEqual('--go-map' in steps[-1]['run'],go)
+            self.assertNotIn('pull_request_target',doc['on'])
+            self.assertTrue(all(step['with']['persist-credentials']=='false' for step in steps if 'checkout@' in step.get('uses','')))

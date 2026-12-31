@@ -10,16 +10,16 @@ description: >-
 
 # noraflow-start — Intent Clarification & OpenSpec Proposal
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
+先按[执行协议](../noraflow/references/execution.md)运行 `workflow.py`。先澄清可观察行为，获准后才建立 OpenSpec 提案。
 
-Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal before any design or code is written.
+For Go projects with Invar, follow the [worktree Code Map](../noraflow/references/code-map.md). Locate existing entry points and consumers before scoping the change. Bind scope to a registered entry ID and verify its source location. After authorized initialization, finish all pending invar_code_semantics batches in this session.
 
 ## Iron Rules
 
 1. **NEVER write production code in this skill.**
 2. Use observable behavior or agreed measurements. Never invent missing targets.
 3. Keep scope, explicit non-goals, authorization and the approval version together.
-4. L3 needs separate scope approval before design. L2 needs combined spec and task sign-off before coding.
+4. L3 needs separate scope approval before design. For L2 include ordinary technical delegation in the acceptance discussion. Without a grant obtain spec and task approval.
 
 ## Step 1: Discover Existing Context (read-only)
 
@@ -42,6 +42,8 @@ Turn a rough requirement into an unambiguous, bounded OpenSpec change proposal b
 ---
 
 ## Step 2: IT, CQ and explicit acceptance
+
+For [Go changes](../noraflow/references/go-development.md), identify the caller, a successful outcome, a failure the caller can observe, and the existing behavior to preserve. Resolve material ambiguities before choosing a framework or package.
 
 Use [plain-language explanations and isolated demos](../noraflow/references/dialogue.md) as needed. Preserve earlier answers and rejections across follow-ups. Ask one decision-changing question at a time by default. Present the complete versioned acceptance draft. Reuse a matching explicit decision or wait for one. Save or cite the [matching PRD](../../templates/prd.md.tmpl) within current authority. For PRD-only, deliver and stop. Otherwise run [T0.5](../noraflow/references/research.md). Return to alignment if its conclusions change acceptance.
 
@@ -75,4 +77,4 @@ Follow [proposal-guide.md](./references/proposal-guide.md) to write:
 ## Step 5: Gate Decision & Hand Off
 
 - **L3 High-Risk (Gate 1 — Hard Stop):** Present a concise summary of `proposal.md` (Goal, Capabilities, Non-Goals, Legacy Impact, Open Questions = 0) and obtain **scope approval** if a matching decision does not already exist. Do NOT start `noraflow-spec` until approved.
-- **L2 Standard:** Confirm `proposal.md` and `meta.yaml` are written, summarize the agreed scope in 3–5 bullets, and proceed to **`noraflow-spec`** (where Gate 1 + Gate 2 are approved together before coding).
+- **L2 Standard:** Confirm `proposal.md` and `meta.yaml` are written, summarize the agreed scope in 3–5 bullets, and proceed to **`noraflow-spec`** (strict validation and technical decision).

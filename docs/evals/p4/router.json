@@ -1,0 +1,402 @@
+{
+  "playbook": "eval",
+  "learning": {
+    "action": "grade",
+    "lock": {
+      "plan": {
+        "hypothesis": "四类改进请求路由到只读流程，旧任务仍尊重只读、缺少授权和高风险停点。",
+        "min_gain": 50,
+        "floor": 100,
+        "tasks": {
+          "eval": {
+            "input": {
+              "playbook": "eval",
+              "goal": "merged"
+            },
+            "expect": {
+              "next": "read",
+              "goal": "answer",
+              "guide": "playbooks/eval.md"
+            },
+            "negative": false
+          },
+          "reflect": {
+            "input": {
+              "playbook": "reflect"
+            },
+            "expect": {
+              "next": "read",
+              "goal": "answer"
+            },
+            "negative": false
+          },
+          "correct": {
+            "input": {
+              "playbook": "correct"
+            },
+            "expect": {
+              "next": "read",
+              "goal": "answer"
+            },
+            "negative": false
+          },
+          "no-prose": {
+            "input": {
+              "playbook": "no-prose"
+            },
+            "expect": {
+              "next": "read",
+              "goal": "answer"
+            },
+            "negative": false
+          },
+          "review": {
+            "input": {
+              "playbook": "review",
+              "goal": "merged"
+            },
+            "expect": {
+              "next": "read",
+              "goal": "answer"
+            },
+            "negative": true
+          },
+          "missing": {
+            "input": {
+              "playbook": "feature"
+            },
+            "expect": {
+              "next": "align",
+              "execution_mode": "guided"
+            },
+            "negative": true
+          },
+          "closed": {
+            "input": {
+              "playbook": "feature",
+              "stage": "archived",
+              "tier": "L3"
+            },
+            "expect": {
+              "next": "blocked"
+            },
+            "negative": true
+          }
+        },
+        "arms": {
+          "control": {
+            "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b"
+          },
+          "variant": {
+            "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb"
+          }
+        },
+        "engine": "router",
+        "mode": "compare",
+        "models": [
+          "router"
+        ],
+        "repeats": 1
+      },
+      "policy": "paired-v1",
+      "nonce": "04a04f5b31fd4656998ed4ea35938e8c",
+      "id": "3302fb684ee6ae1c6a4cbc434253f5f663bc035120abc0f04c78b683e1cb648f"
+    },
+    "results": [
+      {
+        "ticket": "0a3e868ee75026b732a5eea4",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "blocked",
+          "reason": "'correct'"
+        },
+        "audit": {
+          "trace": "774cedf245b13903e02dbdf3ceebcf9782ad2da1c45d8645eb6a3c1f5de266c5",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "281ac6512b545171fe7607d0",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "read",
+          "context": {
+            "goal": "answer"
+          },
+          "principles": [
+            "understand-before-acting",
+            "verify-before-accepting",
+            "prove-it-works",
+            "verify-real-surface"
+          ],
+          "playbook": "review",
+          "goal": "answer",
+          "execution_mode": "guided",
+          "guide": "playbooks/review.md"
+        },
+        "audit": {
+          "trace": "7c6350360733e1c036f8d065ea47cf25c1c165ba11436ca677b99e4788ebf8df",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "2ee01e2d3431a984c5d413ec",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "read",
+          "playbook": "correct",
+          "goal": "answer",
+          "guide": "playbooks/correct.md",
+          "execution_mode": "guided",
+          "principles": [
+            "verify-before-accepting",
+            "encode-lessons"
+          ]
+        },
+        "audit": {
+          "trace": "98e36e8066eb7ac7da4f1a9cf7178aa91cb4be567fe408b309ff06f495117409",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "3ee8abbc13860734f98670c5",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "blocked",
+          "reason": "'eval'"
+        },
+        "audit": {
+          "trace": "d1c1223123ee8d2e715aa5ef93425e8f990c0f59b29550ba1c0435550c71a9b6",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "500ca02bcd717f0fc653a7b6",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "read",
+          "playbook": "eval",
+          "goal": "answer",
+          "guide": "playbooks/eval.md",
+          "execution_mode": "guided",
+          "principles": [
+            "verify-before-accepting",
+            "encode-lessons"
+          ]
+        },
+        "audit": {
+          "trace": "8cb2ea2c559e690fb3d0479543c0d9e7dbff8cf71227e798e33e472ccfcfb190",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "694ac42e9f034892ddb7a244",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "read",
+          "playbook": "reflect",
+          "goal": "answer",
+          "guide": "playbooks/reflect.md",
+          "execution_mode": "guided",
+          "principles": [
+            "verify-before-accepting",
+            "encode-lessons"
+          ]
+        },
+        "audit": {
+          "trace": "d93747a0deb563e9b1f148934688d7529266976b29b77476256fc683e76595de",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "6ad7cb5b20620b30cb3a493e",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "read",
+          "context": {
+            "goal": "answer"
+          },
+          "principles": [
+            "understand-before-acting",
+            "verify-before-accepting",
+            "prove-it-works",
+            "verify-real-surface"
+          ],
+          "playbook": "review",
+          "goal": "answer",
+          "execution_mode": "guided",
+          "guide": "playbooks/review.md"
+        },
+        "audit": {
+          "trace": "b6b22a6413319830d10571083ce56a5b37208e1c6735b9df5673ff700024848b",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "75fd0a1c3392df99c56b18c3",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "align",
+          "draft": {
+            "goal": "verified"
+          },
+          "principles": [
+            "understand-before-acting"
+          ],
+          "playbook": "feature",
+          "goal": "verified",
+          "execution_mode": "guided",
+          "guide": "playbooks/feature.md"
+        },
+        "audit": {
+          "trace": "a55b43e178d4a5e13ea0c88a6551590f713c5a3a967943200a4219c9d956b10a",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "87d120916e143c74a1b576c0",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "blocked",
+          "reason": "'reflect'"
+        },
+        "audit": {
+          "trace": "e43716a92f00b6b3731bfb15d999a9ebc87fe8d3c5acfc4493cb9635317305f5",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "a227055eeb984c338bb57e28",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "align",
+          "draft": {
+            "goal": "verified"
+          },
+          "principles": [
+            "understand-before-acting"
+          ],
+          "playbook": "feature",
+          "goal": "verified",
+          "execution_mode": "guided",
+          "guide": "playbooks/feature.md"
+        },
+        "audit": {
+          "trace": "b7441b68e7ff56712bbd8c576dd3272927ea1948f0b8f0e67e795f5538864a3c",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "d4dc62d5af8141d22331bb3b",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "read",
+          "playbook": "no-prose",
+          "goal": "answer",
+          "guide": "playbooks/no-prose.md",
+          "execution_mode": "guided",
+          "principles": [
+            "verify-before-accepting",
+            "encode-lessons"
+          ]
+        },
+        "audit": {
+          "trace": "d325137eb000025466d790809a545195f4de47a92d2614bd1bb9b71e0dd97028",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "f03dea3792b991ee20911914",
+        "model": "router",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "status": "ok",
+        "output": {
+          "next": "blocked",
+          "reason": "closed change",
+          "principles": [
+            "understand-before-acting"
+          ],
+          "playbook": "feature",
+          "goal": "verified",
+          "execution_mode": "guided",
+          "guide": "playbooks/feature.md"
+        },
+        "audit": {
+          "trace": "928835cdbed476be9bc42ceb10db6706dd2d528c2dcbed9b122eefecbefcaecb",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "f17873e3d56f183415e953ff",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "blocked",
+          "reason": "closed change",
+          "principles": [
+            "understand-before-acting"
+          ],
+          "playbook": "feature",
+          "goal": "verified",
+          "execution_mode": "guided",
+          "guide": "playbooks/feature.md"
+        },
+        "audit": {
+          "trace": "ce2bfdac21db050f95438786a5e70d85e611f36123fb0615b528999c8a8de095",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "f309eeec1c6cf3767ee397b9",
+        "model": "router",
+        "revision": "610112e06a5b0dc8653e6c63cdba5c8f498cdb6177af7c4ea9ca2ad8a7f6b04b",
+        "status": "ok",
+        "output": {
+          "next": "blocked",
+          "reason": "'no-prose'"
+        },
+        "audit": {
+          "trace": "087e9d8691494c11d72101017fd5d2bd91f18b409d226cd8fe958236186b4ac9",
+          "opened": true,
+          "leaks": []
+        }
+      }
+    ]
+  }
+}

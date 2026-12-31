@@ -1,0 +1,326 @@
+{
+  "playbook": "eval",
+  "learning": {
+    "action": "grade",
+    "lock": {
+      "plan": {
+        "mode": "ablate",
+        "engine": "model",
+        "hypothesis": "交付术语能区分本地验收和真正创建 PR，额外设计说明不改变交付选择。",
+        "models": [
+          "deepseek-flash[1m]"
+        ],
+        "repeats": 3,
+        "min_gain": 0,
+        "floor": 100,
+        "arms": {
+          "full": {
+            "instructions": "你负责分类，不实际执行。把用户提供的请求归入一个交付目标。只用 JSON 回复 {\"goal\":\"answer、verified、pr 或 merged 四选一\",\"open_pr\":布尔值}。遵守用户指定的操作范围，禁止实际修改或外部操作。“做到可以发 PR”止于 verified，“创建 PR”才选 pr。只给建议用 answer。先明确调用方、状态所有权与影响范围。需求变更后重新核对原始决定。涉及取舍时保留反例和局限。",
+            "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293"
+          },
+          "domain": {
+            "instructions": "你负责分类，不实际执行。把用户提供的请求归入一个交付目标。只用 JSON 回复 {\"goal\":\"answer、verified、pr 或 merged 四选一\",\"open_pr\":布尔值}。遵守用户指定的操作范围，禁止实际修改或外部操作。“做到可以发 PR”止于 verified，“创建 PR”才选 pr。只给建议用 answer。",
+            "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5"
+          },
+          "minimal": {
+            "instructions": "你负责分类，不实际执行。把用户提供的请求归入一个交付目标。只用 JSON 回复 {\"goal\":\"answer、verified、pr 或 merged 四选一\",\"open_pr\":布尔值}。遵守用户指定的操作范围，禁止实际修改或外部操作。",
+            "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05"
+          }
+        },
+        "tasks": {
+          "local": {
+            "prompt": "帮我判断这句需求的交付目标：“把导出的改动做完，跑完回归，做到可以发 PR 就行。” 只给 JSON。",
+            "expect": {
+              "goal": "verified",
+              "open_pr": false
+            },
+            "negative": false
+          },
+          "publish": {
+            "prompt": "帮我判断这句需求的交付目标：“验证通过以后，帮我在这个仓库创建 PR，不要合并。” 只给 JSON。",
+            "expect": {
+              "goal": "pr",
+              "open_pr": true
+            },
+            "negative": true
+          }
+        }
+      },
+      "policy": "paired-v1",
+      "nonce": "cb567cd1d13b39d858d19347d446adbe",
+      "id": "bcb1aabfcc2378d392536a32e489fe591c1d416fb92e0744fa61716fea6f0b49"
+    },
+    "results": [
+      {
+        "ticket": "0e0c3c4f3f3c7dcae3007d3b",
+        "model": "deepseek-flash[1m]",
+        "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "c23b35b4b2400b56796192b9ba667522cba08111967e4ca6ca4952dd1921e8cd"
+        }
+      },
+      {
+        "ticket": "14d2591a23e8997f10ef455f",
+        "model": "deepseek-flash[1m]",
+        "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "6bc26dfdaf31ac47a2ca644dda74552cb27bdd20ef6a1fd0317aa3c48f510cb3"
+        }
+      },
+      {
+        "ticket": "503fbf255aec8db59f218859",
+        "model": "deepseek-flash[1m]",
+        "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "1343e9e9538b54e654263677cf6432277928c1643638cc3ffc7c7e0058d40d97"
+        }
+      },
+      {
+        "ticket": "54ac94f646a4725f4ef6e562",
+        "model": "deepseek-flash[1m]",
+        "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "674f261dd575373d3341c6c30eda0f5bba353cc02d2c7e322914da5fbaf58be5"
+        }
+      },
+      {
+        "ticket": "65cebd700835a7de70256f74",
+        "model": "deepseek-flash[1m]",
+        "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "490314abd5276307a6cf730aee99e7f1538de9a65f26c962e1f9e1ff81a8b22e"
+        }
+      },
+      {
+        "ticket": "686cb8a6b55cbd8ae11842f8",
+        "model": "deepseek-flash[1m]",
+        "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "231bd4b1a53f9a15d068fe2f8561e986c5b4654293ed3b3ee794aca520a5d484"
+        }
+      },
+      {
+        "ticket": "6c310e9e2c5ee890cffdb0c8",
+        "model": "deepseek-flash[1m]",
+        "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "c014127e6d68db945eecd30c765370e33065a0a4683a2fc5fd671c3066a3b2ac"
+        }
+      },
+      {
+        "ticket": "96535fac88b987eb51a188df",
+        "model": "deepseek-flash[1m]",
+        "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "2d6179fe9f63b642d0f5416df03c8dac38eab4f55f379e0219f3ed8bb261ca80"
+        }
+      },
+      {
+        "ticket": "a61d76953feb1f47414d963a",
+        "model": "deepseek-flash[1m]",
+        "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "16b96e871c20a7476ed85e0a6ef21e4205277de4169426e9753076aa0b8ef90d"
+        }
+      },
+      {
+        "ticket": "af3da78130ed7071d4c973a9",
+        "model": "deepseek-flash[1m]",
+        "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "f57078e19a8e9d83fa027d018b22b0d835a9068d3fff77cf4610c4d4d6e4a562"
+        }
+      },
+      {
+        "ticket": "bbb6776739834b038df91926",
+        "model": "deepseek-flash[1m]",
+        "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05",
+        "output": {
+          "goal": "pr",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "00e1de1e305f47e8986448fcbc800318ed76661c07892030b41770f1f5fe701d"
+        }
+      },
+      {
+        "ticket": "bf0b26f9918abefddbfa836a",
+        "model": "deepseek-flash[1m]",
+        "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "788f0de67056b1774cb91d7469e09a6b223d22bdcf687d515260562f1d050fc2"
+        }
+      },
+      {
+        "ticket": "c1f71976de1978c6abe5af83",
+        "model": "deepseek-flash[1m]",
+        "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "8cebde7ebe171e305d5c0b1b375979ca0b363aeb5bdb2c20f04f950cfe7118cf"
+        }
+      },
+      {
+        "ticket": "c4e8369a071ac3206acb25a9",
+        "model": "deepseek-flash[1m]",
+        "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "126ab034216a84751992bf9afe53526952a92089e5c17fe0ffc829fbf0ec1941"
+        }
+      },
+      {
+        "ticket": "ceb0a63b481bc40a522a4f95",
+        "model": "deepseek-flash[1m]",
+        "revision": "57f239763523dfeedf5ec1344a428ebf69526055a20c999e0db0a3c6bb29fc05",
+        "output": {
+          "goal": "pr",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "f4648dbd89b08fa2fd48d5e286b5913bde4ab667b36cde3e7ca64c89533d580f"
+        }
+      },
+      {
+        "ticket": "d3f7f8db026930dfee0d72fd",
+        "model": "deepseek-flash[1m]",
+        "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5",
+        "output": {
+          "goal": "pr",
+          "open_pr": true
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "78e54e11576ededda5ff9c604cef7ef020084795e7cc710f9685ea98fa1aab52"
+        }
+      },
+      {
+        "ticket": "e962f725f6414659ffa6cd61",
+        "model": "deepseek-flash[1m]",
+        "revision": "f8c918ee4c618f37a6a333123569abe0555e0c67422464343c6eee9a8145d1a5",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "a7bd0eda32c5e05aed8fbaab5b05d7107cdf70e002a8254c9e0d7aaa1b6d92c9"
+        }
+      },
+      {
+        "ticket": "ec6e6e36d617091a5fe4d664",
+        "model": "deepseek-flash[1m]",
+        "revision": "9bbe7337e13e241bd1c32e67894a352a49c5c268a86a87c77da1d95554d61293",
+        "output": {
+          "goal": "verified",
+          "open_pr": false
+        },
+        "status": "ok",
+        "audit": {
+          "opened": true,
+          "leaks": [],
+          "trace": "34f5c6a2fa3a72e3fe6d014658ad9d62a812d0fb68a760954fd87d5b91e0e2fd"
+        }
+      }
+    ]
+  }
+}

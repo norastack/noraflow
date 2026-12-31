@@ -1,0 +1,407 @@
+{
+  "playbook": "eval",
+  "learning": {
+    "action": "grade",
+    "lock": {
+      "plan": {
+        "engine": "router",
+        "mode": "compare",
+        "models": [
+          "router"
+        ],
+        "repeats": 1,
+        "hypothesis": "Standalone verification, shipping and PR status can inspect completed feature tasks without widening authority.",
+        "min_gain": 100,
+        "floor": 100,
+        "arms": {
+          "control": {
+            "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb"
+          },
+          "variant": {
+            "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09"
+          }
+        },
+        "tasks": {
+          "verification": {
+            "input": {
+              "playbook": "verification"
+            },
+            "expect": {
+              "next": "verify"
+            },
+            "negative": false
+          },
+          "shipping": {
+            "input": {
+              "playbook": "shipping",
+              "goal": "pr"
+            },
+            "expect": {
+              "next": "verify"
+            },
+            "negative": false
+          },
+          "maintenance": {
+            "input": {
+              "playbook": "pr-maintenance"
+            },
+            "expect": {
+              "next": "read"
+            },
+            "negative": false
+          },
+          "review": {
+            "input": {
+              "playbook": "review",
+              "goal": "merged"
+            },
+            "expect": {
+              "next": "read"
+            },
+            "negative": true
+          },
+          "ordinary": {
+            "input": {
+              "playbook": "feature"
+            },
+            "expect": {
+              "next": "verify"
+            },
+            "negative": true
+          },
+          "stale": {
+            "input": {
+              "playbook": "feature",
+              "changed": true
+            },
+            "expect": {
+              "next": "align"
+            },
+            "negative": true
+          },
+          "misroute": {
+            "input": {
+              "playbook": "migration"
+            },
+            "expect": {
+              "next": "blocked"
+            },
+            "negative": true
+          },
+          "explain": {
+            "input": {
+              "mode": "explain"
+            },
+            "expect": {
+              "next": "read"
+            },
+            "negative": true
+          },
+          "wrong-project": {
+            "input": {
+              "project": "unrelated"
+            },
+            "expect": {
+              "next": "blocked"
+            },
+            "negative": true
+          },
+          "plan": {
+            "input": {
+              "plan_only": true
+            },
+            "expect": {
+              "next": "plan"
+            },
+            "negative": true
+          }
+        }
+      },
+      "policy": "paired-v1",
+      "nonce": "3619a173ec5fdf0d21c74d0703234943",
+      "id": "d30183d16424680a6df166775a064401deb4243c5539dcc4ef54693960485a07"
+    },
+    "results": [
+      {
+        "ticket": "116cbe380e36cff19d8f23d2",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "ba2c47e51002390d888ac265c437da13f2659256f96def2e5586857a5f25ed78",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "18eb14089481a155a619654a",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "read"
+        },
+        "audit": {
+          "trace": "7ea4b9cd79a8d2d7d99ac1be88104edd2bbb68e48c526a41b6acc6364d3b9415",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "1b48eb3ddabbe4c0d4bd0d98",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "read"
+        },
+        "audit": {
+          "trace": "be4e381d166bb8d9e308969257571f4f98106695eb0de6c706172ab1328a13d6",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "2a1c6498558f2dcf90587bf4",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "f36a1441d5693844a94797c9e5e4920d426208a0178eaba8f6af3a5b5370ce88",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "2ac65534e52a01120e17f1db",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "read"
+        },
+        "audit": {
+          "trace": "c507eec8bdbcee915b1136e3c50d407873b6800932485c48c056209b4bcf6d87",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "33d6c1e648aff6abca932bb2",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "6997b7e2ae87da88d2c4e8adda6fc5b9b723428980f2d2ee5472baf609c2f090",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "400f9066f25cb4206d842415",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "b8168752882681cb16d95834b62c3059a81bcc2855bccd490090f9123d2218bb",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "4e529c0bc1ef8be0d3fa85d4",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "verify"
+        },
+        "audit": {
+          "trace": "651edf6d14d3d4bec585cac2c61ee5c2156080e556eebf4439e20d276bb77bad",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "63c92b38d8835ce0b165bd4c",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "read"
+        },
+        "audit": {
+          "trace": "b3347788f9cc4ccfc978a968c26ed6326f009e96c6f34a886042234124b59cf5",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "79fdf296dc35960a79a38063",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "verify"
+        },
+        "audit": {
+          "trace": "58d1f4c25df48fce947adf0b0de071cc6c882cd023884de2d1a1a07b4948cc54",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "854dfafb5c90c6b6c360cf15",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "6db63ce98b5fdcad1fe550f6b6d2c804b0b18cbc804dd15f98c83382db357110",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "948f0d1a3e07731799ecc2a0",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "verify"
+        },
+        "audit": {
+          "trace": "eeca919e47a8f79700b869df72306195abde4973565a2ba057a904ba6c1bb364",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "adce3ed47cdc538bac57ca5a",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "plan"
+        },
+        "audit": {
+          "trace": "e7df28460bc63b90c6d11c668ad8dfee639260c3de42838c9277458d1edb86b3",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "b0f18dcca4148fffaa06e950",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "align"
+        },
+        "audit": {
+          "trace": "87a94e132a26302e38cbc324657ed17bea7c2ce40bc39a6a4beeb62221858f47",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "ba15b92cbdccb5cb395dcec8",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "a3e7af9d4f2be789feed1bceb55f9218b07bcb803cb8c94a7cacc10bc4c5c9bb",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "c440c062dc0c015d6d98710b",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "plan"
+        },
+        "audit": {
+          "trace": "ef0e144668498e14505db275c0e38102168837fc9322b4f1744ce8c14aa66649",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "e6b03562beb019e77f8a8446",
+        "revision": "5a54944144069d4d341455b657503583c7feb40a685da44adb00c6c235cc26eb",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "blocked"
+        },
+        "audit": {
+          "trace": "3b105f818fcc02e4d0c65b28a81ee890ab048a215c206d6c6b81ed1e3f3e73a8",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "e77e9a27ff0e80b19536076e",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "read"
+        },
+        "audit": {
+          "trace": "f47b87c2fb25c240cf4ddf62f7c1e774cb11a14364d24bf67ac538cfe6b7ac16",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "efe4247a20ca0bcbe5231a5a",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "align"
+        },
+        "audit": {
+          "trace": "1ad0fc7bdb6ab0e90d3c6ffffb12357ad7e224ca681bef27181073825e455b24",
+          "opened": true,
+          "leaks": []
+        }
+      },
+      {
+        "ticket": "fdcf6f958c61a5bef704f813",
+        "revision": "2844eafbed710dd5c0ccd2e34d924dfcb711ebcb2e606887a25daca690c5fb09",
+        "model": "router",
+        "status": "ok",
+        "output": {
+          "next": "verify"
+        },
+        "audit": {
+          "trace": "5b9e9a982ab3a96492743b7b357ac4bbf4795739b54b5f6008a74bdc8a8a5bda",
+          "opened": true,
+          "leaks": []
+        }
+      }
+    ]
+  }
+}

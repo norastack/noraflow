@@ -10,6 +10,9 @@ echo "=== noraflow Environment & Conflict Doctor ==="
 echo "Source Repo: ${REPO_ROOT}"
 echo ""
 
+echo "--- NoraFlow local metrics ---"
+python3 -I -B "${REPO_ROOT}/skills/noraflow/metrics.py" status || echo "Metrics status unavailable"
+echo ""
 echo "--- 1. Core CLI Toolchain ---"
 check_cli() {
   local name="$1"
