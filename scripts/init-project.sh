@@ -147,8 +147,13 @@ if [[ "${WITH_INVAR}" == true ]]; then
     echo "Error: --with-invar requested, but 'invar' CLI not found on PATH." >&2
     exit 1
   fi
-  if [[ -d "${TARGET_ABS}/.invar" ]]; then
-    echo "  [SKIP] .invar/ already exists"
+  if [[ -f "${TARGET_ABS}/.invar/config.yaml" ]]; then
+    if [[ -f "${TARGET_ABS}/.invar/codemap/index.json" ]]; then
+      echo "  [SKIP] Keeping the existing Git Code Map and Invar contracts"
+    else
+      echo "  [STEP] Creating the initial Git Code Map without replacing Invar contracts..."
+      run_cmd invar codemap update
+    fi
   else
     echo "  [STEP] Initializing .invar/ (preset=${INVAR_PRESET})..."
     run_cmd invar init --preset "${INVAR_PRESET}"
@@ -192,4 +197,12 @@ if [[ "${WITH_INVAR}" == true ]]; then
   fi
 fi
 
+if [[ "$WITH_INVAR" == true && "$DRY_RUN" != true && -f "$TARGET_ABS/.invar/codemap/index.json" ]]; then
+  if grep -q '"semantics":' "$TARGET_ABS/.invar/codemap/index.json"; then
+    echo "  [STEP] Checking the current session's business analysis queue..."
+    run_cmd "$REPO_ROOT/scripts/finish-code-map.sh" --resume
+  else
+    echo "  [INFO] Existing pre-semantics map preserved. Upgrade at authorized completion."
+  fi
+fi
 echo "=== Done ==="

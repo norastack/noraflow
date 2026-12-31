@@ -11,6 +11,22 @@
 
 提交前读取 Git index 原始内容，不写工作树，记录秒数。需要 Python 3，YAML 与 Skill 检查需要可被 `python3 -I` 导入的 PyYAML，Go 需 gofmt，受治项目需 PATH 中的 invar。5 秒为体验目标。初始化脚本保留已有钩子，手动串联时只选一个暂存检查入口。
 
+## 已接入 Code Map 的 Go 项目
+
+将下面的只读检查用于交付前的候选版本和干净检出。路径指向已安装或已核实的 NoraFlow 检出。项目需自行接入 CI 作业，安装全局技能不会自动修改仓库的远端工作流。
+
+```bash
+# 在目标 Go 模块根运行
+invar codemap check
+invar codemap semantics check
+# 交付时可直接使用这一条，包含上面两项、入口导出和 Git 跟踪检查
+"$NORAFLOW_ROOT/scripts/finish-code-map.sh" --check
+```
+
+- 地图漂移时回到 Verify，检查当前修订、必要测试和 T3。若仅有业务说明待补，在已授权的当前模型会话中按[语义交接](../skills/noraflow/references/code-map.md)恢复。CI 本身不调用模型、不运行 update 或 apply、不修改 Git。
+- 就绪目标按独立入口处理函数计数。0/0 表示尚无目标。记录注册条数、就绪数、总数与待办数，不能把有待办的快照当作验证成功。模型的置信度不能代替领域测试。
+- 获准暂存后核对 `.invar/codemap/`、`docs/codemap/index.html`、已生成的 `semantics.json` 与项目适用配置。带源码的个人导出不自动交付。主干失败按下方恢复流程走受审修复或回退。
+
 ## PR 和合并
 
 单个必需作业在开始 checkout 前记录时间，环境准备、差异分析、子命令、结果和上传共享 5 分钟。子命令用剩余时间，超时清理进程组。执行器硬停可能来不及上传，按缺失失败处理。排队时间见 Actions 的创建与开始时间。只有同一 PR 的更新会取消旧运行。只监听 main push 和指向 main 的 PR，主分支运行互不取消。
@@ -36,3 +52,7 @@ python3 -B .github/ci/policy.py "$SHA" "$ARTIFACT"
 ## 回退
 
 若选测漏项或误放行，先暂停相关合并与交付，保留报告及反例。用修复 PR 回到最近已验证的策略及对应必需检查，核对新 main 的全量结果。钩子可恢复到各仓启用前的版本。保留当前需求、已批准的规格与证据。切勿为了恢复而直接修改全局工具或线上环境。
+
+## 机器校验
+
+已接入项目按[交付检查](DELIVERY.md)把验收、审批、任务、证据和候选索引关联到同一个版本。PR 和 main 的 NoraFlow evidence 作业使用同一只读入口。基线规则、可信程序和远端授权须分阶段部署。

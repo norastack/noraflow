@@ -1,0 +1,14 @@
+{
+  "hypothesis": "四类改进请求路由到只读流程，旧任务仍尊重只读、缺少授权和高风险停点。",
+  "min_gain": 50,
+  "floor": 100,
+  "tasks": {
+    "eval": {"input":{"playbook":"eval","goal":"merged"},"expect":{"next":"read","goal":"answer","guide":"playbooks/eval.md"},"negative":false},
+    "reflect": {"input":{"playbook":"reflect"},"expect":{"next":"read","goal":"answer"},"negative":false},
+    "correct": {"input":{"playbook":"correct"},"expect":{"next":"read","goal":"answer"},"negative":false},
+    "no-prose": {"input":{"playbook":"no-prose"},"expect":{"next":"read","goal":"answer"},"negative":false},
+    "review": {"input":{"playbook":"review","goal":"merged"},"expect":{"next":"read","goal":"answer"},"negative":true},
+    "missing": {"input":{"playbook":"feature"},"expect":{"next":"align","execution_mode":"guided"},"negative":true},
+    "closed": {"input":{"playbook":"feature","stage":"archived","tier":"L3"},"expect":{"next":"blocked"},"negative":true}
+  }
+}

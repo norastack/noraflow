@@ -9,7 +9,9 @@ SCRIPTS_SRC="${REPO_ROOT}/scripts"
 
 ANTIGRAVITY_DIR="${HOME}/.gemini/config/skills"
 ANTIGRAVITY_RULES_DIR="${HOME}/.gemini/config/rules"
-CLAUDE_DIR="${HOME}/.claude/skills"
+CLAUDE_DIR="${CLAUDE_CONFIG_DIR:-${HOME}/.claude}/skills"
+CODEX_DIR="${HOME}/.agents/skills"
+INIT_ONLY=false
 LOCAL_BIN_DIR="${HOME}/.local/bin"
 
 CLAUDE_SETTINGS="${HOME}/.claude/settings.json"
@@ -20,7 +22,7 @@ MODE="install" # install | uninstall | status
 DRY_RUN=false
 WITH_RULES=false
 WITH_HOOKS=false
-TARGET="all"   # all | antigravity | claude
+TARGET="all"   # all | antigravity | claude | codex
 
 usage() {
   cat <<'EOF'
@@ -34,8 +36,9 @@ Options:
   --status                 Show current symlink, rule, helper bin, and hook status
   --uninstall              Remove noraflow symlinks (and hooks when --with-hooks is set)
   --with-rules             Also link/unlink rules/*.md into ~/.gemini/config/rules/ (non-destructive)
-  --with-hooks             Also register/remove PreToolUse go-test-race guard hook in Claude Code & Codex configs
-  --target <all|antigravity|claude>
+  --with-hooks             Include Invar post-init notification and, unless --invar-init-only, the go-test guard
+  --invar-init-only        Manage only the global Invar handoff, including guidance and optional hooks
+  --target <all|antigravity|claude|codex>
                            Target client(s) (default: all)
   -h, --help               Show this help message
 EOF
@@ -63,6 +66,10 @@ while [[ $# -gt 0 ]]; do
       WITH_HOOKS=true
       shift
       ;;
+    --invar-init-only)
+      INIT_ONLY=true
+      shift
+      ;;
     --target)
       [[ $# -ge 2 ]] || { echo "Error: --target requires a value" >&2; exit 2; }
       TARGET="$2"
@@ -82,8 +89,12 @@ done
 
 case "${TARGET}" in
   all)
-    TARGET_NAMES=("antigravity" "claude")
-    TARGET_DIRS=("${ANTIGRAVITY_DIR}" "${CLAUDE_DIR}")
+    TARGET_NAMES=("antigravity" "claude" "codex")
+    TARGET_DIRS=("${ANTIGRAVITY_DIR}" "${CLAUDE_DIR}" "${CODEX_DIR}")
+    ;;
+  codex)
+    TARGET_NAMES=("codex")
+    TARGET_DIRS=("${CODEX_DIR}")
     ;;
   antigravity)
     TARGET_NAMES=("antigravity")
@@ -94,10 +105,23 @@ case "${TARGET}" in
     TARGET_DIRS=("${CLAUDE_DIR}")
     ;;
   *)
-    echo "Error: Invalid --target '${TARGET}' (expected: all, antigravity, claude)" >&2
+    echo "Error: Invalid --target '${TARGET}' (expected: all, antigravity, claude, codex)" >&2
     exit 2
     ;;
 esac
+
+if [[ "$TARGET" != antigravity ]]; then
+  handoff_args=(--target "$TARGET" --mode "$MODE")
+  if [[ "$WITH_HOOKS" == true || "$MODE" == uninstall ]]; then handoff_args+=(--with-hooks); fi
+  if [[ "$DRY_RUN" == true ]]; then handoff_args+=(--dry-run); fi
+  if ! python3 -I -B "$SCRIPTS_SRC/manage-invar-init.py" "${handoff_args[@]}"; then
+    if [[ "$MODE" != status || "$INIT_ONLY" == true ]]; then exit 1; fi
+  fi
+elif [[ "$INIT_ONLY" == true ]]; then
+  echo "invar-init supports Codex and Claude Code" >&2
+  exit 2
+fi
+if [[ "$INIT_ONLY" == true ]]; then exit 0; fi
 
 if [[ ! -d "${SKILLS_SRC}" ]]; then
   echo "Error: Skills source directory not found: ${SKILLS_SRC}" >&2
@@ -404,7 +428,10 @@ if [[ "${WITH_HOOKS}" == true || "${MODE}" == "status" ]]; then
   if [[ "${TARGET}" == "all" || "${TARGET}" == "claude" ]]; then
     manage_json_hook "claude" "${CLAUDE_SETTINGS}" "Bash" "${HOOK_BIN_PATH}" || CONFLICTS=$((CONFLICTS + 1))
   fi
-  if [[ "${TARGET}" == "all" ]]; then
+  if [[ "${TARGET}" == "all" || "${TARGET}" == codex ]]; then
+    if [[ -d "$HOME/.codex-desktop" ]]; then
+      manage_json_hook "codex-desktop" "$HOME/.codex-desktop/hooks.json" '^(Bash|shell|exec_command)$' "${HOOK_BIN_PATH}" || CONFLICTS=$((CONFLICTS + 1))
+    fi
     manage_json_hook "codex" "${CODEX_HOOKS}" '^(Bash|shell|exec_command)$' "${HOOK_BIN_PATH}" || CONFLICTS=$((CONFLICTS + 1))
   fi
 fi

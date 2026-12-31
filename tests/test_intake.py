@@ -2,6 +2,7 @@
 
 import importlib.util
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -490,17 +491,54 @@ class Intake(unittest.TestCase):
     def test_all_entry_points(self):
         entries = sorted((ROOT / "skills").glob("*/SKILL.md"))
         self.assertEqual(len(entries), 8)
+        shared = GATE.parent / "references/execution.md"
         for skill in entries:
             body = skill.read_text()
-            self.assertIn("acceptance.md", body[:1500], skill)
-            self.assertIn("gate.py route", body[:1500], skill)
+            refs = re.findall(r"\]\(([^)]+execution\.md)\)", body[:1500])
+            self.assertEqual([(skill.parent / ref).resolve() for ref in refs], [shared], skill)
+            self.assertIn("workflow.py", body[:1500], skill)
             self.assertNotIn("2–4", body)
+        protocol = shared.read_text()
+        for name in ("acceptance.md", "evidence.md", "engineering.md", "teams.md"):
+            self.assertIn(f"]({name})", protocol)
+            self.assertTrue((shared.parent/name).is_file())
+        for check in ("gate.py route", "gate.py proof", "gate.py incidents", "workdir"):
+            self.assertIn(check, protocol)
+
+    def test_skill_references_resolve(self):
+        for page in (ROOT / "skills").rglob("*.md"):
+            for ref in re.findall(r"\]\(([^)]+)\)", page.read_text()):
+                if "://" in ref or ref.startswith(("<", "#")):
+                    continue
+                target = (page.parent / ref.split("#")[0]).resolve()
+                self.assertTrue(target.is_relative_to(ROOT) and target.is_file(), (page,ref))
+
+    def test_optional_feishu_handoff(self):
+        guide = ROOT / "skills/noraflow-prd/references/feishu.md"
+        for stage in ("prd","spec","build","ship"):
+            entry = ROOT / "skills" / ("noraflow-" + stage) / "SKILL.md"
+            links = re.findall(r"\]\(([^)]+feishu\.md)\)", entry.read_text())
+            self.assertIn(guide, [(entry.parent / link).resolve() for link in links])
+            self.assertNotIn("lark-cli base +", entry.read_text())
+        self.assertIn("lark-cli base +record-batch-update", guide.read_text())
+
+    def test_no_repeated_policy_paragraphs_in_entries(self):
+        result = json.loads(subprocess.check_output([
+            sys.executable, "-B", GATE.parent/"workflow.py", "--repo", ROOT,
+            "--json", json.dumps(dict(playbook="no-prose", learning={"paths":[
+                str(s.relative_to(ROOT)) for s in (ROOT/"skills").glob("*/SKILL.md")
+            ]})),
+        ], text=True))
+        repeated = [(c["location"], c["duplicate"]) for c in result["learning"]["claims"].values()
+                    if c["duplicate"] and any(token in c["claim"] for token in
+                        ("gate.py", "workflow.py", "workdir", "references/engineering.md", "Major"))]
+        self.assertEqual(repeated, [], "move repeated policy to a shared reference")
 
 
 def load_tests(loader, tests, pattern):
     """Keep executable examples in the existing intake suite and trace structured turns only."""
     if not Intake.trace:
-        for name in ("demo_replay", "workflow_replay"):
+        for name in ("demo_replay", "workflow_replay", "orchestration_replay", "engineering_replay", "learning_replay", "metrics_replay", "adaptive_replay"):
             spec = importlib.util.spec_from_file_location(name, ROOT / "docs/evals" / f"{name}.py")
             module = importlib.util.module_from_spec(spec)
             spec.loader.exec_module(module)

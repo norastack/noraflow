@@ -2,15 +2,55 @@
 
 > 个人 AI Native 研发工作流：**OpenSpec（业务规格真相）× Invar（架构不变量与确定性门禁）× 自研原生 Skills（人机协作流程）**
 
-本仓库是 `noraflow` 工作流的**单一事实源（Single Source of Truth）**，原生兼容 **Antigravity** 与 **Claude Code**，零第三方 `superpowers` 技能耦合。
+本仓库是 `noraflow` 工作流的**单一事实源（Single Source of Truth）**，原生兼容 **Codex**、**Claude Code** 与 **Antigravity**，零第三方 `superpowers` 技能耦合。
 
 ---
+
+## 从一个入口开始
+
+在 Codex 中选择 `$noraflow`，在 Claude Code 中使用 `/noraflow`。两个入口读取相同流程。默认 B 在验收时一起确认普通技术决策范围。用 `--hybrid` 让主会话实施、一个独立 Agent 只读复核。显式 `--auto` 仅为当前任务选择 C，由主会话评估委派收益。中途可说“切回 B”或“只给方案”。
+
+```text
+/noraflow 解释网关的限流链路，只读
+/noraflow 增加请求指标，普通技术方案你决定，做到本地验收
+/noraflow --hybrid 排查接口超时并修复，由独立 Agent 复核，不推送
+/noraflow --auto 迁移多个独立模块，完成本地验证
+/noraflow 继续昨天的请求指标变更
+```
+
+入口按目标选择主流程，直接调用原阶段技能仍受同一限制。详见[任务与恢复](docs/WORKFLOW.md)。
+
+显式授权多 Agent 后可选 Arena 比较设计、Swarm 分片工作或 Interrogate 复核问题。参见[使用示例和限制](docs/WORKFLOW.md#工程判断和多-agent)及[双端验证](docs/evals/engineering-results.md)。
+
+[评测和持续改进](docs/WORKFLOW.md#评测与持续改进)也从同一入口使用。说“比较新旧技能”“复盘本次工作”“检查反复出现的问题”或“精简 Agent 指令”即可。可[本地复算对照和消融结果](docs/METRICS_AND_EVALS.md#5-在本地复算-p4)，无需在线模型。
+
+[本机研发指标](docs/METRICS_AND_EVALS.md#自动采集日常研发指标)启用后，日常按原方式使用即可。用 `$noraflow 看最近两周的交互和返工` 或 `/noraflow 看哪些任务最消耗上下文` 查询。主会话、子 Agent 与任务合计分别统计。按项目和 change_id 可查看各工作者明细，缺失或尚未结束的用量标记覆盖状态。参见[子任务实测](docs/evals/agent-usage-results.md)。详见[双端实测](docs/evals/metrics-results.md)。
 
 ## 调研一个项目后，哪些值得复用？
 
 单独调研仓库时，NoraFlow 会在对话中给出**可复用成果清单**。研发中的技术调研和验收复盘也使用同一套[分流规则与示例](skills/noraflow/references/routing.md)。
 
 例如研究一次 SQL 连接失败，同时可以发现三件事。通用的失败清理代码可提给 [gobase](https://github.com/norastack/gobase)，特定版本的接线模板随库放在 `gobase/invar/`，通用的逆序释放原则由 [Invar](https://github.com/norastack/invar) 维护。租户路由留在业务仓。每项只建议一个维护位置，调研不会自动改动目标仓库。
+
+## Go 项目接入与日常研发
+
+[研发阶段与 Code Map 流程图](docs/ARCHITECTURE.md) · [CI 与交付检查](docs/CI.md) · [PR 证据模板](templates/pr-evidence.md.tmpl)
+
+### 新项目自动接管
+
+在 8 个流程技能之外，`integrations/invar-init` 负责初始化时的会话交接。它由同一份 NoraFlow 源分发到 Codex 的 `~/.agents/skills` 与 Claude Code 的 `~/.claude/skills`。安装器为现有全局指令追加标记块，保留用户内容。只更新这项集成时在实际使用的 NoraFlow 检出中运行以下命令。
+
+```bash
+./scripts/install-links.sh --invar-init-only --with-hooks --dry-run
+./scripts/install-links.sh --invar-init-only --with-hooks
+./scripts/install-links.sh --invar-init-only --with-hooks --status
+```
+
+`--with-hooks` 追加 PostToolUse 通知。只在初始化命令报告未完成语义时向当前会话返回固定提示，不启动模型、不改信任设置。Codex 对新 Hook 有单独的信任审核。未获信任时仍保留全局指令和技能。安装后使用新会话加载指令。用户直接在普通终端执行命令时没有模型会话，待办留待后续接入。无目标项目会报告零项。只移除这项集成可用 `./scripts/install-links.sh --invar-init-only --uninstall`。修改前的配置备份仅存本机。
+
+### 已有项目与日常变更
+
+Go 项目用 `scripts/init-project.sh <目录> --with-invar` 首次接入。开发期间只读取 Git 里的 Code Map，用 `invar codemap graph --format entries` 发现入口，从自动生成的节点图双向追踪调用、引用和接口实现，并核对当前差异。测试全部通过后由 Verify 运行一次 `invar codemap update`，再用 `invar codemap check` 和 `invar codemap semantics check` 核对漂移与覆盖。当前 Codex 或 Claude Code 会话在接入时自动分析全部入口，收尾仅处理变化影响到的入口。收尾脚本退出 3 且提示 Agent continuation required 时继续处理待办。Ship 和 CI 只读。见 [Code Map 与复用检查](skills/noraflow/references/code-map.md)。
 
 ## 用户提出改动后
 
@@ -24,6 +64,7 @@
 只读答疑与评审交付结论即停。唯一、精确、不改变行为的低风险机械编辑可简化。八个 Skill 的直接调用、历史恢复和评审转修复遵循同一流程。
 
 - [分层 CI](docs/CI.md) 和 [隔离回放](docs/evals/acceptance.md) 包含启用顺序、回退、验证命令和限制。
+- **Go 项目**从[开发与评审指南](skills/noraflow/references/go-development.md)选择本次变更涉及的检查项。指南用 Nora 的就绪探针演示如何把用户场景写成接口约定、故障测试和 [PR 证据](templates/pr-evidence.md.tmpl)。
 
 ## 三层正交架构
 
@@ -116,23 +157,12 @@ chmod 600 ~/.config/noraflow/prd-registry.yaml
 
 ---
 
-## 日常 4 种使用模式（模式 0 / A / B / C）
-
-| 模式 | 何时用 | 怎么呼出 | 实际流转 |
-| :--- | :--- | :--- | :--- |
-| **模式 0：PRD** | 落新 PRD、记需求、从飞书需求池认领未做条目 | 说“落一个 PRD：XXX”或“从需求池接一个做” | `noraflow-prd` 默认在对话中交付。获准后可写飞书，授权接单才更新 `负责人` 和 `Doing` |
-| **模式 A：新功能 / 迭代** | 需求开发、重构、改规则 | 直接说“用 `noraflow` 做 XXX” | `noraflow`（定级 L1/L2/L3）→ `noraflow-start` → `noraflow-spec` → **人工拍板** → `noraflow-build` → `noraflow-verify` → `noraflow-ship` |
-| **模式 B：Bug 修复** | 报错、异常、回归故障 | 直接说“用 `noraflow-debug` 查 XXX” | `noraflow-debug`（只读定位，获实施许可后写失败回归测试）→ 单点走 L1 修复 / 涉规格升 L2 → `noraflow-verify` → `noraflow-ship` |
-| **模式 C：独立审查 / 验收** | 审分支 diff、生成 PR 证据包、处理 Review 反馈 | 直接说“用 `noraflow-verify` 审当前分支” | 三道防线验证 + 三段审查（OpenSpec 规格 / Invar 门禁 / 代码质量 🔴🟡🟢）+ 输出 PR 证据包 |
-
----
-
 ## 三档风险与人工门禁速查
 
 | 档位 | 适用场景 | 需求确认后的人工门禁 | Git 隔离与 Invar 深度 |
 | :--- | :--- | :--- | :--- |
 | **L1 Fast** | 文案/样式、明确单点 Bug、局部小改 | **1 次**（PR 合并） | 普通分支；含 `.invar/` 时跑 T2 `check(edit)` + T3 `verify(task)` |
-| **L2 Standard** | 常规新功能、多文件改动、接口调整（日常主力） | **2 次**（① 规格与任务一次拍板 ② PR 合并） | 推荐 Worktree；核心逻辑 TDD；完整 Invar T0→T3 |
+| **L2 Standard** | 常规新功能、多文件改动、接口调整（日常主力） | 普通技术决定随目标明确委托，或另审规格与任务。合并独立授权 | 推荐 Worktree；核心逻辑 TDD；完整 Invar T0→T3 |
 | **L3 High-Risk** | 架构/权限/数据迁移/删老兼容/改动 `.invar/` 或加依赖 | **4 次**（① 范围 ② 规格设计 ③ 计划与回滚 ④ 走查+合并） | 强制 Worktree + 基线测试 + 严格 TDD + `invar_arch_diff` + 回退走查及本仓要求的专项验证 |
 
 ---

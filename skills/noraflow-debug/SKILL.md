@@ -1,8 +1,8 @@
 ---
 name: noraflow-debug
 description: >-
-  Mode B entry & systematic root-cause debugging skill for noraflow. Enforces evidence-first
-  investigation (reproduce -> falsifiable hypothesis -> failing regression test -> minimal fix),
+  Bug-fix entry & systematic root-cause debugging skill for noraflow. Enforces evidence-first
+  investigation (reproduce → falsifiable hypothesis → failing regression test → minimal fix),
   integrates invar_rules_explain for architecture/rule violations, and enforces a 3-strike circuit
   breaker. Use independently whenever investigating a bug, crash, failing test, or unexpected error.
   Triggers: noraflow-debug, 查 bug, 排查报错, 定位根因, 测试失败, 系统化调试, debug.
@@ -10,13 +10,9 @@ description: >-
 
 # noraflow-debug — Systematic Root-Cause Debugging
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
+先按[执行协议](../noraflow/references/execution.md)运行 `workflow.py`。先证明根因，再用失败回归测试约束最小修复。
 
-Find the verified root cause before touching production code, lock it down with a failing regression test, and prevent blind trial-and-error edits.
-
-## Mandatory evidence and recurrence checks
-
-Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
+For Go projects with Invar, follow the [worktree Code Map](../noraflow/references/code-map.md). Trace calls and references backwards. Check candidate implementations against actual wiring and logs. Trace upstream from the failure. Confirm callback candidates with runtime evidence.
 
 ## Iron Rules
 
@@ -28,6 +24,8 @@ Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accep
 ---
 
 ## Step 1: Observe & Reproduce (No Guessing)
+
+For [Go failures](../noraflow/references/go-development.md), trace the public error back through the adapter and dependency. Compare the caller's result with correlated logs and metrics. Redact sensitive values in shared evidence. When reproduction is authorized, check whether retries duplicate effects or leave resources running.
 
 1. Capture the **exact** error message, full stack trace, failing test output, or reproduction command — read the raw output, never summarize from memory.
 2. Check recent context (`git status -sb`, `git log -n 5 --oneline`) to see if a recent change introduced the regression.
@@ -45,6 +43,8 @@ Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accep
 3. Validate the hypothesis with the smallest read-only check or diagnostic run (inspecting inputs/state/logs). If disproved, discard it and form the next hypothesis (tracking attempt count against the 3-strike breaker).
 
 ---
+
+After each failure refresh diagnosis.failures. A repeated premise at the same gate requires test-premise before the next edit. Reassess L1 after two failures. The third failure stops editing even after a probe. Re-run the original command on the original surface and attach diagnosis.after to the actual candidate.
 
 ## Step 3: Classify Fix Scope (L1 vs. Escalate to L2/L3)
 

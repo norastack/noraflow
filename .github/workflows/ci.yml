@@ -34,11 +34,12 @@ jobs:
           path: candidate
           fetch-depth: 0
           persist-credentials: false
-      - name: Prepare YAML parser
+      - name: Prepare YAML parser and OpenSpec
         run: |
           python3 -m venv "$RUNNER_TEMP/syntax"
           "$RUNNER_TEMP/syntax/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.2
           echo "$RUNNER_TEMP/syntax/bin" >> "$GITHUB_PATH"
+          npm install --global @fission-ai/openspec@2.2.0
       - name: Trusted PR checks and merge decision
         working-directory: candidate
         env:
@@ -62,11 +63,12 @@ jobs:
           ref: ${{ github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: Prepare YAML parser
+      - name: Prepare YAML parser and OpenSpec
         run: |
           python3 -m venv "$RUNNER_TEMP/syntax"
           "$RUNNER_TEMP/syntax/bin/python" -m pip install --disable-pip-version-check PyYAML==6.0.2
           echo "$RUNNER_TEMP/syntax/bin" >> "$GITHUB_PATH"
+          npm install --global @fission-ai/openspec@2.2.0
       - name: Full verification
         run: python3 -B .github/ci/pipeline.py main "$RUNNER_TEMP/evidence"
       - uses: actions/upload-artifact@v4

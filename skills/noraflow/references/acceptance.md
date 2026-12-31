@@ -42,11 +42,11 @@
 
 恢复时核对项目、任务、版本、范围、编号、选项、参数、批准原话或链接以及当前请求。可以从原对话恢复完整依据。无法核实的历史记录回到对齐或补齐 PRD。保留原记录的 `stage`。已归档（`archived`）或放弃（`abandoned`）的变更只供查阅，禁止用旧审批恢复开发或生成原型。工单状态、同名任务、已勾选计划、工具成功、“看懂了”和沉默均不授予许可。
 
-实质变化时先传 `changed=true`。保留旧版、变化摘要和未变编号，清除失效的验收授权、方案审批及其版本、身份与引用，重判调研和验证。用户确认完整新版后，替换当前确认记录并移除变化标记。再次判定，先关联新版 PRD。沿用的证据需核对版本和范围后关联到新版。拒绝新增建议时保留原承诺，若原目标不可满足仍须说明缺口。纯实现取舍写入设计，按风险核对技术审批。
+实质变化时先传 `changed=true`。保留旧版、变化摘要和未变编号，清除失效的验收授权、技术委托、technical_decision、方案审批及其版本、身份与引用，重判调研和验证。用户确认完整新版后，替换当前确认记录并移除变化标记。再次判定，先关联新版 PRD。沿用的证据需核对版本和范围后关联到新版。拒绝新增建议时保留原承诺，若原目标不可满足仍须说明缺口。纯实现取舍写入设计，按风险核对技术审批。
 
 ## 4. 只读判定器
 
-从本 Skill 真实目录运行 `python3 -B gate.py route`，标准输入为 JSON。相邻 Skill 调用同一文件。判定器检查结构和匹配关系，确认人的身份、引用内容、语义一致性和实际授权需对照原始记录。工具缺失时按上文人工核对并披露缺口。判定失败或记录矛盾时保持只读。
+各阶段按[执行协议](execution.md)调用 workflow.py。以下示例仅回放内部授权判定（`python3 -B gate.py route`，标准输入为 JSON），不替代实际阶段判定。判定器检查结构和匹配关系，确认人的身份、引用内容、语义一致性和实际授权需对照原始记录。工具缺失时按上文人工核对并披露缺口。判定失败或记录矛盾时保持只读。
 
 下例用模拟确认和本地依据演示 `next=plan`。
 
@@ -67,5 +67,5 @@
 - `acceptance.authorization` 取 `prd/plan/implement`。本次请求更窄时同时传 `prd_only=true` 或 `plan_only=true`。`prd` 只补齐或交付 PRD，`research` 只做 T0.5，之后在权限内再判。`blocked` 仅继续无关工作。`plan` 交付计划即止。上述停点均不允许认领、开发或提交 PR。
 - 按实际影响填 `impacts` 列表。`permissions`、`auth`、`architecture`、`db_migration`、`breaking_compatibility`、`.invar`、`direct_dependency` 均需 L3。低报风险或 `tier` 与 `risk_level` 矛盾时停止，核对后重判。
 - L3 设计或技术计划前，单独核对范围依据 `scope_approval` 和 `scope_approval_project/scope_approval_change_id/scope_approval_version`。收到 `approve-scope` 时保留历史，在当前交接中按 `clear` 列表清除失效审批。旧记录可从原始决定补齐对应字段。仅批准新范围时不得更新设计或回滚审批。
-- 收到 `approve-design` 则走规格与任务审批。L2/L3 实施前另行核对 `approval_project/approval_change_id/approval_version`、`spec_approved=true` 和实际依据 `design_approval`。L3 另需 `rollback_approval`。
+- 收到 `approve-design` 时先完成规格和任务。普通 L2 可按[执行协议](execution.md)用用户在本版验收时明确给出的技术委托，经严格验证后记录独立的 `technical_decision`。没有委托或 L3 走人工路径，核对 `approval_project/approval_change_id/approval_version`、`spec_approved=true` 和实际依据 `design_approval`。L3 另需 `rollback_approval`。
 - 机械路径的 `mechanical` 要逐项核实 `unique/exact/no_choice/invariant` 均为 true 且无实际影响。只有 `build` 或 `mechanical` 才可按授予的范围写代码。工单、推送、合并、发布、全局或跨仓写入分别核对授权。

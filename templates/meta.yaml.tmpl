@@ -4,6 +4,14 @@ risk_level: L2 # L1 | L2 | L3
 impacts: [] # permissions, auth, architecture, db_migration, breaking_compatibility, .invar, direct_dependency require L3
 stage: proposed # proposed | spec_approved | implementing | verified | pr_open | archived | abandoned
 # archived and abandoned are terminal. Reopen neither by replaying approvals.
+workflow:
+  quality_version: 1 # review ledger and task-specific evidence in the delivery receipt
+  playbook: "" # choose from the router
+  execution_mode: guided # historical only, never restore hybrid or C from disk
+  goal: verified # use the current user's narrower limit on resume
+  phase: proposed
+  pending_decisions: []
+technical_decision: null # delegated L2 only, exact workflow.py record
 invar_enabled: false # auto-detected from .invar/
 created_at: "<YYYY-MM-DDTHH:MM:SS+08:00>"
 merged_at: ""
@@ -32,6 +40,7 @@ acceptance:
   ids: []
   selections: [] # accepted option IDs only
   parameters: {} # option ID -> {value: number, unit: string}
+  # delegation: {scope: ordinary-engineering, granted_by: "<explicit decision reference>"}
   confirmed_by: "" # exact human decision or link for this revision
   authorization: "" # prd | plan | implement
   answers: []

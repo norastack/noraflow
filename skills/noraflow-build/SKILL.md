@@ -1,8 +1,8 @@
 ---
 name: noraflow-build
 description: >-
-  Stage 3 of noraflow: isolated branch/Worktree setup, baseline verification, sequential
-  single-agent execution of tasks.md, pragmatic tiered TDD, and Invar T1/T2 governance
+  Stage 3 of noraflow: isolated branch/Worktree setup, baseline verification,
+  policy-controlled execution of tasks.md, pragmatic tiered TDD, and Invar T1/T2 governance
   (PatternPack scaffolding, pre-write guard, edit-time check). Use after pre-coding approval
   in noraflow-spec, or directly for L1 Fast low-risk changes.
   Triggers: noraflow-build, 开始开发, 执行任务, 按计划实现, worktree 开发, TDD 实现.
@@ -10,19 +10,15 @@ description: >-
 
 # noraflow-build — Isolated Execution, Tiered TDD & Invar T1/T2
 
-**Entry gate, including direct calls and resume.** Read [acceptance.md](../noraflow/references/acceptance.md) first. Run `python3 -B gate.py route` from the noraflow router directory using verified facts on stdin. Recheck before writing, on scope change and before turning review into repair. Stop at read-only advice, an authorized isolated demo, PRD-only or plan-only as requested. For non-mechanical work, confirm acceptance → save or cite the matching PRD → T0.5 → design. Check implementation and external permissions separately.
+先按[执行协议](../noraflow/references/execution.md)运行 `workflow.py`。按获准的任务清单或 L1 范围，在隔离分支或工作树中实施。
 
-Execute an approved `tasks.md` (or a clear L1 Fast change) cleanly in an isolated branch/Worktree, keeping scope tight, tests truthful, and architecture invariant.
-
-## Mandatory evidence and recurrence checks
-
-Follow [EV and EP](../noraflow/references/evidence.md). Define evidence by accepted ID before tests. Record independent incidents immediately and run `gate.py incidents` for each root cause. Verify and ship must review original outputs and run `gate.py proof` for this snapshot. Never close an unresolved prevention item or deliver an unresolved severe incident.
+For Go projects with Invar, follow the [worktree Code Map](../noraflow/references/code-map.md). Read the saved snapshot in the selected worktree and inspect the current diff. Never regenerate during edits. Check incoming references and outgoing calls before adding a helper. Record the reuse decision. Check existing symbols and incoming flow before adding any new reusable API. When onboarding, complete the active-session semantic handoff automatically. Leave later edits read-only.
 
 ## Iron Rules
 
-1. **No Unapproved L2/L3 Coding:** For L2/L3, require `tasks.md` and matching acceptance and design decisions, including approval_project, approval_change_id and approval_version. Only `build` or an eligible L1 `mechanical` decision permits implementation. A lifecycle stage alone grants no authority. Recover a decision from the current conversation when its scope matches.
+1. **Before editing:** Only build or eligible L1 mechanical permits implementation. For L2/L3 verify tasks and the current human decision or L2 delegation with workflow.py --repo. Revalidate design edits before continuing.
 2. **Never Edit Directly on `main` / `develop`:** Always create a feature/fix branch or isolated Git Worktree first.
-3. **Single-Agent Sequential Execution:** Execute tasks sequentially with the default single agent. Never spawn custom or parallel subagents unless the user explicitly confirms.
+3. **Execution:** Use the shared execution policy. In hybrid mode the parent owns every edit. One owner per mutable target. Preserve Go resource controls.
 4. **Zero Scope Creep & Auto-Escalation:** Implement only what is in `tasks.md` (or the agreed L1 scope). If an L1 change expands to 3+ modules, touches DB/auth/public contracts, requires `.invar/` contract edits or new dependencies, or fails twice to fix cleanly — **STOP and recommend upgrading to L2/L3**.
 5. **No Escape Hatches:** When `.invar/` exists, NEVER add inline `//nolint`, `@ts-ignore`, `# type: ignore`, or unapproved waivers to silence checks.
 6. **Fresh Failure → Switch to `noraflow-debug`:** If a test or build fails unexpectedly and the cause is not immediately obvious, switch to **`noraflow-debug`** instead of guessing edits.
@@ -41,17 +37,16 @@ Consult [tdd-worktree-and-invar.md](./references/tdd-worktree-and-invar.md) for 
 3. **Record State & Feishu PRD Intermediate Sync:**
    - **L2/L3 `meta.yaml`:** Set `stage: implementing`, `branch`, and `worktree_path`.
    - **L1 Fast Feishu Linkage:** Because L1 skips OpenSpec (no `meta.yaml`), if the task was claimed via `noraflow-prd`, carry forward the canonical linkage line `Feishu-PRD: <project>:<table_id>:<record_id>` (optionally append it as a commit message trailer and MUST pass it into the PR Description / Evidence Pack for `noraflow-ship`).
-   - **Feishu PRD Sync (`noraflow-prd` Mode 3):** With verified sync authority and ownership, if linked to Feishu (`meta.yaml` `ticket.system == "feishu"` or `Feishu-PRD: <project>:<table_id>:<record_id>`), explicitly invoke **`noraflow-prd` Mode 3** right after branch/Worktree creation to update `PRD 状态: ["已定稿"]`, `OpenSpec Change ID: "<change-id>"` (when L2/L3), and `进度备注: "分支 <branch> 开发中"`.
+   - After branch creation, use [Feishu Mode 3](../noraflow-prd/references/feishu.md) only for a linked record with verified ownership and sync authority.
 4. **Baseline Check:** Run the repository's existing relevant test suite (and `openspec status --change <change-id>` inside the active branch/Worktree on L2/L3) so you know the starting baseline is clean. If baseline tests already fail, report them explicitly before making changes. For Go repos, invoke `go-test-guarded` (or `~/.local/bin/go-test-guarded`) / `make test` and keep baseline checks scoped to affected packages without `-race` unless verifying a race bug.
 
 ---
 
-## Step 2: Execute Tasks Sequentially (`tasks.md` or L1 Scope)
+## Step 2: Execute tasks in dependency order
 
-Work through tasks one at a time in order:
+Default to one task at a time. Only an authorized C dispatch may split disjoint work. Integrate and verify each result before its dependants start.
 
 ### A. Invar T1 — Deterministic Scaffolding & Pre-Write Guard (when `.invar/` exists)
-- **Multi-Workspace / Worktree Rule:** When calling global `invar_*` MCP tools in multi-workspace or Worktree sessions, **ALWAYS pass `workdir="<target-repo-or-worktree-abs-path>"`** (and in CLI fallback pass `-C <path>` or run inside the target directory).
 - Whenever a task calls for creating a component, adapter, service resource, worker, CLI command, CRD, or controller covered by a `PatternPack`, **generate it via MCP `invar_new(workdir="<target-repo-or-worktree-abs-path>", ...)` / `invar_blueprint_apply(workdir="<target-repo-or-worktree-abs-path>", ...)`** (fallback CLI: `invar -C <path> new ...` / `invar -C <path> blueprint apply`) instead of hand-coding boilerplate.
   - Edit ONLY `fillSlots`; keep `protectedPlumbing` untouched.
 - Before creating any new package or cross-layer file under governed directories (`cmd/`, `internal/`, `pkg/`, etc.), run:
@@ -61,6 +56,7 @@ Work through tasks one at a time in order:
   Resolve any boundary violation before writing the file.
 
 ### B. Pragmatic Tiered TDD Discipline
+- For [Go changes](../noraflow/references/go-development.md), follow the approved caller path. Where relevant, exercise error mapping, cancellation and cleanup, regenerate from inputs, and run the changed usage example. Hand off commands, revision and gaps by acceptance ID. Keep L1 records lightweight.
 - **`[TDD]` tasks (mandatory for core business logic, algorithms, parsers, permissions, and ALL bug fixes):**
   1. **RED:** Write the minimal failing test first; run it and **observe it fail for the expected reason**.
   2. **GREEN:** Write the minimal production code to make the test pass; re-run and observe it pass.
@@ -79,7 +75,7 @@ Work through tasks one at a time in order:
 - Keep `openspec/changes/<change-id>/` tracked in Git on the feature branch alongside code (never `.gitignore` it).
 - After verifying a task's command passes, mark `- [x]` in `openspec/changes/<change-id>/tasks.md`.
 - **When decisions change mid-implementation (L2/L3):**
-  - **Tactical adjustments** (implementation details with unchanged behavior, acceptance and permissions): record non-obvious trade-offs in `design.md` and adjust `tasks.md` on the feature branch. Keep behavior specs stable. Do not edit `openspec/specs/` directly before archive.
+  - **Tactical adjustments** (implementation details with unchanged behavior, acceptance and permissions): record non-obvious trade-offs in `design.md` and adjust `tasks.md` on the feature branch. Keep behavior specs stable. Re-enter Spec and revalidate a changed delegated design before more implementation. Do not edit `openspec/specs/` directly before archive.
   - **Changed commitments** (including permissions, compatibility, thresholds or behavior): pause affected coding and return to **`noraflow-start`** for a new acceptance revision, matching PRD and rechecked research, then **`noraflow-spec`** to re-align `proposal.md` + Delta `specs/` + `tasks.md` for user approval before continuing.
 - Reassess risk and technical approval for an architecture change even if user-facing commitments remain unchanged.
 - Every 4–5 steps (or upon hitting any blocker/direction change), send a brief 1–2 sentence progress update to the user.

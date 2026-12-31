@@ -4,6 +4,10 @@
 
 ## 从本地开始
 
+在启用 Invar 的 Go 项目里按 [Code Map](code-map.md) 先查已有接口和同类实现，双向核对调用、函数值引用及实现候选。按验收编号记录查询词、修订、命中位置、适用性与复用决定。工具不可用时回到源码检索，不能把查询失败当作没有实现。
+
+涉及 Go 服务、库或控制器时，按 [Go 开发与评审指南](go-development.md)选择受影响的接口、依赖、日志和生命周期。把现状、反例与待验证项记在相应验收 ID 下，交给设计和评审复用。
+
 按验收 ID 写出行为、失败后果与实际运行环境。先查项目当前实现、调用链、失败测试、组织公共库、已选依赖版本和 Invar 范式。核实限制与适用条件。只有正常路径，缺少关键错误、恢复或兼容语义时仍有缺口。已有充分依据的项目不外搜。
 
 可用时展开 `invar_convention(workdir="<绝对路径>",topic="common/git-and-refactoring",playbook="production-references")` 或 `invar -C <绝对路径> convention common/git-and-refactoring -p production-references`。查询通用知识时一并记录验收 ID、PRD 版本、领域、语言、框架与运行环境。用 `invar -C <绝对路径> convention overview` 发现概念，例如前端松手减速可读以下条目。

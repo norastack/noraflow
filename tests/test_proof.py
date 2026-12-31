@@ -1,4 +1,5 @@
 import importlib.util
+import re
 import unittest
 from pathlib import Path
 
@@ -18,6 +19,30 @@ def charge(protected):
 
 
 class Proof(unittest.TestCase):
+    def test_code_map_handoffs(self):
+        root = Path(__file__).resolve().parents[1]
+        guide = root / "skills/noraflow/references/code-map.md"
+        for word in ("invar_code_semantics", "semantics apply", "semantics check", "invar_code_entries", "codemap graph", "--relation flow", "invar_code_map", "codemap update", "codemap check", "importedBy", "calls", "references", "implementations", "--direction", "--depth", "复用"):
+            self.assertIn(word, guide.read_text())
+        entries = [root / "skills" / ("noraflow" + stage) / "SKILL.md"
+                   for stage in ("", "-start", "-prd", "-spec", "-build", "-debug", "-verify", "-ship")]
+        for entry in entries + [guide.parent / name for name in ("research.md", "evidence.md")]:
+            refs = re.findall(r"\]\(([^)]*code-map\.md)\)", entry.read_text())
+            self.assertIn(guide, [(entry.parent / ref).resolve() for ref in refs], entry)
+
+    def test_go_workflow_handoffs(self):
+        root = Path(__file__).resolve().parents[1]
+        guide = root / "skills/noraflow/references/go-development.md"
+        self.assertTrue(guide.is_file())
+        for stage in ("", "-start", "-prd", "-spec", "-build", "-debug", "-verify", "-ship"):
+            entry = root / "skills" / ("noraflow" + stage) / "SKILL.md"
+            with self.subTest(stage=entry.parent.name):
+                links = re.findall(r"\]\(([^)]+go-development\.md)\)", entry.read_text())
+                self.assertIn(guide, [(entry.parent / link).resolve() for link in links])
+        for target in re.findall(r"\]\(([^)]+)\)", guide.read_text()):
+            if "://" not in target:
+                self.assertTrue((guide.parent / target.split("#")[0]).is_file(), target)
+
     def test_production_origin_and_version(self):
         row = dict(
             id="drag", revision="abc", version="v1.0", origin="production", kind="runtime",
