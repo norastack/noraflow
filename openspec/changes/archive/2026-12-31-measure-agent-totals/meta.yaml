@@ -1,0 +1,68 @@
+project: noraflow
+change_id: measure-agent-totals
+risk_level: L2
+impacts: []
+invar_enabled: false
+stage: archived
+branch: feat/noraflow-2
+acceptance:
+  project: noraflow
+  change_id: measure-agent-totals
+  version: v1
+  scope: 自动分开记录主、子 Agent 用量与任务总量
+  ids: &id001
+  - AGT-1
+  - AGT-2
+  - AGT-3
+  - AGT-4
+  criteria: &id002
+    AGT-1: Codex 按派生关系与根轮次统计子任务，排除复用线程时的旧用量重放。
+    AGT-2: Claude Code 区分主链与子链，同一请求和父级回执不叠加。
+    AGT-3: 查询主、子、任务总量与覆盖状态，多轮、嵌套、缺失、迟到和重复刷新保持一致。
+    AGT-4: 兼容既有本机库与 P4，完成双端原生试验和回归，保持隔离和权限。
+  confirmed_by: 接下来把子 Agent 的上下文消耗也接入现有的指标采集，主 Agent 和子 Agent 分开统计，同时能看到整个任务的总消耗，避免重复计算，实际验证一下，确保 Codex 和 Claude
+    Code 都能用。
+  authorization: implement
+prd:
+  project: noraflow
+  change_id: measure-agent-totals
+  version: v1
+  scope: 自动分开记录主、子 Agent 用量与任务总量
+  ids: *id001
+  criteria: *id002
+  ref: openspec/changes/archive/2026-12-31-measure-agent-totals/proposal.md
+research:
+- project: noraflow
+  change_id: measure-agent-totals
+  version: v1
+  ids:
+  - AGT-1
+  - AGT-2
+  - AGT-3
+  - AGT-4
+  revision: b2d4a79 + local baseline
+  kind: local
+  depth: R0
+  evidence: usage.py, metrics.py and native Codex/Claude Code child session metadata
+  tests: 103 baseline tests
+  limits: 本地策略与客户端发现，不发布远程策略
+spec_approved: true
+approval_project: noraflow
+approval_change_id: measure-agent-totals
+approval_version: v1
+design_approval: 接下来把子 Agent 的上下文消耗也接入现有的指标采集，主 Agent 和子 Agent 分开统计，同时能看到整个任务的总消耗，避免重复计算，实际验证一下，确保 Codex 和 Claude
+  Code 都能用。
+workflow:
+  playbook: feature
+  execution_mode: guided
+  goal: verified
+  phase: archived
+  quality_version: 1
+  pending_decisions: []
+evidence:
+- docs/evals/metrics_replay.py
+- docs/evals/agent-usage-results.md
+- openspec/changes/archive/2026-12-31-measure-agent-totals/delivery.json
+pr_url: https://github.com/norastack/noraflow/pull/9
+merged_at: '2026-12-31T10:39:08Z'
+implementation_commit: b9531aeff8fb584dccd2b9545229728760b6014e

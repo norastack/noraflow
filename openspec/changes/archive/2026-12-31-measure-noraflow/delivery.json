@@ -1,0 +1,187 @@
+{
+  "project": "noraflow",
+  "change_id": "measure-noraflow",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "verified",
+  "branch": "docs/go-development-review",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "measure-noraflow",
+    "version": "v1",
+    "scope": "NoraFlow 本机研发指标采集、P4 对照与双端接入",
+    "ids": [
+      "MET-1",
+      "MET-2",
+      "MET-3",
+      "MET-4"
+    ],
+    "criteria": {
+      "MET-1": "自动按已调用 NoraFlow 的宿主轮次采集上下文与交互，处理缓存、重复记录和缺失值。",
+      "MET-2": "按真实验证与返工信号汇总首次通过、最近验收及返工率，重跑不膨胀。",
+      "MET-3": "按同类样本比较前后窗口并给 P4 可审核的实验建议，不自动改规则或外发。",
+      "MET-4": "在 Codex 和 Claude Code 安装路径实测，隔离回放、隐私、停用与故障降级可验证。"
+    },
+    "confirmed_by": "就按你说的，把上下文消耗、交互次数、返工率和交付质量这些指标也接入现有的 noraflow，日常研发的时候自动采集，结合 P4 做持续优化，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "measure-noraflow",
+    "version": "v1",
+    "scope": "NoraFlow 本机研发指标采集、P4 对照与双端接入",
+    "ids": [
+      "MET-1",
+      "MET-2",
+      "MET-3",
+      "MET-4"
+    ],
+    "criteria": {
+      "MET-1": "自动按已调用 NoraFlow 的宿主轮次采集上下文与交互，处理缓存、重复记录和缺失值。",
+      "MET-2": "按真实验证与返工信号汇总首次通过、最近验收及返工率，重跑不膨胀。",
+      "MET-3": "按同类样本比较前后窗口并给 P4 可审核的实验建议，不自动改规则或外发。",
+      "MET-4": "在 Codex 和 Claude Code 安装路径实测，隔离回放、隐私、停用与故障降级可验证。"
+    },
+    "ref": "openspec/changes/measure-noraflow/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "measure-noraflow",
+      "version": "v1",
+      "ids": [
+        "MET-1",
+        "MET-2",
+        "MET-3",
+        "MET-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "workflow.py, metrics guide, host-specific usage and session metadata",
+      "tests": "90 baseline tests",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "measure-noraflow",
+  "approval_version": "v1",
+  "design_approval": "就按你说的，把上下文消耗、交互次数、返工率和交付质量这些指标也接入现有的 noraflow，日常研发的时候自动采集，结合 P4 做持续优化，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "verified",
+    "quality_version": 1,
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/metrics_replay.py",
+    "docs/evals/metrics-results.md",
+    ".noraflow/delivery.json"
+  ],
+  "review": {
+    "revision": "sha256:dbe4e31b820e33e25868d6b42ecfb5e55a5f69671f8a82c2485b271ed4c5138b",
+    "findings": [],
+    "checks": {}
+  },
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "measure-noraflow",
+    "version": "v1",
+    "scope": "NoraFlow 本机研发指标采集、P4 对照与双端接入",
+    "ids": [
+      "MET-1",
+      "MET-2",
+      "MET-3",
+      "MET-4"
+    ],
+    "criteria": {
+      "MET-1": "自动按已调用 NoraFlow 的宿主轮次采集上下文与交互，处理缓存、重复记录和缺失值。",
+      "MET-2": "按真实验证与返工信号汇总首次通过、最近验收及返工率，重跑不膨胀。",
+      "MET-3": "按同类样本比较前后窗口并给 P4 可审核的实验建议，不自动改规则或外发。",
+      "MET-4": "在 Codex 和 Claude Code 安装路径实测，隔离回放、隐私、停用与故障降级可验证。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:dbe4e31b820e33e25868d6b42ecfb5e55a5f69671f8a82c2485b271ed4c5138b",
+    "required": {
+      "MET-1": "runtime",
+      "MET-2": "runtime",
+      "MET-3": "runtime",
+      "MET-4": "runtime"
+    },
+    "critical": [
+      "MET-1"
+    ],
+    "rows": [
+      {
+        "id": "MET-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:dbe4e31b820e33e25868d6b42ecfb5e55a5f69671f8a82c2485b271ed4c5138b",
+        "version": "v1",
+        "input": "Host usage, late output and duplicate notifications",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "自动按已调用 NoraFlow 的宿主轮次采集上下文与交互，处理缓存、重复记录和缺失值。",
+        "actual": "Codex cumulative deltas and Claude Code usage matched. Missing and shared turns excluded.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/metrics-results.md",
+        "status": "pass",
+        "control": {
+          "signal": "first request of new turn missing",
+          "observed": "first request of new turn missing",
+          "failed": true,
+          "restored": true,
+          "proof": "Metrics.test_codex_usage_dedup_and_late_output: 120 vs 240 before, 240 after repair"
+        }
+      },
+      {
+        "id": "MET-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:dbe4e31b820e33e25868d6b42ecfb5e55a5f69671f8a82c2485b271ed4c5138b",
+        "version": "v1",
+        "input": "Rework and local verification",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "按真实验证与返工信号汇总首次通过、最近验收及返工率，重跑不膨胀。",
+        "actual": "Duplicate repair requests do not add rounds. First failure remains after successful verification. Stale evidence does not count as current.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/metrics_replay.py",
+        "status": "pass"
+      },
+      {
+        "id": "MET-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:dbe4e31b820e33e25868d6b42ecfb5e55a5f69671f8a82c2485b271ed4c5138b",
+        "version": "v1",
+        "input": "P4 signal and coverage",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "按同类样本比较前后窗口并给 P4 可审核的实验建议，不自动改规则或外发。",
+        "actual": "Separate simulated windows triggered Reflect and Eval suggestions. Insufficient data only observed.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/metrics_replay.py",
+        "status": "pass"
+      },
+      {
+        "id": "MET-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:dbe4e31b820e33e25868d6b42ecfb5e55a5f69671f8a82c2485b271ed4c5138b",
+        "version": "v1",
+        "input": "Installed Codex and Claude Code",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "在 Codex 和 Claude Code 安装路径实测，隔离回放、隐私、停用与故障降级可验证。",
+        "actual": "Both hosts exposed eight skills and 48 replays passed on each path. Monitoring enabled locally.",
+        "command": "scripts/install-links.sh --status --target codex && scripts/install-links.sh --status --target claude",
+        "proof": "docs/evals/metrics-results.md",
+        "status": "pass"
+      }
+    ]
+  }
+}

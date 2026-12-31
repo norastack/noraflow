@@ -1,0 +1,68 @@
+project: noraflow
+change_id: measure-noraflow
+risk_level: L2
+impacts: []
+invar_enabled: false
+stage: archived
+branch: feat/noraflow-2
+acceptance:
+  project: noraflow
+  change_id: measure-noraflow
+  version: v1
+  scope: NoraFlow 本机研发指标采集、P4 对照与双端接入
+  ids: &id001
+  - MET-1
+  - MET-2
+  - MET-3
+  - MET-4
+  criteria: &id002
+    MET-1: 自动按已调用 NoraFlow 的宿主轮次采集上下文与交互，处理缓存、重复记录和缺失值。
+    MET-2: 按真实验证与返工信号汇总首次通过、最近验收及返工率，重跑不膨胀。
+    MET-3: 按同类样本比较前后窗口并给 P4 可审核的实验建议，不自动改规则或外发。
+    MET-4: 在 Codex 和 Claude Code 安装路径实测，隔离回放、隐私、停用与故障降级可验证。
+  confirmed_by: 就按你说的，把上下文消耗、交互次数、返工率和交付质量这些指标也接入现有的 noraflow，日常研发的时候自动采集，结合 P4 做持续优化，实际验证一下，确保 Codex 和 Claude Code
+    都能用。
+  authorization: implement
+prd:
+  project: noraflow
+  change_id: measure-noraflow
+  version: v1
+  scope: NoraFlow 本机研发指标采集、P4 对照与双端接入
+  ids: *id001
+  criteria: *id002
+  ref: openspec/changes/archive/2026-12-31-measure-noraflow/proposal.md
+research:
+- project: noraflow
+  change_id: measure-noraflow
+  version: v1
+  ids:
+  - MET-1
+  - MET-2
+  - MET-3
+  - MET-4
+  revision: b2d4a79 + local baseline
+  kind: local
+  depth: R0
+  evidence: workflow.py, metrics guide, host-specific usage and session metadata
+  tests: 90 baseline tests
+  limits: 本地策略与客户端发现，不发布远程策略
+spec_approved: true
+approval_project: noraflow
+approval_change_id: measure-noraflow
+approval_version: v1
+design_approval: 就按你说的，把上下文消耗、交互次数、返工率和交付质量这些指标也接入现有的 noraflow，日常研发的时候自动采集，结合 P4 做持续优化，实际验证一下，确保 Codex 和 Claude
+  Code 都能用。
+workflow:
+  playbook: feature
+  execution_mode: guided
+  goal: verified
+  phase: archived
+  quality_version: 1
+  pending_decisions: []
+evidence:
+- docs/evals/metrics_replay.py
+- docs/evals/metrics-results.md
+- openspec/changes/archive/2026-12-31-measure-noraflow/delivery.json
+pr_url: https://github.com/norastack/noraflow/pull/9
+merged_at: '2026-12-31T10:39:08Z'
+implementation_commit: b9531aeff8fb584dccd2b9545229728760b6014e

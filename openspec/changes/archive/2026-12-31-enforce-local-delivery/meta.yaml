@@ -1,0 +1,63 @@
+schema: 1
+project: noraflow
+change_id: enforce-local-delivery
+risk_level: L2
+impacts: []
+draft:
+  project: noraflow
+  change_id: enforce-local-delivery
+  version: flow-v1
+  scope: 接入验收编号与候选证据检查，维护分阶段 CI 和编辑钩子
+  ids: &id001
+  - FLOW-1
+  - FLOW-2
+  criteria: &id002
+    FLOW-1: 加载可信策略，变更、版本、验收条件和审批记录一致，缺项拒绝交付。
+    FLOW-2: 接入验收编号与候选证据检查，维护分阶段 CI 和编辑钩子。保留本地，不提交或发布。
+acceptance:
+  project: noraflow
+  change_id: enforce-local-delivery
+  version: flow-v1
+  scope: 接入验收编号与候选证据检查，维护分阶段 CI 和编辑钩子
+  ids: *id001
+  criteria: *id002
+  authorization: implement
+  confirmed_by: 那就按你这个顺序，先把 P0 和 P1 能做的全部做完，真正接入我的研发流程，逐项实际验证。需要我手动处理的单独列出来，先保留本地，不提交、不推送。
+prd:
+  project: noraflow
+  change_id: enforce-local-delivery
+  version: flow-v1
+  scope: 接入验收编号与候选证据检查，维护分阶段 CI 和编辑钩子
+  ids: *id001
+  criteria: *id002
+  ref: openspec/changes/archive/2026-12-31-enforce-local-delivery/proposal.md
+research:
+- project: noraflow
+  change_id: enforce-local-delivery
+  version: flow-v1
+  ids:
+  - FLOW-1
+  - FLOW-2
+  revision: b2d4a7995881faa8b25b7ff45e6cc993335d8578
+  evidence: tests/test_delivery.py
+  depth: R0
+  kind: local
+  tests: NoraFlow unit, policy and baseline selection tests
+  limits: This is local implementation evidence only. Hosted CI and deployment require separate authorization.
+invar_enabled: false
+approval_project: noraflow
+approval_version: flow-v1
+approval_change_id: enforce-local-delivery
+spec_approved: true
+design_approval: 那就按你这个顺序，先把 P0 和 P1 能做的全部做完，真正接入我的研发流程，逐项实际验证。需要我手动处理的单独列出来，先保留本地，不提交、不推送。
+branch: feat/noraflow-2
+stage: archived
+approval_scope: Implementation plan accepted in the current user request. Local verification only. No GitHub approval
+  is inferred.
+merge_approval: pending
+release_approval: pending
+pr_url: https://github.com/norastack/noraflow/pull/9
+merged_at: '2026-12-31T10:39:08Z'
+implementation_commit: b9531aeff8fb584dccd2b9545229728760b6014e
+evidence:
+- openspec/changes/archive/2026-12-31-enforce-local-delivery/delivery.json

@@ -1,0 +1,206 @@
+{
+  "project": "noraflow",
+  "change_id": "adaptive-delegation",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "archived",
+  "branch": "feat/noraflow-2",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "adaptive-delegation",
+    "version": "v1",
+    "scope": "P0/P1 异步终态、预算预留、恢复和混合复核",
+    "ids": [
+      "AD-1",
+      "AD-2",
+      "AD-3",
+      "AD-4"
+    ],
+    "criteria": {
+      "AD-1": "修正 Claude 分叉与通知计量，等待状态不能触发补修，实际终态才可验收。",
+      "AD-2": "给主会话预留集成验证额度，提前保存工作者成果并在同版恢复，未覆盖的分片不能报通过。",
+      "AD-3": "默认 B，明确 C 后依据规模、独立性、风险选择策略。混合模式由主会话实施，一位只读工作者复核。",
+      "AD-4": "精简订单、限制重复上下文，保留已有授权和双端计量。在两个安装入口实测。"
+    },
+    "confirmed_by": "就按你说的，先把 P0 和 P1 全部落地，把刚才的计量修正补丁也应用到现有的 noraflow，保留 B 默认、C 显式开启，增加混合执行策略，实际验证一下，确保 Codex 和 Claude Code 都能正常使用。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "adaptive-delegation",
+    "version": "v1",
+    "scope": "P0/P1 异步终态、预算预留、恢复和混合复核",
+    "ids": [
+      "AD-1",
+      "AD-2",
+      "AD-3",
+      "AD-4"
+    ],
+    "criteria": {
+      "AD-1": "修正 Claude 分叉与通知计量，等待状态不能触发补修，实际终态才可验收。",
+      "AD-2": "给主会话预留集成验证额度，提前保存工作者成果并在同版恢复，未覆盖的分片不能报通过。",
+      "AD-3": "默认 B，明确 C 后依据规模、独立性、风险选择策略。混合模式由主会话实施，一位只读工作者复核。",
+      "AD-4": "精简订单、限制重复上下文，保留已有授权和双端计量。在两个安装入口实测。"
+    },
+    "ref": "openspec/changes/archive/2026-12-31-adaptive-delegation/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "adaptive-delegation",
+      "version": "v1",
+      "ids": [
+        "AD-1",
+        "AD-2",
+        "AD-3",
+        "AD-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "NoraFlow P4 8e80dd53, workflow.py, teams.py, usage.py and native Claude Code fork receipts",
+      "tests": "117 tests after metering patch",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "adaptive-delegation",
+  "approval_version": "v1",
+  "design_approval": "就按你说的，先把 P0 和 P1 全部落地，把刚才的计量修正补丁也应用到现有的 noraflow，保留 B 默认、C 显式开启，增加混合执行策略，实际验证一下，确保 Codex 和 Claude Code 都能正常使用。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "archived",
+    "quality_version": 1,
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/adaptive_replay.py",
+    "docs/evals/adaptive-results.md",
+    "openspec/changes/archive/2026-12-31-adaptive-delegation/delivery.json",
+    ".noraflow/delivery.json"
+  ],
+  "review": {
+    "revision": "sha256:becff60164a98099b3ea44acf7ac32894580459b80c826cc8e86ca9537f502b3",
+    "findings": [],
+    "checks": {}
+  },
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "adaptive-delegation",
+    "version": "v1",
+    "scope": "P0/P1 异步终态、预算预留、恢复和混合复核",
+    "ids": [
+      "AD-1",
+      "AD-2",
+      "AD-3",
+      "AD-4"
+    ],
+    "criteria": {
+      "AD-1": "修正 Claude 分叉与通知计量，等待状态不能触发补修，实际终态才可验收。",
+      "AD-2": "给主会话预留集成验证额度，提前保存工作者成果并在同版恢复，未覆盖的分片不能报通过。",
+      "AD-3": "默认 B，明确 C 后依据规模、独立性、风险选择策略。混合模式由主会话实施，一位只读工作者复核。",
+      "AD-4": "精简订单、限制重复上下文，保留已有授权和双端计量。在两个安装入口实测。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:becff60164a98099b3ea44acf7ac32894580459b80c826cc8e86ca9537f502b3",
+    "required": {
+      "AD-1": "runtime",
+      "AD-2": "runtime",
+      "AD-3": "runtime",
+      "AD-4": "runtime"
+    },
+    "critical": [
+      "AD-1"
+    ],
+    "rows": [
+      {
+        "id": "AD-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:becff60164a98099b3ea44acf7ac32894580459b80c826cc8e86ca9537f502b3",
+        "version": "v1",
+        "input": "Metering and async handoff",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "修正 Claude 分叉与通知计量，等待状态不能触发补修，实际终态才可验收。",
+        "actual": "Replayed all 24 previous assignments. The asynchronous SQL response was available before repair and passed 8 fixed and 200 randomized checks.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/adaptive-results.md",
+        "status": "pass",
+        "control": {
+          "signal": "pending until synthesis",
+          "observed": "pending until synthesis",
+          "failed": true,
+          "restored": true,
+          "proof": "Completion.test_claude_async and historical review: premature result not accepted, final structured output recovered"
+        }
+      },
+      {
+        "id": "AD-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:becff60164a98099b3ea44acf7ac32894580459b80c826cc8e86ca9537f502b3",
+        "version": "v1",
+        "input": "Parent reserve and durable worker results",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "给主会话预留集成验证额度，提前保存工作者成果并在同版恢复，未覆盖的分片不能报通过。",
+        "actual": "Conserve rejected a new round without reserve. Two usable outputs recovered from interrupted delivery without marking it passed.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/adaptive_replay.py",
+        "status": "pass"
+      },
+      {
+        "id": "AD-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:becff60164a98099b3ea44acf7ac32894580459b80c826cc8e86ca9537f502b3",
+        "version": "v1",
+        "input": "Guided, hybrid and autonomous policies",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "默认 B，明确 C 后依据规模、独立性、风险选择策略。混合模式由主会话实施，一位只读工作者复核。",
+        "actual": "Serial default, independent single reviewer, stage permissions and adaptive decisions verified.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/adaptive_replay.py",
+        "status": "pass"
+      },
+      {
+        "id": "AD-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:becff60164a98099b3ea44acf7ac32894580459b80c826cc8e86ca9537f502b3",
+        "version": "v1",
+        "input": "Both installed clients",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "精简订单、限制重复上下文，保留已有授权和双端计量。在两个安装入口实测。",
+        "actual": "132 local regression checks passed, including installed-host profiles. Host smoke results are recorded in docs/evals/adaptive-results.md.",
+        "command": "python3 -B -m unittest discover -s tests",
+        "proof": "docs/evals/adaptive-results.md",
+        "status": "pass"
+      }
+    ]
+  },
+  "pr_url": "https://github.com/norastack/noraflow/pull/9",
+  "merged_at": "2026-12-31T10:39:08Z",
+  "implementation_commit": "b9531aeff8fb584dccd2b9545229728760b6014e",
+  "release_scope": {
+    "tag": "v2.0.0",
+    "implementation": "b9531aeff8fb584dccd2b9545229728760b6014e",
+    "changes": [
+      "adaptive-delegation",
+      "audit-workflow-guidance",
+      "enforce-local-delivery",
+      "engineering-and-teams",
+      "measure-agent-totals",
+      "measure-noraflow",
+      "orchestrate-noraflow",
+      "workflow-learning"
+    ],
+    "approval": "就用新版的 noraflow 走一遍完整的交付流程，把之前所有的改造提交、推送、创建 PR，确保 CI 全部通过后合并到主分支，并发布 GitHub Release。"
+  }
+}

@@ -1,0 +1,187 @@
+{
+  "project": "noraflow",
+  "change_id": "measure-agent-totals",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "verified",
+  "branch": "docs/go-development-review",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "measure-agent-totals",
+    "version": "v1",
+    "scope": "自动分开记录主、子 Agent 用量与任务总量",
+    "ids": [
+      "AGT-1",
+      "AGT-2",
+      "AGT-3",
+      "AGT-4"
+    ],
+    "criteria": {
+      "AGT-1": "Codex 按派生关系与根轮次统计子任务，排除复用线程时的旧用量重放。",
+      "AGT-2": "Claude Code 区分主链与子链，同一请求和父级回执不叠加。",
+      "AGT-3": "查询主、子、任务总量与覆盖状态，多轮、嵌套、缺失、迟到和重复刷新保持一致。",
+      "AGT-4": "兼容既有本机库与 P4，完成双端原生试验和回归，保持隔离和权限。"
+    },
+    "confirmed_by": "接下来把子 Agent 的上下文消耗也接入现有的指标采集，主 Agent 和子 Agent 分开统计，同时能看到整个任务的总消耗，避免重复计算，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "measure-agent-totals",
+    "version": "v1",
+    "scope": "自动分开记录主、子 Agent 用量与任务总量",
+    "ids": [
+      "AGT-1",
+      "AGT-2",
+      "AGT-3",
+      "AGT-4"
+    ],
+    "criteria": {
+      "AGT-1": "Codex 按派生关系与根轮次统计子任务，排除复用线程时的旧用量重放。",
+      "AGT-2": "Claude Code 区分主链与子链，同一请求和父级回执不叠加。",
+      "AGT-3": "查询主、子、任务总量与覆盖状态，多轮、嵌套、缺失、迟到和重复刷新保持一致。",
+      "AGT-4": "兼容既有本机库与 P4，完成双端原生试验和回归，保持隔离和权限。"
+    },
+    "ref": "openspec/changes/measure-agent-totals/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "measure-agent-totals",
+      "version": "v1",
+      "ids": [
+        "AGT-1",
+        "AGT-2",
+        "AGT-3",
+        "AGT-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "usage.py, metrics.py and native Codex/Claude Code child session metadata",
+      "tests": "103 baseline tests",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "measure-agent-totals",
+  "approval_version": "v1",
+  "design_approval": "接下来把子 Agent 的上下文消耗也接入现有的指标采集，主 Agent 和子 Agent 分开统计，同时能看到整个任务的总消耗，避免重复计算，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "verified",
+    "quality_version": 1,
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/metrics_replay.py",
+    "docs/evals/agent-usage-results.md",
+    ".noraflow/delivery.json"
+  ],
+  "review": {
+    "revision": "sha256:082574b614fa26c57132efeb230efb114257cbe6c4888fb0bc9dd923bfd482fb",
+    "findings": [],
+    "checks": {}
+  },
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "measure-agent-totals",
+    "version": "v1",
+    "scope": "自动分开记录主、子 Agent 用量与任务总量",
+    "ids": [
+      "AGT-1",
+      "AGT-2",
+      "AGT-3",
+      "AGT-4"
+    ],
+    "criteria": {
+      "AGT-1": "Codex 按派生关系与根轮次统计子任务，排除复用线程时的旧用量重放。",
+      "AGT-2": "Claude Code 区分主链与子链，同一请求和父级回执不叠加。",
+      "AGT-3": "查询主、子、任务总量与覆盖状态，多轮、嵌套、缺失、迟到和重复刷新保持一致。",
+      "AGT-4": "兼容既有本机库与 P4，完成双端原生试验和回归，保持隔离和权限。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:082574b614fa26c57132efeb230efb114257cbe6c4888fb0bc9dd923bfd482fb",
+    "required": {
+      "AGT-1": "runtime",
+      "AGT-2": "runtime",
+      "AGT-3": "runtime",
+      "AGT-4": "runtime"
+    },
+    "critical": [
+      "AGT-3"
+    ],
+    "rows": [
+      {
+        "id": "AGT-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:082574b614fa26c57132efeb230efb114257cbe6c4888fb0bc9dd923bfd482fb",
+        "version": "v1",
+        "input": "Codex parent and reused threads",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "Codex 按派生关系与根轮次统计子任务，排除复用线程时的旧用量重放。",
+        "actual": "Two native workers added 28137 tokens. The repeated zero-delta usage notification was excluded.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/agent-usage-results.md",
+        "status": "pass"
+      },
+      {
+        "id": "AGT-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:082574b614fa26c57132efeb230efb114257cbe6c4888fb0bc9dd923bfd482fb",
+        "version": "v1",
+        "input": "Claude Code Agent and sidechains",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "Claude Code 区分主链与子链，同一请求和父级回执不叠加。",
+        "actual": "Native dispatch with two children. Main 418639 and children 33924 tokens, combined 452563. Synchronous receipts also checked.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/agent-usage-results.md",
+        "status": "pass"
+      },
+      {
+        "id": "AGT-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:082574b614fa26c57132efeb230efb114257cbe6c4888fb0bc9dd923bfd482fb",
+        "version": "v1",
+        "input": "Task totals and deduplication",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "查询主、子、任务总量与覆盖状态，多轮、嵌套、缺失、迟到和重复刷新保持一致。",
+        "actual": "Late log reconciled. Repeated reads, nested workers, resumed threads and incomplete data checked.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/metrics_replay.py",
+        "status": "pass",
+        "control": {
+          "signal": "unknown total with missing worker",
+          "observed": "unknown total with missing worker",
+          "failed": true,
+          "restored": true,
+          "proof": "Metrics.test_late_worker_only_counts_new_usage: withheld total, restored 390 after final response and unchanged on second query"
+        }
+      },
+      {
+        "id": "AGT-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:082574b614fa26c57132efeb230efb114257cbe6c4888fb0bc9dd923bfd482fb",
+        "version": "v1",
+        "input": "Both installed skill paths and existing DB",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "兼容既有本机库与 P4，完成双端原生试验和回归，保持隔离和权限。",
+        "actual": "Historical tasks retained, database integrity ok. Both clients passed 59 replays each. P4 detects increases in worker usage.",
+        "command": "scripts/install-links.sh --status --target codex && scripts/install-links.sh --status --target claude",
+        "proof": "docs/evals/metrics_replay.py",
+        "status": "pass"
+      }
+    ]
+  }
+}

@@ -1,0 +1,68 @@
+project: noraflow
+change_id: audit-workflow-guidance
+risk_level: L2
+impacts: []
+invar_enabled: false
+stage: archived
+branch: feat/noraflow-2
+acceptance:
+  project: noraflow
+  change_id: audit-workflow-guidance
+  version: v1
+  scope: NoraFlow 自评审、指令精简、直调一致性与双端验证
+  ids: &id001
+  - AUD-1
+  - AUD-2
+  - AUD-3
+  - AUD-4
+  criteria: &id002
+    AUD-1: 逐组核对重复候选，区分 Markdown 结构和指令，保留有效正文与保护项。
+    AUD-2: 合并重复规则，保留各阶段直调和按需指南，减少入口正文与加载量。
+    AUD-3: 验收和交付可检查已有变更，沿用原任务约束，不自动修复和越权交付。
+    AUD-4: 两个客户端加载并运行精简后的入口，复跑同口径审计、行为对照和完整回归。
+  confirmed_by: 接下来就用新版的 noraflow 对自己做一次完整的评审，结合 pstack 看看还有哪些可以优化的地方，尤其是刚才发现的 58 处重复项，能精简的就精简掉，实际验证一下，确保 Codex
+    和 Claude Code 都能正常使用。
+  authorization: implement
+prd:
+  project: noraflow
+  change_id: audit-workflow-guidance
+  version: v1
+  scope: NoraFlow 自评审、指令精简、直调一致性与双端验证
+  ids: *id001
+  criteria: *id002
+  ref: openspec/changes/archive/2026-12-31-audit-workflow-guidance/proposal.md
+research:
+- project: noraflow
+  change_id: audit-workflow-guidance
+  version: v1
+  ids:
+  - AUD-1
+  - AUD-2
+  - AUD-3
+  - AUD-4
+  revision: b2d4a79 + local baseline
+  kind: local
+  depth: R0
+  evidence: No Prose inventory, workflow.py --repo, pstack af458a9 no-prose and refactoring
+  tests: 85 baseline tests
+  limits: 本地策略与客户端发现，不发布远程策略
+spec_approved: true
+approval_project: noraflow
+approval_change_id: audit-workflow-guidance
+approval_version: v1
+design_approval: 接下来就用新版的 noraflow 对自己做一次完整的评审，结合 pstack 看看还有哪些可以优化的地方，尤其是刚才发现的 58 处重复项，能精简的就精简掉，实际验证一下，确保 Codex
+  和 Claude Code 都能正常使用。
+workflow:
+  playbook: feature
+  execution_mode: guided
+  goal: verified
+  phase: archived
+  quality_version: 1
+  pending_decisions: []
+evidence:
+- docs/evals/entry-review.json
+- docs/evals/self-review.md
+- openspec/changes/archive/2026-12-31-audit-workflow-guidance/delivery.json
+pr_url: https://github.com/norastack/noraflow/pull/9
+merged_at: '2026-12-31T10:39:08Z'
+implementation_commit: b9531aeff8fb584dccd2b9545229728760b6014e

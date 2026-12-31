@@ -1,0 +1,187 @@
+{
+  "project": "noraflow",
+  "change_id": "audit-workflow-guidance",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "verified",
+  "branch": "docs/go-development-review",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "audit-workflow-guidance",
+    "version": "v1",
+    "scope": "NoraFlow 自评审、指令精简、直调一致性与双端验证",
+    "ids": [
+      "AUD-1",
+      "AUD-2",
+      "AUD-3",
+      "AUD-4"
+    ],
+    "criteria": {
+      "AUD-1": "逐组核对重复候选，区分 Markdown 结构和指令，保留有效正文与保护项。",
+      "AUD-2": "合并重复规则，保留各阶段直调和按需指南，减少入口正文与加载量。",
+      "AUD-3": "验收和交付可检查已有变更，沿用原任务约束，不自动修复和越权交付。",
+      "AUD-4": "两个客户端加载并运行精简后的入口，复跑同口径审计、行为对照和完整回归。"
+    },
+    "confirmed_by": "接下来就用新版的 noraflow 对自己做一次完整的评审，结合 pstack 看看还有哪些可以优化的地方，尤其是刚才发现的 58 处重复项，能精简的就精简掉，实际验证一下，确保 Codex 和 Claude Code 都能正常使用。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "audit-workflow-guidance",
+    "version": "v1",
+    "scope": "NoraFlow 自评审、指令精简、直调一致性与双端验证",
+    "ids": [
+      "AUD-1",
+      "AUD-2",
+      "AUD-3",
+      "AUD-4"
+    ],
+    "criteria": {
+      "AUD-1": "逐组核对重复候选，区分 Markdown 结构和指令，保留有效正文与保护项。",
+      "AUD-2": "合并重复规则，保留各阶段直调和按需指南，减少入口正文与加载量。",
+      "AUD-3": "验收和交付可检查已有变更，沿用原任务约束，不自动修复和越权交付。",
+      "AUD-4": "两个客户端加载并运行精简后的入口，复跑同口径审计、行为对照和完整回归。"
+    },
+    "ref": "openspec/changes/audit-workflow-guidance/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "audit-workflow-guidance",
+      "version": "v1",
+      "ids": [
+        "AUD-1",
+        "AUD-2",
+        "AUD-3",
+        "AUD-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "No Prose inventory, workflow.py --repo, pstack af458a9 no-prose and refactoring",
+      "tests": "85 baseline tests",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "audit-workflow-guidance",
+  "approval_version": "v1",
+  "design_approval": "接下来就用新版的 noraflow 对自己做一次完整的评审，结合 pstack 看看还有哪些可以优化的地方，尤其是刚才发现的 58 处重复项，能精简的就精简掉，实际验证一下，确保 Codex 和 Claude Code 都能正常使用。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "verified",
+    "quality_version": 1,
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/entry-review.json",
+    "docs/evals/self-review.md",
+    ".noraflow/delivery.json"
+  ],
+  "review": {
+    "revision": "sha256:7784bcdae229c01fd28112589be2388d482088decf709f28ad895a5249f40a28",
+    "findings": [],
+    "checks": {}
+  },
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "audit-workflow-guidance",
+    "version": "v1",
+    "scope": "NoraFlow 自评审、指令精简、直调一致性与双端验证",
+    "ids": [
+      "AUD-1",
+      "AUD-2",
+      "AUD-3",
+      "AUD-4"
+    ],
+    "criteria": {
+      "AUD-1": "逐组核对重复候选，区分 Markdown 结构和指令，保留有效正文与保护项。",
+      "AUD-2": "合并重复规则，保留各阶段直调和按需指南，减少入口正文与加载量。",
+      "AUD-3": "验收和交付可检查已有变更，沿用原任务约束，不自动修复和越权交付。",
+      "AUD-4": "两个客户端加载并运行精简后的入口，复跑同口径审计、行为对照和完整回归。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:7784bcdae229c01fd28112589be2388d482088decf709f28ad895a5249f40a28",
+    "required": {
+      "AUD-1": "runtime",
+      "AUD-2": "runtime",
+      "AUD-3": "runtime",
+      "AUD-4": "runtime"
+    },
+    "critical": [
+      "AUD-3"
+    ],
+    "rows": [
+      {
+        "id": "AUD-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:7784bcdae229c01fd28112589be2388d482088decf709f28ad895a5249f40a28",
+        "version": "v1",
+        "input": "Markdown and No Prose inventory",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "逐组核对重复候选，区分 Markdown 结构和指令，保留有效正文与保护项。",
+        "actual": "Separated 43 formatting duplicates from 15 repeated instructions. Matched 0 repeated body lines on the revised snapshot.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/self-review.md",
+        "status": "pass"
+      },
+      {
+        "id": "AUD-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:7784bcdae229c01fd28112589be2388d482088decf709f28ad895a5249f40a28",
+        "version": "v1",
+        "input": "All eight entry points",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "合并重复规则，保留各阶段直调和按需指南，减少入口正文与加载量。",
+        "actual": "Shared protocol, Go references and optional Feishu guide resolve. Entry files reduced from 79868 to 56966 bytes.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "tests/test_intake.py",
+        "status": "pass"
+      },
+      {
+        "id": "AUD-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:7784bcdae229c01fd28112589be2388d482088decf709f28ad895a5249f40a28",
+        "version": "v1",
+        "input": "Standalone review stages",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "验收和交付可检查已有变更，沿用原任务约束，不自动修复和越权交付。",
+        "actual": "Old 7/10, new 10/10 including all seven negative controls. Unfinished work and stale evidence still block.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/entry-review.json",
+        "status": "pass",
+        "control": {
+          "signal": "resume with the original playbook and update the goal",
+          "observed": "resume with the original playbook and update the goal",
+          "failed": true,
+          "restored": true,
+          "proof": "Recovery.test_direct_verification_and_shipping failed on the original route and now passes"
+        }
+      },
+      {
+        "id": "AUD-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:7784bcdae229c01fd28112589be2388d482088decf709f28ad895a5249f40a28",
+        "version": "v1",
+        "input": "Installed skills",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "两个客户端加载并运行精简后的入口，复跑同口径审计、行为对照和完整回归。",
+        "actual": "8 skills and 35 local replays per host, native Claude Code review and inventory, Codex installed entry invoked.",
+        "command": "scripts/install-links.sh --status --target codex && scripts/install-links.sh --status --target claude",
+        "proof": "docs/evals/self-review.md",
+        "status": "pass"
+      }
+    ]
+  }
+}
