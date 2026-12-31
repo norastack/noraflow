@@ -19,8 +19,8 @@ def verify(job, root, out, here):
     for p in paths:
         if p.startswith(".github/"):
             select(p, "policy", "delivery", "release")
-        elif p.startswith(("templates/githooks/", "scripts/init-project")):
-            select(p, "hook", "delivery")
+        elif p.startswith(("templates/githooks/", "scripts/init-project", "scripts/install-links", "scripts/manage-invar-init", "integrations/invar-init/", "scripts/finish-code-map", "scripts/verify-delivery", "scripts/install-delivery", ".noraflow/", "openspec/")):
+            select(p, "hook", "delivery", "intake")
         elif p == "tests/__init__.py":
             select(p, *sorted(suites - {"policy"}))
         elif p.startswith("tests/test_") and p.endswith(".py"):
