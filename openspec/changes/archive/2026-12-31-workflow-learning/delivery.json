@@ -1,0 +1,187 @@
+{
+  "project": "noraflow",
+  "change_id": "workflow-learning",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "verified",
+  "branch": "docs/go-development-review",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "workflow-learning",
+    "version": "v1",
+    "scope": "P4 工作流评测、对照、复盘、防复发与指令精简",
+    "ids": [
+      "EVL-1",
+      "EVL-2",
+      "EVL-3",
+      "EVL-4"
+    ],
+    "criteria": {
+      "EVL-1": "预注册任务、对照、负对照、随机盲包与阈值，按任务和模型配对，缺失与污染不得推广。",
+      "EVL-2": "提炼可持续的经验并按独立事件定级，关联预防机制和反例，未经授权不写回。",
+      "EVL-3": "逐条清点指令、保留约束，对完整、领域、最简三个版本重复消融并按证据给出建议。",
+      "EVL-4": "四条任务流接入现有入口和 CI 回放，在 Codex 和 Claude Code 的安装目录实际核验。"
+    },
+    "confirmed_by": "接下来把 P4 也全部落地，结合 pstack 的 Eval、Reflect、Correct 和 No Prose，完善 NoraFlow 的工作流评测、对照实验和持续优化机制，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "workflow-learning",
+    "version": "v1",
+    "scope": "P4 工作流评测、对照、复盘、防复发与指令精简",
+    "ids": [
+      "EVL-1",
+      "EVL-2",
+      "EVL-3",
+      "EVL-4"
+    ],
+    "criteria": {
+      "EVL-1": "预注册任务、对照、负对照、随机盲包与阈值，按任务和模型配对，缺失与污染不得推广。",
+      "EVL-2": "提炼可持续的经验并按独立事件定级，关联预防机制和反例，未经授权不写回。",
+      "EVL-3": "逐条清点指令、保留约束，对完整、领域、最简三个版本重复消融并按证据给出建议。",
+      "EVL-4": "四条任务流接入现有入口和 CI 回放，在 Codex 和 Claude Code 的安装目录实际核验。"
+    },
+    "ref": "openspec/changes/workflow-learning/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "workflow-learning",
+      "version": "v1",
+      "ids": [
+        "EVL-1",
+        "EVL-2",
+        "EVL-3",
+        "EVL-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "workflow.py, gate.py incidents, docs/evals and pstack af458a9",
+      "tests": "73 baseline tests",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "workflow-learning",
+  "approval_version": "v1",
+  "design_approval": "接下来把 P4 也全部落地，结合 pstack 的 Eval、Reflect、Correct 和 No Prose，完善 NoraFlow 的工作流评测、对照实验和持续优化机制，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "verified",
+    "quality_version": 1,
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/learning_replay.py",
+    "docs/evals/learning-results.md",
+    ".noraflow/delivery.json"
+  ],
+  "review": {
+    "revision": "sha256:80a743605da375021c4ec91085754cc2a961ca41df1c58db2849dfb9d800aca3",
+    "findings": [],
+    "checks": {}
+  },
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "workflow-learning",
+    "version": "v1",
+    "scope": "P4 工作流评测、对照、复盘、防复发与指令精简",
+    "ids": [
+      "EVL-1",
+      "EVL-2",
+      "EVL-3",
+      "EVL-4"
+    ],
+    "criteria": {
+      "EVL-1": "预注册任务、对照、负对照、随机盲包与阈值，按任务和模型配对，缺失与污染不得推广。",
+      "EVL-2": "提炼可持续的经验并按独立事件定级，关联预防机制和反例，未经授权不写回。",
+      "EVL-3": "逐条清点指令、保留约束，对完整、领域、最简三个版本重复消融并按证据给出建议。",
+      "EVL-4": "四条任务流接入现有入口和 CI 回放，在 Codex 和 Claude Code 的安装目录实际核验。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:80a743605da375021c4ec91085754cc2a961ca41df1c58db2849dfb9d800aca3",
+    "required": {
+      "EVL-1": "runtime",
+      "EVL-2": "runtime",
+      "EVL-3": "runtime",
+      "EVL-4": "runtime"
+    },
+    "critical": [
+      "EVL-2"
+    ],
+    "rows": [
+      {
+        "id": "EVL-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:80a743605da375021c4ec91085754cc2a961ca41df1c58db2849dfb9d800aca3",
+        "version": "v1",
+        "input": "pre-registered router and model trials",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "预注册任务、对照、负对照、随机盲包与阈值，按任务和模型配对，缺失与污染不得推广。",
+        "actual": "Three records rescored. Router 3/7 to 7/7. First model round retained six gaps.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/p4/router.json",
+        "status": "pass"
+      },
+      {
+        "id": "EVL-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:80a743605da375021c4ec91085754cc2a961ca41df1c58db2849dfb9d800aca3",
+        "version": "v1",
+        "input": "reflection and corrections",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "提炼可持续的经验并按独立事件定级，关联预防机制和反例，未经授权不写回。",
+        "actual": "Repeated suggestion deduplicated. Evidence aliases count once and unresolved fixes remain open.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/learning_replay.py#Improvement",
+        "status": "pass",
+        "control": {
+          "signal": "duplicate accepted",
+          "observed": "duplicate accepted",
+          "failed": true,
+          "restored": true,
+          "proof": "Improvement.test_reflect_and_backlog failed on duplicate acceptance then passed after changing the deduplication key"
+        }
+      },
+      {
+        "id": "EVL-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:80a743605da375021c4ec91085754cc2a961ca41df1c58db2849dfb9d800aca3",
+        "version": "v1",
+        "input": "instruction ablation",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "逐条清点指令、保留约束，对完整、领域、最简三个版本重复消融并按证据给出建议。",
+        "actual": "Full and domain passed 6/6, minimal 4/6. Protected claims retained. No production cleanup inferred.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/p4/classification.json",
+        "status": "pass"
+      },
+      {
+        "id": "EVL-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:80a743605da375021c4ec91085754cc2a961ca41df1c58db2849dfb9d800aca3",
+        "version": "v1",
+        "input": "installed Codex and Claude Code",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "四条任务流接入现有入口和 CI 回放，在 Codex 和 Claude Code 的安装目录实际核验。",
+        "actual": "Both clients exposed the updated entry and passed 33 replays each. Same 81-byte read-only inventory returned.",
+        "command": "scripts/install-links.sh --status --target codex && scripts/install-links.sh --status --target claude",
+        "proof": "docs/evals/learning-results.md",
+        "status": "pass"
+      }
+    ]
+  }
+}

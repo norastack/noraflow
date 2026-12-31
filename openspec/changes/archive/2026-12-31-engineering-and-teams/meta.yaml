@@ -1,0 +1,66 @@
+project: noraflow
+change_id: engineering-and-teams
+risk_level: L2
+impacts: []
+invar_enabled: false
+stage: archived
+branch: feat/noraflow-2
+acceptance:
+  project: noraflow
+  change_id: engineering-and-teams
+  version: v1
+  scope: P2/P3 工程决策、证据复核与宿主多 Agent 编排
+  ids: &id001
+  - ENG-1
+  - ENG-2
+  - ENG-3
+  - ENG-4
+  criteria: &id002
+    ENG-1: 按任务选择工程原则。调试验证共同前提、三次失败止损，性能改进需可比实测。
+    ENG-2: 评审发现须复核并区分证实、待证和淘汰。只读不自动修复。
+    ENG-3: C 下编排 Arena、Swarm 和 Interrogate，限制并发、冲突与重试。缺项和旧证据不能通过。
+    ENG-4: 双端加载相同的工作流，并以本地回放和实际宿主试验核对编排。
+  confirmed_by: 接下来把 P2 和 P3 也全部落地，结合 pstack 的实现，完善工程原则、调试、评审和多 Agent 编排，实际验证一下，确保 Codex 和 Claude Code 都能用。
+  authorization: implement
+prd:
+  project: noraflow
+  change_id: engineering-and-teams
+  version: v1
+  scope: P2/P3 工程决策、证据复核与宿主多 Agent 编排
+  ids: *id001
+  criteria: *id002
+  ref: openspec/changes/archive/2026-12-31-engineering-and-teams/proposal.md
+research:
+- project: noraflow
+  change_id: engineering-and-teams
+  version: v1
+  ids:
+  - ENG-1
+  - ENG-2
+  - ENG-3
+  - ENG-4
+  revision: b2d4a79 + local baseline
+  kind: local
+  depth: R0
+  evidence: workflow.py, execution.md, debug and verify skills; upstream cursor/plugins pstack af458a9
+  tests: 59 baseline tests
+  limits: 本地策略与客户端发现，不发布远程策略
+spec_approved: true
+approval_project: noraflow
+approval_change_id: engineering-and-teams
+approval_version: v1
+design_approval: 接下来把 P2 和 P3 也全部落地，结合 pstack 的实现，完善工程原则、调试、评审和多 Agent 编排，实际验证一下，确保 Codex 和 Claude Code 都能用。
+workflow:
+  playbook: feature
+  execution_mode: guided
+  goal: verified
+  phase: archived
+  quality_version: 1
+  pending_decisions: []
+evidence:
+- docs/evals/engineering_replay.py
+- docs/WORKFLOW.md
+- openspec/changes/archive/2026-12-31-engineering-and-teams/delivery.json
+pr_url: https://github.com/norastack/noraflow/pull/9
+merged_at: '2026-12-31T10:39:08Z'
+implementation_commit: b9531aeff8fb584dccd2b9545229728760b6014e

@@ -1,0 +1,181 @@
+{
+  "project": "noraflow",
+  "change_id": "orchestrate-noraflow",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "verified",
+  "branch": "docs/go-development-review",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "orchestrate-noraflow",
+    "version": "v1",
+    "scope": "P0/P1 统一入口、委托决策、编排恢复与双端接入",
+    "ids": [
+      "NF-1",
+      "NF-2",
+      "NF-3",
+      "NF-4"
+    ],
+    "criteria": {
+      "NF-1": "默认 B，C 由用户为本任务明示。只读、仅方案、外部授权和 L3 边界保持。",
+      "NF-2": "同版普通 L2 经明确委托、设计和严格校验可实施。交付和本地一致，旧人工审批仍可用。",
+      "NF-3": "按目标选择主流程，按实际任务和当前证据恢复。中断、失效和返工可回放。",
+      "NF-4": "Codex 与 Claude Code 均能发现入口并读取配套脚本和流程。"
+    },
+    "confirmed_by": "就按你说的，先把 P0 和 P1 全部落地，改造现有的 noraflow，实际验证一下，确保接入我现在使用的 Codex 和 Claude Code。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "orchestrate-noraflow",
+    "version": "v1",
+    "scope": "P0/P1 统一入口、委托决策、编排恢复与双端接入",
+    "ids": [
+      "NF-1",
+      "NF-2",
+      "NF-3",
+      "NF-4"
+    ],
+    "criteria": {
+      "NF-1": "默认 B，C 由用户为本任务明示。只读、仅方案、外部授权和 L3 边界保持。",
+      "NF-2": "同版普通 L2 经明确委托、设计和严格校验可实施。交付和本地一致，旧人工审批仍可用。",
+      "NF-3": "按目标选择主流程，按实际任务和当前证据恢复。中断、失效和返工可回放。",
+      "NF-4": "Codex 与 Claude Code 均能发现入口并读取配套脚本和流程。"
+    },
+    "ref": "openspec/changes/orchestrate-noraflow/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "orchestrate-noraflow",
+      "version": "v1",
+      "ids": [
+        "NF-1",
+        "NF-2",
+        "NF-3",
+        "NF-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "gate.py route, verify-delivery.py, installed skill links",
+      "tests": "51 baseline tests",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "orchestrate-noraflow",
+  "approval_version": "v1",
+  "design_approval": "就按你说的，先把 P0 和 P1 全部落地，改造现有的 noraflow，实际验证一下，确保接入我现在使用的 Codex 和 Claude Code。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "verified",
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/orchestration_replay.py",
+    "docs/WORKFLOW.md",
+    ".noraflow/delivery.json"
+  ],
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "orchestrate-noraflow",
+    "version": "v1",
+    "scope": "P0/P1 统一入口、委托决策、编排恢复与双端接入",
+    "ids": [
+      "NF-1",
+      "NF-2",
+      "NF-3",
+      "NF-4"
+    ],
+    "criteria": {
+      "NF-1": "默认 B，C 由用户为本任务明示。只读、仅方案、外部授权和 L3 边界保持。",
+      "NF-2": "同版普通 L2 经明确委托、设计和严格校验可实施。交付和本地一致，旧人工审批仍可用。",
+      "NF-3": "按目标选择主流程，按实际任务和当前证据恢复。中断、失效和返工可回放。",
+      "NF-4": "Codex 与 Claude Code 均能发现入口并读取配套脚本和流程。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:de3a530159a869009d3067ceede597ec094fd75163d2c3a82ed808505ea7b83c",
+    "required": {
+      "NF-1": "runtime",
+      "NF-2": "runtime",
+      "NF-3": "runtime",
+      "NF-4": "runtime"
+    },
+    "critical": [
+      "NF-2"
+    ],
+    "rows": [
+      {
+        "id": "NF-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:de3a530159a869009d3067ceede597ec094fd75163d2c3a82ed808505ea7b83c",
+        "version": "v1",
+        "input": "workflow.py with guided inputs and explicit --auto",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "默认 B，C 由用户为本任务明示。只读、仅方案、外部授权和 L3 边界保持。",
+        "actual": "Guided / autonomous selection, read and plan stops, L3 and action permissions checked",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/orchestration_replay.py#Workflow",
+        "status": "pass"
+      },
+      {
+        "id": "NF-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:de3a530159a869009d3067ceede597ec094fd75163d2c3a82ed808505ea7b83c",
+        "version": "v1",
+        "input": "gate.py route + scripts/verify-delivery.py on an isolated Git index",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "同版普通 L2 经明确委托、设计和严格校验可实施。交付和本地一致，旧人工审批仍可用。",
+        "actual": "Delegated L2 passed with validated plan. Changed design rejected even after updating revision. Legacy approvals passed.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/orchestration_replay.py#Delegation",
+        "status": "pass",
+        "control": {
+          "signal": "delegated design changed",
+          "observed": "delegated design changed",
+          "failed": true,
+          "restored": true,
+          "proof": "Recovery.test_real_delivery, local delivery recheck after restoring design"
+        }
+      },
+      {
+        "id": "NF-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:de3a530159a869009d3067ceede597ec094fd75163d2c3a82ed808505ea7b83c",
+        "version": "v1",
+        "input": "workflow.py --repo on an interrupted task",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "按目标选择主流程，按实际任务和当前证据恢复。中断、失效和返工可回放。",
+        "actual": "First incomplete task selected. Checked tasks go to verify. New files and edits invalidate previous evidence.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/orchestration_replay.py#Recovery",
+        "status": "pass"
+      },
+      {
+        "id": "NF-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:de3a530159a869009d3067ceede597ec094fd75163d2c3a82ed808505ea7b83c",
+        "version": "v1",
+        "input": "Codex skills/list + Claude Code initialize + installed workflow.py",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "Codex 与 Claude Code 均能发现入口并读取配套脚本和流程。",
+        "actual": "8 skills per client, updated entry descriptions, 7 local replays passed per installation. No remote model request.",
+        "command": "scripts/install-links.sh --status --target codex && scripts/install-links.sh --status --target claude",
+        "proof": "docs/WORKFLOW.md",
+        "status": "pass"
+      }
+    ]
+  }
+}

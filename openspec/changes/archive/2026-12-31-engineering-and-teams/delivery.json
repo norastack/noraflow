@@ -1,0 +1,187 @@
+{
+  "project": "noraflow",
+  "change_id": "engineering-and-teams",
+  "risk_level": "L2",
+  "impacts": [],
+  "invar_enabled": false,
+  "stage": "verified",
+  "branch": "docs/go-development-review",
+  "acceptance": {
+    "project": "noraflow",
+    "change_id": "engineering-and-teams",
+    "version": "v1",
+    "scope": "P2/P3 工程决策、证据复核与宿主多 Agent 编排",
+    "ids": [
+      "ENG-1",
+      "ENG-2",
+      "ENG-3",
+      "ENG-4"
+    ],
+    "criteria": {
+      "ENG-1": "按任务选择工程原则。调试验证共同前提、三次失败止损，性能改进需可比实测。",
+      "ENG-2": "评审发现须复核并区分证实、待证和淘汰。只读不自动修复。",
+      "ENG-3": "C 下编排 Arena、Swarm 和 Interrogate，限制并发、冲突与重试。缺项和旧证据不能通过。",
+      "ENG-4": "双端加载相同的工作流，并以本地回放和实际宿主试验核对编排。"
+    },
+    "confirmed_by": "接下来把 P2 和 P3 也全部落地，结合 pstack 的实现，完善工程原则、调试、评审和多 Agent 编排，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+    "authorization": "implement"
+  },
+  "prd": {
+    "project": "noraflow",
+    "change_id": "engineering-and-teams",
+    "version": "v1",
+    "scope": "P2/P3 工程决策、证据复核与宿主多 Agent 编排",
+    "ids": [
+      "ENG-1",
+      "ENG-2",
+      "ENG-3",
+      "ENG-4"
+    ],
+    "criteria": {
+      "ENG-1": "按任务选择工程原则。调试验证共同前提、三次失败止损，性能改进需可比实测。",
+      "ENG-2": "评审发现须复核并区分证实、待证和淘汰。只读不自动修复。",
+      "ENG-3": "C 下编排 Arena、Swarm 和 Interrogate，限制并发、冲突与重试。缺项和旧证据不能通过。",
+      "ENG-4": "双端加载相同的工作流，并以本地回放和实际宿主试验核对编排。"
+    },
+    "ref": "openspec/changes/engineering-and-teams/proposal.md"
+  },
+  "research": [
+    {
+      "project": "noraflow",
+      "change_id": "engineering-and-teams",
+      "version": "v1",
+      "ids": [
+        "ENG-1",
+        "ENG-2",
+        "ENG-3",
+        "ENG-4"
+      ],
+      "revision": "b2d4a79 + local baseline",
+      "kind": "local",
+      "depth": "R0",
+      "evidence": "workflow.py, execution.md, debug and verify skills; upstream cursor/plugins pstack af458a9",
+      "tests": "59 baseline tests",
+      "limits": "本地策略与客户端发现，不发布远程策略"
+    }
+  ],
+  "spec_approved": true,
+  "approval_project": "noraflow",
+  "approval_change_id": "engineering-and-teams",
+  "approval_version": "v1",
+  "design_approval": "接下来把 P2 和 P3 也全部落地，结合 pstack 的实现，完善工程原则、调试、评审和多 Agent 编排，实际验证一下，确保 Codex 和 Claude Code 都能用。",
+  "workflow": {
+    "playbook": "feature",
+    "execution_mode": "guided",
+    "goal": "verified",
+    "phase": "verified",
+    "quality_version": 1,
+    "pending_decisions": []
+  },
+  "evidence": [
+    "docs/evals/engineering_replay.py",
+    "docs/WORKFLOW.md",
+    ".noraflow/delivery.json"
+  ],
+  "review": {
+    "revision": "sha256:b6dca721e0c6b37867af5f235592fcc9f8412e51f5288564a4a0f9486f6b517f",
+    "findings": [],
+    "checks": {}
+  },
+  "schema": 1,
+  "draft": {
+    "project": "noraflow",
+    "change_id": "engineering-and-teams",
+    "version": "v1",
+    "scope": "P2/P3 工程决策、证据复核与宿主多 Agent 编排",
+    "ids": [
+      "ENG-1",
+      "ENG-2",
+      "ENG-3",
+      "ENG-4"
+    ],
+    "criteria": {
+      "ENG-1": "按任务选择工程原则。调试验证共同前提、三次失败止损，性能改进需可比实测。",
+      "ENG-2": "评审发现须复核并区分证实、待证和淘汰。只读不自动修复。",
+      "ENG-3": "C 下编排 Arena、Swarm 和 Interrogate，限制并发、冲突与重试。缺项和旧证据不能通过。",
+      "ENG-4": "双端加载相同的工作流，并以本地回放和实际宿主试验核对编排。"
+    }
+  },
+  "verification": {
+    "version": "v1",
+    "revision": "sha256:b6dca721e0c6b37867af5f235592fcc9f8412e51f5288564a4a0f9486f6b517f",
+    "required": {
+      "ENG-1": "runtime",
+      "ENG-2": "runtime",
+      "ENG-3": "runtime",
+      "ENG-4": "runtime"
+    },
+    "critical": [
+      "ENG-3"
+    ],
+    "rows": [
+      {
+        "id": "ENG-1",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:b6dca721e0c6b37867af5f235592fcc9f8412e51f5288564a4a0f9486f6b517f",
+        "version": "v1",
+        "input": "engineering checks",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "按任务选择工程原则。调试验证共同前提、三次失败止损，性能改进需可比实测。",
+        "actual": "Premise probes, three-strike stop, original surface and timed benchmark accepted only with matching evidence.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/engineering_replay.py#Engineering",
+        "status": "pass"
+      },
+      {
+        "id": "ENG-2",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:b6dca721e0c6b37867af5f235592fcc9f8412e51f5288564a4a0f9486f6b517f",
+        "version": "v1",
+        "input": "review evidence",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "评审发现须复核并区分证实、待证和淘汰。只读不自动修复。",
+        "actual": "Two symptoms independently reproduced and grouped. Rejected stale and unresolved checks.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/engineering-results.md",
+        "status": "pass"
+      },
+      {
+        "id": "ENG-3",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:b6dca721e0c6b37867af5f235592fcc9f8412e51f5288564a4a0f9486f6b517f",
+        "version": "v1",
+        "input": "native worker events",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "C 下编排 Arena、Swarm 和 Interrogate，限制并发、冲突与重试。缺项和旧证据不能通过。",
+        "actual": "Swarm isolated 18 checks. Missing starts refused and corrected. Stale reports, conflicts, exhausted retries and self-judging blocked.",
+        "command": "python3 -B -m unittest tests.test_intake",
+        "proof": "docs/evals/engineering_replay.py#NativeTeams",
+        "status": "pass",
+        "control": {
+          "signal": "unmatched worker completion",
+          "observed": "unmatched worker completion",
+          "failed": true,
+          "restored": true,
+          "proof": "docs/evals/engineering-results.md, native Claude Code trial"
+        }
+      },
+      {
+        "id": "ENG-4",
+        "kind": "runtime",
+        "origin": "production",
+        "revision": "sha256:b6dca721e0c6b37867af5f235592fcc9f8412e51f5288564a4a0f9486f6b517f",
+        "version": "v1",
+        "input": "Codex and Claude Code",
+        "environment": "Linux local worktree, Python 3, Git, OpenSpec CLI",
+        "expected": "双端加载相同的工作流，并以本地回放和实际宿主试验核对编排。",
+        "actual": "8 skills each. Host-native Codex Arena, Swarm and Interrogate. Claude Code native Interrogate. Both installed paths replayed.",
+        "command": "scripts/install-links.sh --status --target codex && scripts/install-links.sh --status --target claude",
+        "proof": "docs/evals/engineering-results.md",
+        "status": "pass"
+      }
+    ]
+  }
+}
